@@ -65,16 +65,13 @@ input {
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   margin: 0;
-  font-family: "Cinzel", Georgia, serif;
-  font-weight: 700;
-  font-size: 1.125rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--timber);
+  line-height: 0;
+}
+
+.logo {
+  display: block;
+  width: auto;
 }
 
 .tagline {
