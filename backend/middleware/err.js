@@ -13,6 +13,10 @@ const handle_err = (err, req, res, next) => {
     if (err.name === "ValidationError") {
         code = 400;
     }
+    if (err.code === 11000) {
+        code = 409;
+        msg = "This email is already used";
+    }
 
     if (code >= 500) {
         log.error({err, path: req.path, status: code}, err.message);
