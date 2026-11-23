@@ -57,11 +57,13 @@ input {
 }
 
 .brand-block {
-  margin-bottom: clamp(2rem, 9vh, 5.5rem);
+  flex-grow: 1;
+  margin-bottom: 1.5rem;
 }
 
-.column > :last-child {
-  margin-bottom: auto;
+.column::after {
+  content: "";
+  flex-grow: 2;
 }
 
 .brand {
