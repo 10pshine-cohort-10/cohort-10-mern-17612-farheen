@@ -274,7 +274,7 @@ button:focus-visible {
 .auth-art {
   position: relative;
   margin: 0;
-  background: #2a2420;
+  background: var(--bg); /* same #f8f3eb while the picture is still loading */
 }
 
 .auth-art img {
@@ -285,6 +285,15 @@ button:focus-visible {
   height: 100%;
   object-fit: cover;
   object-position: center top;
+}
+
+.auth-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, var(--bg) 0, transparent 12%);
+  box-shadow: inset 0 0 28px 14px var(--bg);
 }
 
 @media (max-width: 860px) {
