@@ -8,7 +8,7 @@ const normal_email = (e) => (typeof e === "string" ? e.trim().toLowerCase() : ""
 const name_re = /^.{2,50}$/;
 const email_re = /^(?=.{6,150}$)[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const pass_rules = [
-    [(p) => p.length >= 8, "at least 8 characters"],
+    [(p) => [...p].length >= 8, "at least 8 characters"],
     [(p) => /\p{Lu}/u.test(p), "an uppercase letter"],
     [(p) => /\p{Ll}/u.test(p), "a lowercase letter"],
     [(p) => /\p{Nd}/u.test(p), "a number"],
