@@ -17,9 +17,7 @@ function AuthLayout({title, children}: Props) {
       <main className="panel">
         <div className="column">
           <header className="brand-block">
-              <p className="brand"><Logo /></p>
-            <p className="tagline">Write it down. Refine it. Clear what's done.</p>
-          </header>
+              <p className="brand"><Logo /></p>          </header>
           {children}
         </div>
       </main>
