@@ -316,7 +316,6 @@ button:focus-visible {
   inset: 0;
   pointer-events: none;
   background: linear-gradient(to right, var(--bg) 0, transparent 12%);
-  box-shadow: inset 0 0 28px 14px var(--bg);
 }
 
 @media (max-width: 860px) {
