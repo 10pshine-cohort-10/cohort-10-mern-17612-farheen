@@ -8,7 +8,7 @@ const normal_email = (e) => (typeof e === "string" ? e.trim().toLowerCase() : ""
 const name_re = /^.{2,50}$/;
 const email_re = /^(?=.{6,150}$)[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const pass_rules = [
-    [(p) => p.length >= 8, "at least 8 characters"],
+    [(p) => [...p].length >= 8, "at least 8 characters"],
     [(p) => /\p{Lu}/u.test(p), "an uppercase letter"],
     [(p) => /\p{Ll}/u.test(p), "a lowercase letter"],
     [(p) => /\p{Nd}/u.test(p), "a number"],
@@ -24,9 +24,34 @@ export const password_problem = (p) => {
     return `Password needs ${list}`;
 };
 
-export const make_token = (user) => jwt.sign({id: user.id}, process.env.JWT_SECRET, {expiresIn: "1h"});
+export const check_secret = (s = process.env.JWT_SECRET) => {
+    if (!s || s.startsWith("change_me") || s.length < 32) {
+        throw new Error("JWT_SECRET must be set to at least 32 random characters (not the example value)");
+    }
+};
+
+export const make_token = (user) => jwt.sign({id: user.id, ver: user.ver}, process.env.JWT_SECRET, {expiresIn: "1h"});
 
 export const read_token = (token) => jwt.verify(token, process.env.JWT_SECRET, {algorithms: ["HS256"]});
+
+export const read_user = async(token) => {
+    let data;
+    try {
+        data = read_token(token);
+    }
+    catch {
+        log.warn("Bad token");
+        throw new HttpError(401, "Session is not valid, log in again");
+    }
+    const user = await users.find_by_id(data.id);
+    if (!user || user.ver !== data.ver) {
+        log.warn("Old or unknown token");
+        throw new HttpError(401, "Session is not valid, log in again");
+    }
+    return user;
+};
+
+export const sign_out = async(id) => users.bump_ver(id);
 
 export const register = async(name, email, password, confirm) => {
     if (typeof name !== "string" || !name_re.test(name.trim())) {
