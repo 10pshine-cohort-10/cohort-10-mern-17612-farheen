@@ -14,7 +14,9 @@ function App() {
     setScreen(next);
   };
 
-  const logout = useCallback(() => {
+  const logout = useCallback((old: string | null) => {
+      const now = localStorage.getItem("token");
+      if (now && now !== old) return;
       localStorage.removeItem("token");
       setToken("");
     setScreen("login");

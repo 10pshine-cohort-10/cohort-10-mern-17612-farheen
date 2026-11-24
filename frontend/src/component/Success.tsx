@@ -5,7 +5,7 @@ import AuthLayout from "./AuthLayout.tsx";
 type User = {id: string; name: string; email: string};
 
 type Props = {
-    onLogout: () => void;
+    onLogout: (old: string | null) => void;
 };
 
 function Success({onLogout}: Props) {
@@ -14,23 +14,25 @@ function Success({onLogout}: Props) {
 
   useEffect(() => {
       let live = true;
+      const mine = localStorage.getItem("token");
     api.get<User>("/api/me")
         .then((res) => { if (live) setUser(res.data); })
       .catch((err) => {
           if (!live) return;
-          if (error_status(err) === 401) onLogout();
+          if (error_status(err) === 401) onLogout(mine);
           else setMsg(error_message(err));
       });
       return () => { live = false; };
   }, [onLogout]);
 
   async function logout() {
+      const mine = localStorage.getItem("token");
       try {
         await api.post("/api/logout");
       }
     catch {
     }
-      onLogout();
+      onLogout(mine);
   }
 
   return (
