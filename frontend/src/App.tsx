@@ -2,7 +2,7 @@ import {useCallback, useState} from "react";
 import Login from "./component/Login.tsx";
 import Signup from "./component/Signup.tsx";
 import Forgot from "./component/Forgot.tsx";
-import Success from "./component/Success.tsx";
+import Dashboard from "./component/Dashboard.tsx";
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem("token") ?? "");
@@ -23,7 +23,7 @@ function App() {
   }, []);
 
   if (token) {
-      return <Success onLogout={logout} />;
+      return <Dashboard onLogout={logout} />;
   }
   if (screen === "signup") {
       return <Signup goLogin={(message) => go("login", message)} />;
