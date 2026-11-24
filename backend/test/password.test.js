@@ -59,7 +59,15 @@ describe("signup password checks", () => {
 
 describe("JWT_SECRET check", () => {
     it("rejects missing, example and short secrets", () => {
-        for (const bad of [undefined, "", "change_me", "short_key", "change_me_to_at_least_32_random_characters"]) {
+        const saved = process.env.JWT_SECRET;
+        delete process.env.JWT_SECRET;
+        try {
+            expect(() => check_secret()).to.throw(/JWT_SECRET/);
+        }
+        finally {
+            if (saved !== undefined) process.env.JWT_SECRET = saved;
+        }
+        for (const bad of ["", "change_me", "short_key", "change_me_to_at_least_32_random_characters"]) {
             expect(() => check_secret(bad), String(bad)).to.throw(/JWT_SECRET/);
         }
     });
