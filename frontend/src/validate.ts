@@ -44,3 +44,10 @@ export const check_confirm = (pass: string, confirm: string) => {
 };
 
 export const check_filled = (label: string) => (v: string) => (v ? "" : `${label} is required`);
+
+export const check_note = (title: string, content: string) => {
+    if (!title.trim() && !content.trim()) return "Write a title or some text first";
+    if ([...title.trim()].length > 200) return "Title is too long (200 characters max)";
+    if ([...content].length > 20000) return "Note is too long (20000 characters max)";
+    return "";
+};

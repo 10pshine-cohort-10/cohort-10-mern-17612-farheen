@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
-import {api, error_message, error_status} from "../api";
+import {api, error_message, error_status, type Note} from "../api";
 import Logo from "./Logo.tsx";
+import Editor from "./Editor.tsx";
 
 type User = {id: string; name: string; email: string};
 
@@ -11,6 +12,8 @@ type Props = {
 function Dashboard({onLogout}: Props) {
     const [user, setUser] = useState<User | null>(null);
   const [msg, setMsg] = useState("");
+    const [writing, setWriting] = useState(false);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
       document.title = "Dashboard · Quick Notes";
@@ -39,6 +42,16 @@ function Dashboard({onLogout}: Props) {
       onLogout(mine);
   }
 
+  const saved = (note: Note) => {
+      setWriting(false);
+    setNotice(`Note "${note.title || "Untitled"}" saved`);
+  };
+
+  const add = () => {
+      setNotice("");
+    setWriting(true);
+  };
+
   return (
     <div className="dash">
       <header className="topbar">
@@ -50,10 +63,22 @@ function Dashboard({onLogout}: Props) {
       </header>
 
       <main className="dash-main">
-        <h1 className="display">{user ? `Welcome, ${user.name}` : "Welcome"}</h1>
-          {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
-        {msg && <p className="error" role="alert">{msg}</p>}
-          {user && <p className="lead">This is your dashboard. Your notes will show up here.</p>}
+        {writing ? (
+          <Editor onSave={saved} onCancel={() => setWriting(false)} onExpired={onLogout} />
+        ) : (
+          <>
+            <div className="toolbar-row">
+              <div>
+                <h1 className="display">{user ? `Welcome, ${user.name}` : "Welcome"}</h1>
+                  {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
+                {user && <p className="lead">Write down anything you want to keep.</p>}
+              </div>
+                {user && <button className="btn solid" type="button" onClick={add}>Add Note</button>}
+            </div>
+              {msg && <p className="error" role="alert">{msg}</p>}
+            {notice && <p className="notice" role="status">{notice}</p>}
+          </>
+        )}
       </main>
     </div>
   );
