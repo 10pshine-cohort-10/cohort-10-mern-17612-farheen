@@ -2,6 +2,7 @@ import {useEffect, useState} from "react";
 import {api, error_message, error_status, type Note} from "../api";
 import Logo from "./Logo.tsx";
 import Editor from "./Editor.tsx";
+import NoteList from "./NoteList.tsx";
 
 type User = {id: string; name: string; email: string};
 
@@ -14,6 +15,7 @@ function Dashboard({onLogout}: Props) {
   const [msg, setMsg] = useState("");
     const [writing, setWriting] = useState(false);
   const [notice, setNotice] = useState("");
+    const [notes, setNotes] = useState<Note[] | null>(null);
 
   useEffect(() => {
       document.title = "Dashboard · Quick Notes";
@@ -23,7 +25,11 @@ function Dashboard({onLogout}: Props) {
       let live = true;
       const mine = localStorage.getItem("token");
     api.get<User>("/api/me")
-        .then((res) => { if (live) setUser(res.data); })
+        .then((res) => {
+            if (!live) return;
+          setUser(res.data);
+            return api.get<Note[]>("/api/notes").then((list) => { if (live) setNotes(list.data); });
+        })
       .catch((err) => {
           if (!live) return;
           if (error_status(err) === 401) onLogout(mine);
@@ -43,8 +49,9 @@ function Dashboard({onLogout}: Props) {
   }
 
   const saved = (note: Note) => {
-      setWriting(false);
-    setNotice(`Note "${note.title || "Untitled"}" saved`);
+      setNotes((list) => [note, ...(list ?? [])]);
+    setWriting(false);
+      setNotice(`Note "${note.title || "Untitled"}" saved`);
   };
 
   const add = () => {
@@ -71,12 +78,13 @@ function Dashboard({onLogout}: Props) {
               <div>
                 <h1 className="display">{user ? `Welcome, ${user.name}` : "Welcome"}</h1>
                   {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
-                {user && <p className="lead">Write down anything you want to keep.</p>}
+                {user && <p className="lead">Your notes, newest first.</p>}
               </div>
                 {user && <button className="btn solid" type="button" onClick={add}>Add Note</button>}
             </div>
               {msg && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
+              {user && !msg && <NoteList notes={notes} />}
           </>
         )}
       </main>

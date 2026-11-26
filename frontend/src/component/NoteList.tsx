@@ -1,0 +1,32 @@
+import type {Note} from "../api";
+
+type Props = {
+    notes: Note[] | null;
+};
+
+const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, {dateStyle: "medium"});
+
+const short = (s: string) => {
+    const c = [...s];
+  return c.length > 160 ? `${c.slice(0, 160).join("").trimEnd()}...` : s;
+};
+
+function NoteList({notes}: Props) {
+  if (notes === null) return <p className="empty">Loading your notes...</p>;
+    if (notes.length === 0) return <p className="empty">Nothing here yet. Add your first note.</p>;
+
+  return (
+    <ul className="list" aria-label="your notes">
+        {notes.map((n, i) => (
+        <li className={`card ${i % 2 === 0 ? "dark" : "light"}`} key={n.id}>
+          <h2 className="card-title">{n.title || "Untitled"}</h2>
+            {n.content && <p className="card-text">{short(n.content)}</p>}
+          <div className="row">
+              <time className="meta" dateTime={n.updatedAt}>{when(n.updatedAt)}</time>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+export default NoteList;
