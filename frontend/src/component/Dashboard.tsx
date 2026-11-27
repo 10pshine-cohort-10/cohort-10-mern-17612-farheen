@@ -17,6 +17,7 @@ function Dashboard({onLogout}: Props) {
     const [writing, setWriting] = useState(false);
   const [notice, setNotice] = useState("");
     const [notes, setNotes] = useState<Note[] | null>(null);
+  const [picked, setPicked] = useState<Note | null>(null);
 
   useEffect(() => {
       document.title = "Dashboard · Quick Notes";
@@ -50,14 +51,26 @@ function Dashboard({onLogout}: Props) {
   }
 
   const saved = (note: Note) => {
-      setNotes((list) => [note, ...(list ?? [])]);
+      setNotes((list) => [note, ...(list ?? []).filter((n) => n.id !== note.id)]);
     setWriting(false);
-      setNotice(`Note "${note.title || "Untitled"}" saved`);
+      setPicked(null);
+    setNotice(`Note "${note.title || "Untitled"}" saved`);
   };
 
   const add = () => {
       setNotice("");
     setWriting(true);
+  };
+
+  const open = (note: Note) => {
+      setNotice("");
+    setPicked(note);
+      window.scrollTo({top: 0});
+  };
+
+  const close = () => {
+      setWriting(false);
+    setPicked(null);
   };
 
   return (
@@ -71,8 +84,8 @@ function Dashboard({onLogout}: Props) {
       </header>
 
       <main className="dash-main">
-        {writing ? (
-          <Editor onSave={saved} onCancel={() => setWriting(false)} onExpired={onLogout} />
+        {writing || picked ? (
+          <Editor key={picked?.id ?? "new"} note={picked ?? undefined} onSave={saved} onCancel={close} onExpired={onLogout} />
         ) : (
           <>
             <div className="toolbar-row">
@@ -85,7 +98,7 @@ function Dashboard({onLogout}: Props) {
             </div>
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
-              {user && <NoteList notes={notes} msg={msg} />}
+              {user && <NoteList notes={notes} msg={msg} onOpen={open} />}
           </>
         )}
       </main>

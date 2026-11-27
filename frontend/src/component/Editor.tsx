@@ -3,14 +3,15 @@ import {api, error_message, error_status, type Note} from "../api";
 import {check_note} from "../validate.ts";
 
 type Props = {
-    onSave: (note: Note) => void;
-  onCancel: () => void;
-    onExpired: (old: string | null) => void;
+    note?: Note;
+  onSave: (note: Note) => void;
+    onCancel: () => void;
+  onExpired: (old: string | null) => void;
 };
 
-function Editor({onSave, onCancel, onExpired}: Props) {
-    const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+function Editor({note, onSave, onCancel, onExpired}: Props) {
+    const [title, setTitle] = useState(note?.title ?? "");
+  const [body, setBody] = useState(note?.content ?? "");
     const [tried, setTried] = useState(false);
   const [msg, setMsg] = useState("");
     const [busy, setBusy] = useState(false);
@@ -26,7 +27,10 @@ function Editor({onSave, onCancel, onExpired}: Props) {
       setBusy(true);
     const mine = localStorage.getItem("token");
       try {
-        const res = await api.post<Note>("/api/notes", {title, content: body});
+        const data = {title, content: body};
+      const res = note
+          ? await api.put<Note>(`/api/notes/${note.id}`, data)
+        : await api.post<Note>("/api/notes", data);
       onSave(res.data);
     }
       catch (err) {
@@ -39,7 +43,7 @@ function Editor({onSave, onCancel, onExpired}: Props) {
   }
 
   return (
-    <form className="editor" aria-label="note editor" noValidate onSubmit={save}>
+    <form className="editor" aria-label={note ? "edit note" : "new note"} noValidate onSubmit={save}>
         <button className="link small" type="button" onClick={onCancel}>Back</button>
 
       <input className="title-input" aria-label="Note title" placeholder="Untitled" maxLength={200}
@@ -53,7 +57,9 @@ function Editor({onSave, onCancel, onExpired}: Props) {
         {msg && <p className="error" role="alert">{msg}</p>}
 
       <div className="actions">
-          <button className="btn solid" type="submit" disabled={busy}>{busy ? "Saving..." : "Save"}</button>
+          <button className="btn solid" type="submit" disabled={busy}>
+            {busy ? "Saving..." : note ? "Save changes" : "Save"}
+          </button>
         <button className="btn" type="button" onClick={onCancel}>Cancel</button>
       </div>
     </form>
