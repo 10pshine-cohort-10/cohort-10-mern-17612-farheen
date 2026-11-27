@@ -90,3 +90,13 @@ describe("read notes: request errors", () => {
         expect(html).to.not.equal("");
     });
 });
+
+describe("update note: open a card", () => {
+    it("makes the title a button and adds an Edit link named after the note", () => {
+        const html = render({notes: [note(), note({id: "n2", title: ""})], onOpen: () => {}});
+        expect(html.match(/class="title-btn"/g)).to.have.length(2);
+        expect(html.match(/>Edit</g)).to.have.length(2);
+        expect(html).to.include('aria-label="Edit Groceries"');
+        expect(html).to.include('aria-label="Edit Untitled"');
+    });
+});
