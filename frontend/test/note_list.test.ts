@@ -100,3 +100,27 @@ describe("update note: open a card", () => {
         expect(html).to.include('aria-label="Edit Untitled"');
     });
 });
+
+describe("delete note: Remove link", () => {
+    const props = {onOpen: () => {}, onDelete: () => {}, msg: "", deleting: ""};
+
+    it("gives every card a Remove link named after the note", () => {
+        const html = render({...props, notes: [note(), note({id: "n2", title: "Work"})]});
+        expect(html.match(/>Remove</g)).to.have.length(2);
+        expect(html).to.include('aria-label="Remove Groceries"');
+        expect(html).to.include('aria-label="Remove Work"');
+    });
+
+    it("shows Removing... on the note being removed and blocks other removes", () => {
+        const html = render({...props, deleting: "n1", notes: [note(), note({id: "n2", title: "Work"})]});
+        expect(html).to.include("Removing...");
+        expect(html.match(/>Remove</g)).to.have.length(1);
+        expect(html.match(/disabled=""/g)).to.have.length(2);
+    });
+
+    it("shows a failed remove as an alert above the cards", () => {
+        const html = render({...props, msg: "Could not reach the server", notes: [note()]});
+        expect(html).to.include('role="alert"');
+        expect(html).to.include("Could not reach the server");
+    });
+});
