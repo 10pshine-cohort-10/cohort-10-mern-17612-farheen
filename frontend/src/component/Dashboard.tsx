@@ -19,6 +19,8 @@ function Dashboard({onLogout}: Props) {
   const [notice, setNotice] = useState("");
     const [notes, setNotes] = useState<Note[] | null>(null);
   const [picked, setPicked] = useState<Note | null>(null);
+    const [list_msg, setListMsg] = useState("");
+  const [deleting, setDeleting] = useState("");
 
   useEffect(() => {
       document.title = "Dashboard · Quick Notes";
@@ -49,6 +51,29 @@ function Dashboard({onLogout}: Props) {
     catch {
     }
       onLogout(mine);
+  }
+
+  const drop = (id: string) => setNotes((list) => (list ?? []).filter((n) => n.id !== id));
+
+  async function remove(note: Note) {
+      if (deleting || !window.confirm(`Remove "${note.title || "Untitled"}"? This cannot be undone.`)) return;
+    setListMsg("");
+      setNotice("");
+    setDeleting(note.id);
+      const mine = localStorage.getItem("token");
+    try {
+        await api.delete(`/api/notes/${note.id}`);
+      drop(note.id);
+        setNotice(`Note "${note.title || "Untitled"}" removed`);
+    }
+      catch (err) {
+        if (error_status(err) === 404) drop(note.id);
+      else if (error_status(err) === 401) return onLogout(mine);
+        else setListMsg(error_message(err));
+    }
+      finally {
+        setDeleting("");
+    }
   }
 
   const saved = (note: Note) => {
@@ -111,7 +136,7 @@ function Dashboard({onLogout}: Props) {
             </div>
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
-              {user && <NoteList notes={notes} msg={msg} onOpen={open} />}
+              {user && <NoteList notes={notes} msg={msg || list_msg} deleting={deleting} onOpen={open} onDelete={remove} />}
           </>
         )}
       </main>

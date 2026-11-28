@@ -506,6 +506,16 @@ button:focus-visible {
   outline-color: #f8f3eb;
 }
 
+.card-links {
+  display: flex;
+  gap: 12px;
+}
+
+.link:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 @media (max-width: 860px) {
   .auth {
     grid-template-columns: minmax(0, 1fr);
