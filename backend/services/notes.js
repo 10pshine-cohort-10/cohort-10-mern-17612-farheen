@@ -1,5 +1,5 @@
-import * as notes from "../data/note.js";
-import {HttpError} from "../utils/http_error.js";
+import * as notes from "../data/note.ts";
+import {HttpError} from "../utils/http_error.ts";
 
 export const note_problem = (title, content) => {
     if (title !== undefined && typeof title !== "string") return "Title must be text";
