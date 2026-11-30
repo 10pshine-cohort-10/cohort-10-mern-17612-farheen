@@ -3,6 +3,8 @@ import sinon from "sinon";
 import {db} from "../models/index.ts";
 import {note_problem, add_note} from "../services/notes.js";
 
+/** @typedef {import("../types/index.ts").NewNote} NewNote */
+
 describe("create note", () => {
     afterEach(() => sinon.restore());
 
@@ -22,7 +24,7 @@ describe("create note", () => {
     });
 
     it("saves a trimmed title for the signed in user", async () => {
-        const create = sinon.stub(db.Note, "create").callsFake(async (data) => data);
+        const create = sinon.stub(db.Note, "create").callsFake(async (/** @type {NewNote} */ data) => data);
         const note = await add_note("u1", "  Shopping  ", "milk");
         expect(create.calledOnce).to.equal(true);
         expect(note).to.deep.equal({title: "Shopping", content: "milk", user: "u1"});
@@ -30,12 +32,13 @@ describe("create note", () => {
 
     it("does not save a bad note", async () => {
         const create = sinon.stub(db.Note, "create");
+        /** @type {(Error & {status?: number}) | undefined} */
         let err;
         try {
             await add_note("u1", "", "");
         }
         catch (e) {
-            err = e;
+            if (e instanceof Error) err = e;
         }
         expect(err?.status).to.equal(400);
         expect(create.called).to.equal(false);
