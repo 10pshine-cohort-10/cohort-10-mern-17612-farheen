@@ -1,5 +1,11 @@
 import log from "../config/log.js";
 
+/**
+ * @param {Error & {status?: number, code?: number}} err
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ * @param {import("express").NextFunction} next
+ */
 const handle_err = (err, req, res, next) => {
     if (res.headersSent) return next(err);
 
@@ -30,6 +36,10 @@ const handle_err = (err, req, res, next) => {
     res.status(code).json({message: msg});
 };
 
+/**
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ */
 export const not_found = (req, res) => {
     res.status(404).json({message: "Route not found"});
 };
