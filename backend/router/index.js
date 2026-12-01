@@ -3,6 +3,7 @@ import {signup, login, logout, me} from "../controller/auth.js";
 import {check_token} from "../middleware/auth.js";
 import {limit} from "../middleware/limit.js";
 
+/** @type {import("express").Router} */
 const router = express.Router();
 const auth_limit = limit(10, 15 * 60 * 1000); // 10 tries per IP every 15 minutes
 
