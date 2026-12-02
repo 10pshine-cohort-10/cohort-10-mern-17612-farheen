@@ -30,3 +30,14 @@ export const add_note = async(user_id, title, content) => {
     return notes.save_note({title: (title ?? "").trim(), content: content ?? "", user: user_id});
 };
 
+export const edit_note = async(user_id, id, title, content) => {
+    const bad = note_problem(title, content);
+    if (bad) {
+        throw new HttpError(400, bad);
+    }
+    const note = await notes.change_note(user_id, id, {title: (title ?? "").trim(), content: content ?? ""});
+    if (!note) {
+        throw new HttpError(404, "Note not found");
+    }
+    return note;
+};

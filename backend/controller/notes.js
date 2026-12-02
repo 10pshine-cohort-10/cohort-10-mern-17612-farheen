@@ -23,13 +23,9 @@ export const new_note = async(req, res) => {
     res.status(201).json(show(note));
 };
 
-/**
- * @param {note_dataRequest} req
- * @param {import("express").Response<{message: string}>} res
- * @returns {Promise<void>}
- */
-export const remove_note = async(req, res) => {
-    const note = await notes.delete_note(req.user.id, req.params.id);
-    log.info({userId: req.user.id, noteId: note.id}, "Note deleted");
-    res.json({message: "Note deleted"});
+export const update_note = async(req, res) => {
+    const {title, content} = req.body ?? {};
+    const note = await notes.edit_note(req.user.id, req.params.id, title, content);
+    log.info({userId: req.user.id, noteId: note.id}, "Note updated");
+    res.json(show(note));
 };
