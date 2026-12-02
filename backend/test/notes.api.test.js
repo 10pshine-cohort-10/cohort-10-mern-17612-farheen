@@ -68,7 +68,7 @@ describe("notes API: create", () => {
     });
 
     it("answers 201 with the note, without the owner id or __v", async () => {
-        sinon.stub(db.Note, "create").callsFake(async (/** @type {NewNote} */ data) => doc(data));
+        sinon.stub(db.Note, "create").callsFake((/** @type {NewNote} */ data) => Promise.resolve(doc(data)));
         const res = fake_res();
         await ctrl.new_note(as_req(user_req({body: {title: "  Groceries ", content: "milk"}})), as_res(res));
         expect(res.code).to.equal(201);
@@ -77,7 +77,7 @@ describe("notes API: create", () => {
     });
 
     it("saves the note for the signed in user, not a user sent in the body", async () => {
-        const create = sinon.stub(db.Note, "create").callsFake(async (/** @type {NewNote} */ data) => doc(data));
+        const create = sinon.stub(db.Note, "create").callsFake((/** @type {NewNote} */ data) => Promise.resolve(doc(data)));
         await ctrl.new_note(as_req(user_req({body: {title: "x", user: "someone_else"}})), as_res(fake_res()));
         expect(create.firstCall.args[0].user).to.equal("u1");
     });

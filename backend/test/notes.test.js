@@ -24,7 +24,7 @@ describe("create note", () => {
     });
 
     it("saves a trimmed title for the signed in user", async () => {
-        const create = sinon.stub(db.Note, "create").callsFake(async (/** @type {NewNote} */ data) => data);
+        const create = sinon.stub(db.Note, "create").callsFake((/** @type {NewNote} */ data) => Promise.resolve(data));
         const note = await add_note("u1", "  Shopping  ", "milk");
         expect(create.calledOnce).to.equal(true);
         expect(note).to.deep.equal({title: "Shopping", content: "milk", user: "u1"});
