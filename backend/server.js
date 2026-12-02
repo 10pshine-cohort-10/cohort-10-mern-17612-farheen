@@ -12,7 +12,7 @@ try {
     check_secret();
 }
 catch (err) {
-    log.error(err.message);
+    log.error(/** @type {Error} */ (err).message);
     process.exit(1);
 }
 
@@ -30,10 +30,11 @@ app.use("/api", not_found);
 app.use(handle_err);
 
 mongoose.connect(mongo_uri)
-    .then(() => Promise.all(Object.values(db).map((m) => m.init())))
+    // wait until the unique email index exists, before that two signups could save the same email
+    .then(() => Promise.all(Object.values(db).map((/** @type {import("mongoose").Model<unknown>} */ m) => m.init())))
     .then(() => {
         log.info("MongoDB connected, indexes ready");
-        app.listen(port, (err) => {
+        app.listen(port, (/** @type {Error | undefined} */ err) => {
             if (err) {
                 log.error({err}, `Server could not start on port ${port}`);
                 process.exit(1);
@@ -41,7 +42,7 @@ mongoose.connect(mongo_uri)
             log.info(`Server is running on port ${port}.`);
         });
     })
-    .catch((err) => {
+    .catch((/** @type {unknown} */ err) => {
         log.error({err}, "MongoDB connection or index setup failed");
         process.exit(1);
     });

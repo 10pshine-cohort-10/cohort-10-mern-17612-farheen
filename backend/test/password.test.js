@@ -1,6 +1,11 @@
 import {expect} from "chai";
 import {password_problem, register, check_secret} from "../services/auth.js";
 
+/**
+ * Runs fn and gives back what it threw (a sync throw or a rejected promise), or null if it did not throw.
+ * @param {() => unknown} fn
+ * @returns {Promise<(Error & {status?: number}) | null>}
+ */
 const fails = async (fn) => {
     try {
         await fn();
@@ -59,6 +64,7 @@ describe("signup password checks", () => {
 
 describe("JWT_SECRET check", () => {
     it("rejects missing, example and short secrets", () => {
+        // no argument reads process.env.JWT_SECRET, so remove it for this check; a shell or CI that exports one must not change the result
         const saved = process.env.JWT_SECRET;
         delete process.env.JWT_SECRET;
         try {

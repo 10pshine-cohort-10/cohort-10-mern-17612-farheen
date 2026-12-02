@@ -1,25 +1,30 @@
 import log from "../config/log.js";
 
+/** @typedef {Error & {status?: number, code?: number}} HandledError */
+
+/** @type {import("express").ErrorRequestHandler} */
 const handle_err = (err, req, res, next) => {
     if (res.headersSent) return next(err);
 
-    let code = err.status || 500;
-    let msg = err.message;
+    const handled_error = /** @type {HandledError} */ (err);
+    let code = handled_error.status || 500;
+    let msg = handled_error.message;
 
-    if (err.name === "CastError") {
+    if (handled_error.name === "CastError") {
         code = 400;
         msg = "Bad id";
     }
-    if (err.name === "ValidationError") {
+    if (handled_error.name === "ValidationError") {
         code = 400;
     }
-    if (err.code === 11000) {
+    // unique index caught a duplicate that slipped past the find_by_email check (parallel signups)
+    if (handled_error.code === 11000) {
         code = 409;
         msg = "This email is already used";
     }
 
     if (code >= 500) {
-        log.error({err, path: req.path, status: code}, err.message);
+        log.error({err: handled_error, path: req.path, status: code}, handled_error.message);
         msg = "Something went wrong";
     }
     else {
@@ -29,6 +34,7 @@ const handle_err = (err, req, res, next) => {
     res.status(code).json({message: msg});
 };
 
+/** @type {import("express").RequestHandler} */
 export const not_found = (req, res) => {
     res.status(404).json({message: "Route not found"});
 };

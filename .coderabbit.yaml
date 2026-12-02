@@ -8,4 +8,4 @@ reviews:
       - develop
   path_instructions:
     - path: "**/*"
-      instructions: "Flag missing TypeScript types as HIGH. Flag async/await without try-catch as MEDIUM. Check React component structure and missing prop validation."
+      instructions: "Flag missing TypeScript types as HIGH. Flag async/await without try-catch as MEDIUM, except when the rejection is intentionally propagated unchanged; do not require no-op catch-and-rethrow blocks. Check React component structure and missing prop validation."
