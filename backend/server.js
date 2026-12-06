@@ -21,7 +21,7 @@ const port = process.env.PORT || 3600;
 const mongo_uri = process.env.MONGO_URI || "mongodb://localhost:27017/notes";
 
 app.use(cors({origin: process.env.CLIENT_URL || "http://localhost:5174"}));
-app.use(express.json());
+app.use(express.json({limit: "128kb"}));
 app.use(express.urlencoded({extended: true}));
 app.use(pinoHttp({logger: log}));
 
