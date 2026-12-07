@@ -16,8 +16,8 @@ const handle_err = (err, req, res, next) => {
     }
     if (handled_error.name === "ValidationError") {
         code = 400;
+        msg = "Some fields are not valid";
     }
-    // unique index caught a duplicate that slipped past the find_by_email check (parallel signups)
     if (handled_error.code === 11000) {
         code = 409;
         msg = "This email is already used";
