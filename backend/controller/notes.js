@@ -22,3 +22,17 @@ export const new_note = async(req, res) => {
     log.info({userId: req.user.id, noteId: note.id}, "Note created");
     res.status(201).json(show(note));
 };
+<<<<<<< Updated upstream
+=======
+
+/**
+ * @param {note_dataRequest} req
+ * @param {import("express").Response<{message: string}>} res
+ * @returns {Promise<void>}
+ */
+export const remove_note = async(req, res) => {
+    const note = await notes.delete_note(req.user.id, req.params.id);
+    log.info({userId: req.user.id, noteId: note.id}, "Note deleted");
+    res.json({message: "Note deleted"});
+};
+>>>>>>> Stashed changes
