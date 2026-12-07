@@ -27,8 +27,9 @@ const handle_err = (err, req, res, next) => {
         log.error({err: handled_error, path: req.path, status: code}, handled_error.message);
         msg = "Something went wrong";
     }
+        
     else {
-        log.warn({path: req.path, status: code}, msg);
+        log.warn({err: handled_error, path: req.path, status: code}, handled_error.message);
     }
 
     res.status(code).json({message: msg});
