@@ -1,19 +1,19 @@
-import log from "../config/log.js";
+﻿import log from "../config/log.js";
 import * as notes from "../services/notes.js";
 
-/** @typedef {import("../types/index.ts").auth_req<import("../types/index.ts").note_body>} NewNoteRequest */
-/** @typedef {import("../types/index.ts").note_view} NoteView */
+/** @typedef {import("../types/index.ts").auth_req<import("../types/index.ts").note_body>} note_dataRequest */
+/** @typedef {import("../types/index.ts").note_view} note_view */
 
 /**
  * Picks the fields the client may see (no owner id, no __v).
  * @param {Pick<import("../types/index.ts").note_doc, "id" | "title" | "content" | "createdAt" | "updatedAt">} n
- * @returns {NoteView}
+ * @returns {note_view}
  */
 const show = (n) => ({id: n.id, title: n.title, content: n.content, createdAt: n.createdAt, updatedAt: n.updatedAt});
 
 /**
- * @param {NewNoteRequest} req
- * @param {import("express").Response<NoteView>} res
+ * @param {note_dataRequest} req
+ * @param {import("express").Response<note_view>} res
  * @returns {Promise<void>}
  */
 export const new_note = async(req, res) => {

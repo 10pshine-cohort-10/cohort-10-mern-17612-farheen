@@ -1,4 +1,4 @@
-import {expect} from "chai";
+﻿import {expect} from "chai";
 import sinon from "sinon";
 import {db} from "../models/index.ts";
 import router from "../router/index.js";
@@ -6,12 +6,12 @@ import {check_token} from "../middleware/auth.js";
 import * as ctrl from "../controller/notes.js";
 
 /**
- * @typedef {import("../types/index.ts").note_data} NewNote
- * @typedef {import("../types/index.ts").note_view} NoteView
- * @typedef {import("../types/index.ts").note_body} NoteBody
- * @typedef {NoteView & {user: string, __v: number}} NoteFixture  a saved note as the database returns it
- * @typedef {{user: {id: string}, params: Record<string, string>, body: (NoteBody & {user?: unknown}) | undefined}} FakeReq
- * @typedef {{code: number, body: Partial<NoteView> | undefined, status(c: number): FakeRes, json(b: Partial<NoteView>): FakeRes}} FakeRes
+ * @typedef {import("../types/index.ts").note_data} note_data
+ * @typedef {import("../types/index.ts").note_view} note_view
+ * @typedef {import("../types/index.ts").note_body} note_body
+ * @typedef {note_view & {user: string, __v: number}} NoteFixture  a saved note as the database returns it
+ * @typedef {{user: {id: string}, params: Record<string, string>, body: (note_body & {user?: unknown}) | undefined}} FakeReq
+ * @typedef {{code: number, body: Partial<note_view> | undefined, status(c: number): FakeRes, json(b: Partial<note_view>): FakeRes}} FakeRes
  * @typedef {"get" | "post" | "put" | "patch" | "delete"} HttpMethod
  */
 
@@ -72,7 +72,7 @@ describe("notes API: create", () => {
     });
 
     it("answers 201 with the note, without the owner id or __v", async () => {
-        const create = /** @type {import("sinon").SinonStub<[NewNote], Promise<NoteFixture>>} */ (/** @type {unknown} */ (sinon.stub(db.Note, "create")));
+        const create = /** @type {import("sinon").SinonStub<[note_data], Promise<NoteFixture>>} */ (/** @type {unknown} */ (sinon.stub(db.Note, "create")));
         create.callsFake(async (data) => doc(data));
         const res = fake_res();
         await ctrl.new_note(as_req(user_req({body: {title: "  Groceries ", content: "milk"}})), as_res(res));
@@ -82,7 +82,7 @@ describe("notes API: create", () => {
     });
 
     it("saves the note for the signed in user, not a user sent in the body", async () => {
-        const create = /** @type {import("sinon").SinonStub<[NewNote], Promise<NoteFixture>>} */ (/** @type {unknown} */ (sinon.stub(db.Note, "create")));
+        const create = /** @type {import("sinon").SinonStub<[note_data], Promise<NoteFixture>>} */ (/** @type {unknown} */ (sinon.stub(db.Note, "create")));
         create.callsFake(async (data) => doc(data));
         await ctrl.new_note(as_req(user_req({body: {title: "x", user: "someone_else"}})), as_res(fake_res()));
         expect(create.firstCall.args[0].user).to.equal("u1");

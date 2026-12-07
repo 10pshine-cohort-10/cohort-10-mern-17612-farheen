@@ -1,9 +1,9 @@
-import {expect} from "chai";
+﻿import {expect} from "chai";
 import sinon from "sinon";
 import {db} from "../models/index.ts";
 import {note_problem, add_note} from "../services/notes.js";
 
-/** @typedef {import("../types/index.ts").note_data} NewNote */
+/** @typedef {import("../types/index.ts").note_data} note_data */
 
 describe("create note", () => {
     afterEach(() => sinon.restore());
@@ -26,7 +26,7 @@ describe("create note", () => {
     });
 
     it("saves a trimmed title for the signed in user", async () => {
-        const create = /** @type {import("sinon").SinonStub<[NewNote], Promise<NewNote>>} */ (/** @type {unknown} */ (sinon.stub(db.Note, "create")));
+        const create = /** @type {import("sinon").SinonStub<[note_data], Promise<note_data>>} */ (/** @type {unknown} */ (sinon.stub(db.Note, "create")));
         create.callsFake(async (data) => data);
         const note = await add_note("u1", "  Shopping  ", "milk");
         expect(create.calledOnce).to.equal(true);
