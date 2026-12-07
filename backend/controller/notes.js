@@ -23,13 +23,11 @@ export const new_note = async(req, res) => {
     res.status(201).json(show(note));
 };
 
-/**
- * @param {note_dataRequest} req
- * @param {import("express").Response<{message: string}>} res
- * @returns {Promise<void>}
- */
-export const remove_note = async(req, res) => {
-    const note = await notes.delete_note(req.user.id, req.params.id);
-    log.info({userId: req.user.id, noteId: note.id}, "Note deleted");
-    res.json({message: "Note deleted"});
+export const list_notes = async(req, res) => {
+    const list = await notes.all_notes(req.user.id);
+    res.json(list.map(show));
+};
+
+export const get_note = async(req, res) => {
+    res.json(show(await notes.one_note(req.user.id, req.params.id)));
 };

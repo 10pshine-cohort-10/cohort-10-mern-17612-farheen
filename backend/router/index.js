@@ -1,8 +1,8 @@
 import express from "express";
 import {signup, login, logout, me} from "../controller/auth.js";
-import {new_note} from "../controller/notes.js";
 import {check_token} from "../middleware/auth.js";
 import {limit} from "../middleware/limit.js";
+import {new_note, list_notes, get_note} from "../controller/notes.js";
 
 /** @typedef {import("../types/index.ts").auth_req<import("../types/index.ts").note_body>} AuthRequest */
 /** @typedef {import("express").Response} Response */
@@ -18,6 +18,8 @@ router.post("/login", auth_limit, login);
 router.post("/logout", check_token, /** @type {RequestHandler & AuthenticatedHandler} */ (logout));
 router.get("/me", check_token, /** @type {RequestHandler & AuthenticatedHandler} */ (me));
 
-router.post("/notes", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof new_note} */ (new_note));
+router.post("/notes", check_token, new_note);
+router.get("/notes", check_token, list_notes);
+router.get("/notes/:id", check_token, get_note);
 
 export default router;

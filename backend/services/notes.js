@@ -30,3 +30,12 @@ export const add_note = async(user_id, title, content) => {
     return notes.save_note({title: (title ?? "").trim(), content: content ?? "", user: user_id});
 };
 
+export const all_notes = async(user_id) => notes.list_notes(user_id);
+
+export const one_note = async(user_id, id) => {
+    const note = await notes.find_note(user_id, id);
+    if (!note) {
+        throw new HttpError(404, "Note not found");
+    }
+    return note;
+};
