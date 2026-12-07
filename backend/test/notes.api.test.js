@@ -6,9 +6,9 @@ import {check_token} from "../middleware/auth.js";
 import * as ctrl from "../controller/notes.js";
 
 /**
- * @typedef {import("../types/index.ts").NewNote} NewNote
- * @typedef {import("../types/index.ts").NoteView} NoteView
- * @typedef {import("../types/index.ts").NoteBody} NoteBody
+ * @typedef {import("../types/index.ts").note_data} NewNote
+ * @typedef {import("../types/index.ts").note_view} NoteView
+ * @typedef {import("../types/index.ts").note_body} NoteBody
  * @typedef {NoteView & {user: string, __v: number}} NoteFixture  a saved note as the database returns it
  * @typedef {{user: {id: string}, params: Record<string, string>, body: (NoteBody & {user?: unknown}) | undefined}} FakeReq
  * @typedef {{code: number, body: Partial<NoteView> | undefined, status(c: number): FakeRes, json(b: Partial<NoteView>): FakeRes}} FakeRes
@@ -35,9 +35,13 @@ const fake_res = () => ({
  * @param {string} path
  * @returns {Function[] | undefined}
  */
-const route = (method, path) => router.stack
-    .find((l) => l.route?.path === path && l.route.methods[method])
-    ?.route.stack.map((s) => s.handle);
+const route = (method, path) => {
+    // Express's router types omit the runtime route.methods field used by this helper.
+    const stack = /** @type {any} */ (router).stack;
+    return stack
+        .find((/** @type {{route?: {path?: string; methods: Record<HttpMethod, boolean>; stack: Array<{handle: Function}>}}} */ l) => l.route?.path === path && l.route.methods[method])
+        ?.route.stack.map((/** @type {{handle: Function}} */ s) => s.handle);
+};
 
 /**
  * @param {Partial<NoteFixture>} [over]
@@ -68,7 +72,8 @@ describe("notes API: create", () => {
     });
 
     it("answers 201 with the note, without the owner id or __v", async () => {
-        sinon.stub(db.Note, "create").callsFake(async (/** @type {NewNote} */ data) => doc(data));
+        const create = /** @type {import("sinon").SinonStub<[NewNote], Promise<NoteFixture>>} */ (/** @type {unknown} */ (sinon.stub(db.Note, "create")));
+        create.callsFake(async (data) => doc(data));
         const res = fake_res();
         await ctrl.new_note(as_req(user_req({body: {title: "  Groceries ", content: "milk"}})), as_res(res));
         expect(res.code).to.equal(201);
@@ -77,7 +82,8 @@ describe("notes API: create", () => {
     });
 
     it("saves the note for the signed in user, not a user sent in the body", async () => {
-        const create = sinon.stub(db.Note, "create").callsFake(async (/** @type {NewNote} */ data) => doc(data));
+        const create = /** @type {import("sinon").SinonStub<[NewNote], Promise<NoteFixture>>} */ (/** @type {unknown} */ (sinon.stub(db.Note, "create")));
+        create.callsFake(async (data) => doc(data));
         await ctrl.new_note(as_req(user_req({body: {title: "x", user: "someone_else"}})), as_res(fake_res()));
         expect(create.firstCall.args[0].user).to.equal("u1");
     });

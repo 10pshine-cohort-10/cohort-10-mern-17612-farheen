@@ -8,7 +8,9 @@ describe("signup", () => {
 
     it("rejects an email that is already used", async () => {
         // find_by_email chains .select("+password"), so the stub has to return something with select
-        sinon.stub(db.User, "findOne").returns({select: sinon.stub().resolves({id: "u1"})});
+        sinon.stub(db.User, "findOne").returns(
+            /** @type {ReturnType<typeof db.User.findOne>} */ (/** @type {unknown} */ ({select: sinon.stub().resolves({id: "u1"})})),
+        );
         /** @type {(Error & {status?: number}) | undefined} */
         let err;
         try {

@@ -1,6 +1,11 @@
 import * as notes from "../data/note.ts";
 import {HttpError} from "../utils/http_error.ts";
 
+/**
+ * @param {string | undefined} title
+ * @param {string | undefined} content
+ * @returns {string}
+ */
 export const note_problem = (title, content) => {
     if (title !== undefined && typeof title !== "string") return "Title must be text";
     if (content !== undefined && typeof content !== "string") return "Content must be text";
@@ -11,6 +16,12 @@ export const note_problem = (title, content) => {
     return "";
 };
 
+/**
+ * @param {string} user_id
+ * @param {string} title
+ * @param {string} content
+ * @returns {ReturnType<typeof notes.save_note>}
+ */
 export const add_note = async(user_id, title, content) => {
     const bad = note_problem(title, content);
     if (bad) {
