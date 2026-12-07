@@ -29,3 +29,5 @@ export const add_note = async(user_id, title, content) => {
     }
     return notes.save_note({title: (title ?? "").trim(), content: content ?? "", user: user_id});
 };
+
+
