@@ -33,9 +33,9 @@ const handle_err = (err, req, res, next) => {
         log.error({err: handled_error, path: req.path, status: code}, handled_error.message);
         msg = "Something went wrong";
     }
+        
     else {
-        // log only safe metadata, never the raw error, its message or the request body
-        log.warn({type: handled_error.name, path: req.path, status: code}, "Request rejected");
+        log.warn({err: handled_error, path: req.path, status: code}, handled_error.message);
     }
 
     res.status(code).json({message: msg});

@@ -19,9 +19,6 @@ router.post("/logout", check_token, /** @type {RequestHandler & AuthenticatedHan
 router.get("/me", check_token, /** @type {RequestHandler & AuthenticatedHandler} */ (me));
 
 router.post("/notes", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof new_note} */ (new_note));
-<<<<<<< Updated upstream
-=======
 router.delete("/notes/:id", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof remove_note} */ (remove_note));
->>>>>>> Stashed changes
 
 export default router;

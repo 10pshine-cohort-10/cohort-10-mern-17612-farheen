@@ -6,7 +6,7 @@ import {register} from "../services/auth.js";
 describe("signup", () => {
     afterEach(() => sinon.restore());
 
-    it("rejects an email that is already used", async () => {
+        it("rejects an email that is already used", async () => {
         // find_by_email chains .select("+password"), so the stub has to return something with select
         sinon.stub(db.User, "findOne").returns(
             /** @type {ReturnType<typeof db.User.findOne>} */ (/** @type {unknown} */ ({select: sinon.stub().resolves({id: "u1"})})),

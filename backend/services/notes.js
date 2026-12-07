@@ -30,9 +30,6 @@ export const add_note = async(user_id, title, content) => {
     return notes.save_note({title: (title ?? "").trim(), content: content ?? "", user: user_id});
 };
 
-<<<<<<< Updated upstream
-
-=======
 /**
  * @param {string} user_id
  * @param {string} id
@@ -44,4 +41,3 @@ export const delete_note = async(user_id, id) => {
     }
     return note;
 };
->>>>>>> Stashed changes
