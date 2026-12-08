@@ -16,7 +16,8 @@ export const limit = (max, window_ms) => {
         for (const [ip, hit] of hits) if (hit.reset <= now) hits.delete(ip);
     }, window_ms).unref();
 
-    return (req, res, next) => {
+    /** @type {import("express").RequestHandler} */
+    const handler = (req, res, next) => {
         const now = Date.now();
         const key = req.ip ?? "unknown";
         let hit = hits.get(key);
@@ -33,4 +34,5 @@ export const limit = (max, window_ms) => {
         }
         next();
     };
+    return handler;
 };
