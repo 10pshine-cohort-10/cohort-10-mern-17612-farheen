@@ -27,7 +27,6 @@ function Forgot({goLogin}: Props) {
       setMsg({text: res.data?.message ?? "If this email has an account, a reset link has been sent.", ok: true});
     }
     catch (err) {
-        // the backend has no reset route yet, it answers 404 "Route not found"
       const text = error_status(err) === 404 ? "Password reset is not available yet. Please try again later." : error_message(err);
         setMsg({text, ok: false});
     }
