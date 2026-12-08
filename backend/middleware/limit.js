@@ -1,6 +1,5 @@
 import log from "../config/log.js";
 import {HttpError} from "../utils/http_error.ts";
-
 /** @typedef {{count: number, reset: number}} Hit */
 
 // shortcut: memory per process, use express-rate-limit with a shared store when running more than one server
@@ -17,7 +16,8 @@ export const limit = (max, window_ms) => {
         for (const [ip, hit] of hits) if (hit.reset <= now) hits.delete(ip);
     }, window_ms).unref();
 
-    return (req, res, next) => {
+    /** @type {import("express").RequestHandler} */
+    const handler = (req, res, next) => {
         const now = Date.now();
         const key = req.ip ?? "unknown";
         let hit = hits.get(key);
@@ -34,4 +34,5 @@ export const limit = (max, window_ms) => {
         }
         next();
     };
+    return handler;
 };

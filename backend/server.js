@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
-import pinoHttp from "pino-http";
+import {pinoHttp} from "pino-http";
 import router from "./router/index.js";
 import log from "./config/log.js";
 import handle_err, {not_found} from "./middleware/err.js";
@@ -31,7 +31,7 @@ app.use(handle_err);
 
 mongoose.connect(mongo_uri)
     // wait until the unique email index exists, before that two signups could save the same email
-    .then(() => Promise.all(Object.values(db).map((/** @type {import("mongoose").Model<unknown>} */ m) => m.init())))
+    .then(() => Promise.all(Object.values(db).map((/** @type {import("mongoose").Model<any>} */ m) => m.init())))
     .then(() => {
         log.info("MongoDB connected, indexes ready");
         app.listen(port, (/** @type {Error | undefined} */ err) => {
