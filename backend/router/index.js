@@ -18,8 +18,8 @@ router.post("/login", auth_limit, login);
 router.post("/logout", check_token, /** @type {RequestHandler & AuthenticatedHandler} */ (logout));
 router.get("/me", check_token, /** @type {RequestHandler & AuthenticatedHandler} */ (me));
 
-router.post("/notes", check_token, new_note);
-router.get("/notes", check_token, list_notes);
-router.get("/notes/:id", check_token, get_note);
+router.post("/notes", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof new_note} */ (new_note));
+router.get("/notes", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof list_notes} */ (list_notes));
+router.get("/notes/:id", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof get_note} */ (get_note));
 
 export default router;
