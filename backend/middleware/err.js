@@ -35,8 +35,8 @@ const handle_err = (err, req, res, next) => {
     }
         
     else {
-        log.warn({err: handled_error, path: req.path, status: code}, handled_error.message);
-    }
+    log.warn({type: handled_error.name, path: req.path, status: code}, "Request rejected");
+}
 
     res.status(code).json({message: msg});
 };
