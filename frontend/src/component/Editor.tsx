@@ -1,6 +1,8 @@
 import {useState, type FormEvent} from "react";
 import {api, error_message, error_status, type Note} from "../api";
 import {check_note} from "../validate.ts";
+import {submit_note} from "../note_submit.ts";
+import EditorActions, {EditorNotice} from "./EditorActions.tsx";
 
 type Props = {
     note?: Note;
@@ -27,15 +29,24 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       setBusy(true);
     const mine = localStorage.getItem("token");
       try {
-        const data = {title, content: body};
-      const res = note
-          ? await api.put<Note>(`/api/notes/${note.id}`, data)
-        : await api.post<Note>("/api/notes", data);
-      onSave(res.data);
-    }
-      catch (err) {
-        if (error_status(err) === 401) return onExpired(mine);
-      setMsg(error_message(err));
+        const result = await submit_note({
+            note,
+            title,
+            content: body,
+            token: mine,
+            request: async (target, title, content) => {
+                const data = {title, content};
+                const res = target
+                    ? await api.put<Note>(`/api/notes/${target.id}`, data)
+                    : await api.post<Note>("/api/notes", data);
+                return res.data;
+            },
+            onSave,
+            onExpired,
+            status: error_status,
+            message: error_message,
+        });
+        if (result.kind === "error") setMsg(result.message);
     }
       finally {
         setBusy(false);
@@ -44,24 +55,17 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
 
   return (
     <form className="editor" aria-label={note ? "edit note" : "new note"} noValidate onSubmit={save}>
-        <button className="link small" type="button" onClick={onCancel}>Back</button>
+        <EditorActions busy={busy} isEditing={!!note} onCancel={onCancel} />
 
-      <input className="title-input" aria-label="Note title" placeholder="Untitled" maxLength={200}
-        value={title} onChange={(e) => setTitle(e.target.value)}
+      <input className="title-input" aria-label="Note title" placeholder="Untitled"
+        value={title} onChange={(e) => setTitle(e.target.value)} disabled={busy}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
       <textarea className="body-input" aria-label="Note text" placeholder="Start writing..." rows={12}
-        value={body} onChange={(e) => setBody(e.target.value)}
+        value={body} onChange={(e) => setBody(e.target.value)} disabled={busy}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
         <p className="field-error" id="note-error">{shown}</p>
 
-        {msg && <p className="error" role="alert">{msg}</p>}
-
-      <div className="actions">
-          <button className="btn solid" type="submit" disabled={busy}>
-            {busy ? "Saving..." : note ? "Save changes" : "Save"}
-          </button>
-        <button className="btn" type="button" onClick={onCancel}>Cancel</button>
-      </div>
+        <EditorNotice message={msg} />
     </form>
   );
 }
