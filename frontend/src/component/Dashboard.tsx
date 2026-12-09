@@ -3,6 +3,7 @@ import {api, error_message, error_status, type Note} from "../api";
 import Logo from "./Logo.tsx";
 import Editor from "./Editor.tsx";
 import NoteList from "./NoteList.tsx";
+import {read_error} from "../read_error";
 
 type User = {id: string; name: string; email: string};
 
@@ -32,8 +33,8 @@ function Dashboard({onLogout}: Props) {
         })
       .catch((err) => {
           if (!live) return;
-          if (error_status(err) === 401) onLogout(mine);
-          else setMsg(error_message(err));
+          const error = read_error(error_status(err), error_message(err), mine, onLogout);
+          if (error) setMsg(error);
       });
       return () => { live = false; };
   }, [onLogout]);
@@ -82,9 +83,9 @@ function Dashboard({onLogout}: Props) {
               </div>
                 {user && <button className="btn solid" type="button" onClick={add}>Add Note</button>}
             </div>
-              {msg && <p className="error" role="alert">{msg}</p>}
+              {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
-              {user && !msg && <NoteList notes={notes} />}
+              {user && <NoteList notes={notes} msg={msg} />}
           </>
         )}
       </main>

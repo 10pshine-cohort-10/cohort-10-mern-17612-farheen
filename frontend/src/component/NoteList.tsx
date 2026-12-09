@@ -2,6 +2,7 @@ import type {Note} from "../api";
 
 type Props = {
     notes: Note[] | null;
+    msg?: string;
 };
 
 const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, {dateStyle: "medium"});
@@ -11,7 +12,8 @@ const short = (s: string) => {
   return c.length > 160 ? `${c.slice(0, 160).join("").trimEnd()}...` : s;
 };
 
-function NoteList({notes}: Props) {
+function NoteList({notes, msg}: Props) {
+  if (msg) return <p className="error" role="alert">{msg}</p>;
   if (notes === null) return <p className="empty">Loading your notes...</p>;
     if (notes.length === 0) return <p className="empty">Nothing here yet. Add your first note.</p>;
 

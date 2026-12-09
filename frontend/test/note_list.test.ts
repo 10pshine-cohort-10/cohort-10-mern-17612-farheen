@@ -2,6 +2,7 @@ import {expect} from "chai";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import NoteList from "../src/component/NoteList.tsx";
+import {read_error} from "../src/read_error.ts";
 
 const render = (props: Record<string, unknown>) => renderToStaticMarkup(createElement(NoteList, props as never));
 
@@ -19,6 +20,19 @@ describe("read notes: NoteList", () => {
         const html = render({notes: []});
         expect(html).to.include("Nothing here yet");
         expect(html).to.not.include("<li");
+    });
+
+    it("shows a server error instead of a blank list when loading fails", () => {
+        const html = render({notes: null, msg: "Server error"});
+        expect(html).to.include('role="alert"');
+        expect(html).to.include("Server error");
+        expect(html).to.not.include("Nothing here yet");
+    });
+
+    it("renders a note without a title or content without crashing", () => {
+        const html = render({notes: [note({title: undefined, content: undefined})]});
+        expect(html).to.include("Untitled");
+        expect(html).to.not.include("card-text");
     });
 
     it("shows a card for every note, in the order the backend sent", () => {
@@ -52,5 +66,27 @@ describe("read notes: NoteList", () => {
         const html = render({notes: [note({title: "<img src=x onerror=alert(1)>"})]});
         expect(html).to.not.include("<img");
         expect(html).to.include("&lt;img");
+    });
+});
+
+describe("read notes: request errors", () => {
+    it("returns a visible error for a server failure", () => {
+        const expired = () => {};
+        expect(read_error(500, "Server error", "token", expired)).to.equal("Server error");
+    });
+
+    it("calls the expired-session handler for a 401", () => {
+        let expiredToken: string | null = null;
+        const message = read_error(401, "Please log in first", "old-token", (token) => { expiredToken = token; });
+        expect(expiredToken).to.equal("old-token");
+        expect(message).to.equal("");
+    });
+
+    it("renders a 404 response as an error instead of a blank list", () => {
+        const message = read_error(404, "Note not found", "token", () => {});
+        const html = render({notes: null, msg: message});
+        expect(html).to.include('role="alert"');
+        expect(html).to.include("Note not found");
+        expect(html).to.not.equal("");
     });
 });
