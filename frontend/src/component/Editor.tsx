@@ -6,22 +6,22 @@ import EditorActions, {EditorNotice} from "./EditorActions.tsx";
 
 type Props = {
     note?: Note;
-  onSave: (note: Note) => void;
+    onSave: (note: Note) => void;
     onCancel: () => void;
-  onExpired: (old: string | null) => void;
+    onExpired: (old: string | null) => void;
 };
 
 function Editor({note, onSave, onCancel, onExpired}: Props) {
     const [title, setTitle] = useState(note?.title ?? "");
-  const [body, setBody] = useState(note?.content ?? "");
+    const [body, setBody] = useState(note?.content ?? "");
     const [tried, setTried] = useState(false);
-  const [msg, setMsg] = useState("");
+    const [msg, setMsg] = useState("");
     const [busy, setBusy] = useState(false);
 
-  const error = check_note(title, body);
+    const error = check_note(title, body);
     const shown = tried ? error : "";
 
-  async function save(e: FormEvent) {
+    async function save(e: FormEvent) {
       e.preventDefault();
     setTried(true);
       if (error || busy) return;
@@ -51,22 +51,22 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       finally {
         setBusy(false);
     }
-  }
+    }
 
-  return (
-    <form className="editor" aria-label={note ? "edit note" : "new note"} noValidate onSubmit={save}>
+    return (
+        <form className="editor" aria-label={note ? "edit note" : "new note"} noValidate onSubmit={save}>
         <EditorActions busy={busy} isEditing={!!note} onCancel={onCancel} />
 
-      <input className="title-input" aria-label="Note title" placeholder="Untitled"
-        value={title} onChange={(e) => setTitle(e.target.value)} disabled={busy}
-        aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
-      <textarea className="body-input" aria-label="Note text" placeholder="Start writing..." rows={12}
-        value={body} onChange={(e) => setBody(e.target.value)} disabled={busy}
-        aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
+        <input className="title-input" aria-label="Note title" placeholder="Untitled"
+            value={title} onChange={(e) => setTitle(e.target.value)} disabled={busy}
+            aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
+        <textarea className="body-input" aria-label="Note text" placeholder="Start writing..." rows={12}
+            value={body} onChange={(e) => setBody(e.target.value)} disabled={busy}
+            aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
         <p className="field-error" id="note-error">{shown}</p>
 
         <EditorNotice message={msg} />
-    </form>
-  );
+        </form>
+    );
 }
 export default Editor;
