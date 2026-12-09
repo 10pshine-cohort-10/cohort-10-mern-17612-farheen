@@ -1,10 +1,11 @@
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {api, error_message, error_status, type Note} from "../api";
 import Logo from "./Logo.tsx";
 import Editor from "./Editor.tsx";
 import NoteList from "./NoteList.tsx";
 import {read_error} from "../read_error";
 import {open_note} from "../note_open";
+import {delete_note} from "../note_delete";
 
 type User = {id: string; name: string; email: string};
 
@@ -21,6 +22,7 @@ function Dashboard({onLogout}: Props) {
   const [picked, setPicked] = useState<Note | null>(null);
     const [list_msg, setListMsg] = useState("");
   const [deleting, setDeleting] = useState("");
+    const deletingRef = useRef(false);
 
   useEffect(() => {
       document.title = "Dashboard · Quick Notes";
@@ -57,23 +59,21 @@ function Dashboard({onLogout}: Props) {
 
   async function remove(note: Note) {
       if (deleting || !window.confirm(`Remove "${note.title || "Untitled"}"? This cannot be undone.`)) return;
-    setListMsg("");
-      setNotice("");
-    setDeleting(note.id);
       const mine = localStorage.getItem("token");
-    try {
-        await api.delete(`/api/notes/${note.id}`);
-      drop(note.id);
-        setNotice(`Note "${note.title || "Untitled"}" removed`);
-    }
-      catch (err) {
-        if (error_status(err) === 404) drop(note.id);
-      else if (error_status(err) === 401) return onLogout(mine);
-        else setListMsg(error_message(err));
-    }
-      finally {
-        setDeleting("");
-    }
+      await delete_note({
+          id: note.id,
+          token: mine,
+          successMessage: `Note "${note.title || "Untitled"}" removed`,
+          inFlight: deletingRef,
+          request: async() => { await api.delete(`/api/notes/${note.id}`); },
+          onRemove: () => drop(note.id),
+          onExpired: onLogout,
+          status: error_status,
+          message: error_message,
+          setError: setListMsg,
+          setNotice,
+          setDeleting,
+      });
   }
 
   const saved = (note: Note) => {
