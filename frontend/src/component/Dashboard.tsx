@@ -4,6 +4,7 @@ import Logo from "./Logo.tsx";
 import Editor from "./Editor.tsx";
 import NoteList from "./NoteList.tsx";
 import {read_error} from "../read_error";
+import {open_note} from "../note_open";
 
 type User = {id: string; name: string; email: string};
 
@@ -62,10 +63,22 @@ function Dashboard({onLogout}: Props) {
     setWriting(true);
   };
 
-  const open = (note: Note) => {
-      setNotice("");
-    setPicked(note);
-      window.scrollTo({top: 0});
+  const open = async(note: Note) => {
+      setMsg("");
+    const mine = localStorage.getItem("token");
+    await open_note({
+        token: mine,
+        request: async() => (await api.get<Note>(`/api/notes/${note.id}`)).data,
+        onOpen: (fullNote) => {
+            setNotice("");
+            setPicked(fullNote);
+            window.scrollTo({top: 0});
+        },
+        onExpired: onLogout,
+        status: error_status,
+        message: error_message,
+        setError: setMsg,
+    });
   };
 
   const close = () => {

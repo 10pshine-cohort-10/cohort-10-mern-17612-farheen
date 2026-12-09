@@ -2,7 +2,9 @@ import {expect} from "chai";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import EditorActions, {EditorNotice} from "../src/component/EditorActions.tsx";
+import NoteList from "../src/component/NoteList.tsx";
 import {submit_note} from "../src/note_submit.ts";
+import {open_note} from "../src/note_open.ts";
 import type {Note} from "../src/api";
 
 const existingNote: Note = {
@@ -95,5 +97,29 @@ describe("update note: save failures and busy controls", () => {
         }));
         expect(result.kind).to.equal("expired");
         expect(expiredToken).to.equal("token");
+    });
+});
+
+describe("read notes: opening a missing note", () => {
+    it("shows a 404 error while keeping the notes list visible", async() => {
+        let opened = false;
+        let error = "";
+        const result = await open_note({
+            token: "token",
+            request: async() => { throw new Error("missing"); },
+            onOpen: () => { opened = true; },
+            onExpired: () => {},
+            status: () => 404,
+            message: () => "Note not found",
+            setError: (message) => { error = message; },
+        });
+        expect(result).to.equal("error");
+        expect(opened).to.equal(false);
+        const html = renderToStaticMarkup(createElement(NoteList, {
+            notes: [existingNote], msg: error, onOpen: () => {},
+        }));
+        expect(html).to.include('role="alert"');
+        expect(html).to.include("Note not found");
+        expect(html).to.not.equal("");
     });
 });
