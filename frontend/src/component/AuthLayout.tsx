@@ -7,10 +7,7 @@ type Props = {
     children: ReactNode;
 };
 
-// shared page for sign in, sign up, forgot password and the success screen:
-// form on the left half, the picture covering the whole right half
 function AuthLayout({title, children}: Props) {
-  // each screen gets its own tab title, so the user and screen readers know where they are
   useEffect(() => {
       document.title = `${title} · Quick Notes`;
   }, [title]);
@@ -18,7 +15,6 @@ function AuthLayout({title, children}: Props) {
   return (
     <div className="auth">
       <main className="panel">
-        {/* one narrow column, so the brand, text and fields all line up on the same left edge */}
         <div className="column">
           <header className="brand-block">
               <p className="brand"><Logo /></p>          </header>
