@@ -1,7 +1,7 @@
 ﻿import {expect} from "chai";
 import sinon from "sinon";
 import {db} from "../models/index.ts";
-import {note_problem, add_note} from "../services/notes.js";
+import {note_problem, add_note, edit_note} from "../services/notes.js";
 
 /** @typedef {import("../types/index.ts").note_data} NewNote */
 
@@ -45,6 +45,33 @@ describe("create note", () => {
         }
         expect(err?.status).to.equal(400);
         expect(create.called).to.equal(false);
+    });
+});
+
+describe("update note", () => {
+    afterEach(() => sinon.restore());
+
+    it("updates only the provided title or content", async () => {
+        const update = sinon.stub(db.Note, "findOneAndUpdate").resolves(null);
+
+        const title_error = await edit_note("u1", "n1", "  New title  ", undefined).catch((err) => err);
+        expect(title_error).to.have.property("status", 404);
+        expect(update.firstCall.args[0]).to.deep.equal({_id: "n1", user: "u1"});
+        expect(update.firstCall.args[1]).to.deep.equal({$set: {title: "New title"}});
+
+        update.resetHistory();
+        const content_error = await edit_note("u1", "n1", undefined, "New content").catch((err) => err);
+        expect(content_error).to.have.property("status", 404);
+        expect(update.firstCall.args[0]).to.deep.equal({_id: "n1", user: "u1"});
+        expect(update.firstCall.args[1]).to.deep.equal({$set: {content: "New content"}});
+    });
+
+    it("requires at least one field to update", async () => {
+        const update = sinon.stub(db.Note, "findOneAndUpdate");
+        const error = await edit_note("u1", "n1", undefined, undefined).catch((err) => err);
+        expect(error).to.have.property("status", 400);
+        expect(error).to.have.property("message", "Send a title or some text to change");
+        expect(update.called).to.equal(false);
     });
 });
 

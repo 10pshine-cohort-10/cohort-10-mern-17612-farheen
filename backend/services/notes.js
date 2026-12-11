@@ -37,11 +37,18 @@ export const add_note = async(user_id, title, content) => {
  * @param {string | undefined} content
  */
 export const edit_note = async(user_id, id, title, content) => {
+    if (title === undefined && content === undefined) {
+        throw new HttpError(400, "Send a title or some text to change");
+    }
     const bad = note_problem(title, content);
     if (bad) {
         throw new HttpError(400, bad);
     }
-    const note = await notes.change_note(user_id, id, {title: (title ?? "").trim(), content: content ?? ""});
+    /** @type {{title?: string, content?: string}} */
+    const change = {};
+    if (title !== undefined) change.title = title.trim();
+    if (content !== undefined) change.content = content;
+    const note = await notes.change_note(user_id, id, change);
     if (!note) {
         throw new HttpError(404, "Note not found");
     }
