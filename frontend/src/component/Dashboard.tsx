@@ -23,6 +23,7 @@ function Dashboard({onLogout}: Props) {
     const [list_msg, setListMsg] = useState("");
   const [deleting, setDeleting] = useState("");
     const deletingRef = useRef(false);
+  const open_id = useRef(0);
 
   useEffect(() => {
       document.title = "Dashboard · Quick Notes";
@@ -59,8 +60,10 @@ function Dashboard({onLogout}: Props) {
 
   async function remove(note: Note) {
       if (deleting || !window.confirm(`Remove "${note.title || "Untitled"}"? This cannot be undone.`)) return;
+      setMsg("");
+      setListMsg("");
       const mine = localStorage.getItem("token");
-      await delete_note({
+      const result = await delete_note({
           id: note.id,
           token: mine,
           successMessage: `Note "${note.title || "Untitled"}" removed`,
@@ -74,6 +77,7 @@ function Dashboard({onLogout}: Props) {
           setNotice,
           setDeleting,
       });
+      if (result === "not-found") setNotice("This note was already deleted.");
   }
 
   const saved = (note: Note) => {
@@ -84,17 +88,21 @@ function Dashboard({onLogout}: Props) {
   };
 
   const add = () => {
+      open_id.current++;
       setNotice("");
     setWriting(true);
   };
 
   const open = async(note: Note) => {
+      const id = ++open_id.current;
+      setNotice("");
       setMsg("");
     const mine = localStorage.getItem("token");
     await open_note({
         token: mine,
         request: async() => (await api.get<Note>(`/api/notes/${note.id}`)).data,
         onOpen: (fullNote) => {
+            if (id !== open_id.current) return;
             setNotice("");
             setPicked(fullNote);
             window.scrollTo({top: 0});
@@ -102,8 +110,9 @@ function Dashboard({onLogout}: Props) {
         onExpired: onLogout,
         status: error_status,
         message: error_message,
-        setError: setMsg,
+        setError: (message) => { if (id === open_id.current) setMsg(message); },
     });
+      if (id !== open_id.current) return;
   };
 
   const close = () => {

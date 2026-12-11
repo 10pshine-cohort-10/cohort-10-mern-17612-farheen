@@ -1,10 +1,15 @@
 import {expect} from "chai";
-import {createElement} from "react";
+import {createElement, type ComponentProps} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import NoteList from "../src/component/NoteList.tsx";
 import {read_error} from "../src/read_error.ts";
 
-const render = (props: Record<string, unknown>) => renderToStaticMarkup(createElement(NoteList, props as never));
+type Props = ComponentProps<typeof NoteList>;
+
+const defaults: Props = {notes: [], msg: "", deleting: "", onOpen: () => {}, onDelete: () => {}};
+
+const render = (props: Partial<Props> = {}) =>
+    renderToStaticMarkup(createElement(NoteList, {...defaults, ...props}));
 
 const note = (over = {}) => ({
     id: "n1", title: "Groceries", content: "milk\neggs",
@@ -79,7 +84,7 @@ describe("read notes: request errors", () => {
         let expiredToken: string | null = null;
         const message = read_error(401, "Please log in first", "old-token", (token) => { expiredToken = token; });
         expect(expiredToken).to.equal("old-token");
-        expect(message).to.equal("");
+        expect(message).to.equal("Your session expired. Please log in again.");
     });
 
     it("renders a 404 response as an error instead of a blank list", () => {

@@ -120,6 +120,7 @@ describe("read notes: opening a missing note", () => {
         }));
         expect(html).to.include('role="alert"');
         expect(html).to.include("Note not found");
+        expect(html).to.include("Groceries");
         expect(html).to.not.equal("");
     });
 });
