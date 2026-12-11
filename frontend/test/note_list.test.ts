@@ -89,7 +89,7 @@ describe("read notes: request errors", () => {
         let expiredToken: string | null = null;
         const message = read_error(401, "Please log in first", "old-token", (token) => { expiredToken = token; });
         expect(expiredToken).to.equal("old-token");
-        expect(message).to.equal("");
+        expect(message).to.equal("Your session expired. Please log in again.");
     });
 
     it("renders a 404 response as an error instead of a blank list", () => {
