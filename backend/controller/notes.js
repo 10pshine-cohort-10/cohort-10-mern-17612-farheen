@@ -22,7 +22,6 @@ export const new_note = async(req, res) => {
     log.info({userId: req.user.id, noteId: note.id}, "Note created");
     res.status(201).json(show(note));
 };
-
 /**
  * @param {import("../types/index.ts").auth_req<import("../types/index.ts").note_body>} req
  * @param {import("express").Response<import("../types/index.ts").note_view[]>} res
