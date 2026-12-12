@@ -22,7 +22,6 @@ function Editor({onSave, onCancel, onExpired}: Props) {
       e.preventDefault();
     setTried(true);
       if (error || busy) return;
-    setMsg("");
       setBusy(true);
     const mine = localStorage.getItem("token");
       try {
@@ -43,10 +42,10 @@ function Editor({onSave, onCancel, onExpired}: Props) {
         <button className="link small" type="button" disabled={busy} onClick={onCancel}>Back</button>
 
       <input className="title-input" aria-label="Note title" placeholder="Untitled" readOnly={busy}
-        value={title} onChange={(e) => setTitle(e.target.value)}
+        value={title} onChange={(e) => { setMsg(""); setTitle(e.target.value); }}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
       <textarea className="body-input" aria-label="Note text" placeholder="Start writing..." rows={12} readOnly={busy}
-        value={body} onChange={(e) => setBody(e.target.value)}
+        value={body} onChange={(e) => { setMsg(""); setBody(e.target.value); }}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
         <p className="field-error" id="note-error">{shown}</p>
 

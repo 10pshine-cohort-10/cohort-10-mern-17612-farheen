@@ -1,12 +1,17 @@
 import {expect} from "chai";
-import {createElement} from "react";
+import {createElement, type ComponentProps} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
+import type {Note} from "../src/api";
 import NoteList from "../src/component/NoteList.tsx";
 import {read_error} from "../src/read_error.ts";
 
-const render = (props: Record<string, unknown>) => renderToStaticMarkup(createElement(NoteList, {onOpen: () => {}, ...props} as never));
+const render = (props: Partial<ComponentProps<typeof NoteList>>) => renderToStaticMarkup(createElement(NoteList, {
+    ...props,
+    notes: props.notes ?? null,
+    onOpen: props.onOpen ?? (() => {}),
+}));
 
-const note = (over = {}) => ({
+const note = (over: Partial<Note> = {}) => ({
     id: "n1", title: "Groceries", content: "milk\neggs",
     createdAt: "2026-11-26T10:00:00.000Z", updatedAt: "2026-11-26T10:00:00.000Z", ...over,
 });
