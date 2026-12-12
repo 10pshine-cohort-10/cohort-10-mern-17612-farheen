@@ -4,7 +4,7 @@ import {renderToStaticMarkup} from "react-dom/server";
 import NoteList from "../src/component/NoteList.tsx";
 import {read_error} from "../src/read_error.ts";
 
-const render = (props: Record<string, unknown>) => renderToStaticMarkup(createElement(NoteList, props as never));
+const render = (props: Record<string, unknown>) => renderToStaticMarkup(createElement(NoteList, {onOpen: () => {}, ...props} as never));
 
 const note = (over = {}) => ({
     id: "n1", title: "Groceries", content: "milk\neggs",
@@ -39,6 +39,11 @@ describe("read notes: NoteList", () => {
         const html = render({notes: [note({id: "n2", title: "Second"}), note()]});
         expect(html.match(/<li/g)).to.have.length(2);
         expect(html.indexOf("Second")).to.be.lessThan(html.indexOf("Groceries"));
+    });
+
+    it("renders each note title as a button", () => {
+        const html = render({notes: [note()]});
+        expect(html).to.include('<button class="card-title link" type="button">Groceries</button>');
     });
 
     it("switches between dark and light cards", () => {

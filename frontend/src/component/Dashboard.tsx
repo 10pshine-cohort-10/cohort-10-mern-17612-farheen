@@ -17,6 +17,8 @@ function Dashboard({onLogout}: Props) {
     const [writing, setWriting] = useState(false);
   const [notice, setNotice] = useState("");
     const [notes, setNotes] = useState<Note[] | null>(null);
+  const [notesLoaded, setNotesLoaded] = useState(false);
+  const [viewing, setViewing] = useState<Note | null>(null);
 
   useEffect(() => {
       document.title = "Dashboard · Quick Notes";
@@ -35,6 +37,9 @@ function Dashboard({onLogout}: Props) {
           if (!live) return;
           const error = read_error(error_status(err), error_message(err), mine, onLogout);
           if (error) setMsg(error);
+      })
+      .finally(() => {
+          if (live) setNotesLoaded(true);
       });
       return () => { live = false; };
   }, [onLogout]);
@@ -50,9 +55,24 @@ function Dashboard({onLogout}: Props) {
   }
 
   const saved = (note: Note) => {
-      setNotes((list) => [note, ...(list ?? [])]);
     setWriting(false);
       setNotice(`Note "${note.title || "Untitled"}" saved`);
+    if (msg) {
+      setNotes(null);
+      setMsg("");
+      const mine = localStorage.getItem("token");
+      void api.get<Note[]>("/api/notes")
+          .then((list) => {
+              setNotes(list.data);
+              setMsg("");
+          })
+          .catch((err) => {
+              const error = read_error(error_status(err), error_message(err), mine, onLogout);
+              setMsg(error || error_message(err));
+          });
+      return;
+    }
+    setNotes((list) => [note, ...(list ?? [])]);
   };
 
   const add = () => {
@@ -73,6 +93,12 @@ function Dashboard({onLogout}: Props) {
       <main className="dash-main">
         {writing ? (
           <Editor onSave={saved} onCancel={() => setWriting(false)} onExpired={onLogout} />
+        ) : viewing ? (
+          <section aria-label="note view">
+            <button className="link small" type="button" onClick={() => setViewing(null)}>Back</button>
+            <h1 className="display">{viewing.title || "Untitled"}</h1>
+            <p className="card-text">{viewing.content}</p>
+          </section>
         ) : (
           <>
             <div className="toolbar-row">
@@ -81,11 +107,11 @@ function Dashboard({onLogout}: Props) {
                   {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
                 {user && <p className="lead">Your notes, newest first.</p>}
               </div>
-                {user && <button className="btn solid" type="button" onClick={add}>Add Note</button>}
+                {user && <button className="btn solid" type="button" disabled={!notesLoaded} onClick={add}>Add Note</button>}
             </div>
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
-              {user && <NoteList notes={notes} msg={msg} />}
+              {user && <NoteList notes={notes} msg={msg} onOpen={setViewing} />}
           </>
         )}
       </main>
