@@ -9,3 +9,4 @@ export const change_note = async(user: string, id: string, data: {title?: string
     {$set: data},
     {returnDocument: "after",
     runValidators: true});
+export const drop_note = async(user: string, id: string) => db.Note.findOneAndDelete({_id: id, user});
