@@ -4,8 +4,5 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "pnpm --filter notes-backend dev"
-  },
-  "devDependencies": {
-    "@types/express": "^5.0.6"
   }
 }
