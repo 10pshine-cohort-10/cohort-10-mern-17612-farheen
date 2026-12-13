@@ -169,7 +169,7 @@ function Dashboard({onLogout}: Props) {
             <button className="link small" type="button" onClick={() => setViewing(null)}>Back</button>
             <h1 className="display">{viewing.title || "Untitled"}</h1>
             <p className="card-text">{viewing.content}</p>
-            <button className="btn" type="button" onClick={() => setPicked(viewing)}>Edit</button>
+            <button className="btn" type="button" onClick={() => { setViewing(null); setPicked(viewing); }}>Edit</button>
           </section>
         ) : (
           <>
