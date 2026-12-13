@@ -20,7 +20,9 @@ function Dashboard({onLogout}: Props) {
   const [notice, setNotice] = useState("");
     const [notes, setNotes] = useState<Note[] | null>(null);
   const [picked, setPicked] = useState<Note | null>(null);
-    const [list_msg, setListMsg] = useState("");
+  const [notesLoaded, setNotesLoaded] = useState(false);
+  const [viewing, setViewing] = useState<Note | null>(null);
+  const [list_msg, setListMsg] = useState("");
   const [deleting, setDeleting] = useState("");
     const deletingRef = useRef(false);
   const open_id = useRef(0);
@@ -42,6 +44,9 @@ function Dashboard({onLogout}: Props) {
           if (!live) return;
           const error = read_error(error_status(err), error_message(err), mine, onLogout);
           if (error) setMsg(error);
+      })
+      .finally(() => {
+          if (live) setNotesLoaded(true);
       });
       return () => { live = false; };
   }, [onLogout]);
@@ -81,10 +86,25 @@ function Dashboard({onLogout}: Props) {
   }
 
   const saved = (note: Note) => {
-      setNotes((list) => [note, ...(list ?? []).filter((n) => n.id !== note.id)]);
     setWriting(false);
       setPicked(null);
     setNotice(`Note "${note.title || "Untitled"}" saved`);
+    if (msg) {
+      setNotes(null);
+      setMsg("");
+      const mine = localStorage.getItem("token");
+      void api.get<Note[]>("/api/notes")
+          .then((list) => {
+              setNotes(list.data);
+              setMsg("");
+          })
+          .catch((err) => {
+              const error = read_error(error_status(err), error_message(err), mine, onLogout);
+              setMsg(error || error_message(err));
+          });
+      return;
+    }
+    setNotes((list) => [note, ...(list ?? []).filter((n) => n.id !== note.id)]);
   };
 
   const add = () => {
@@ -93,7 +113,7 @@ function Dashboard({onLogout}: Props) {
     setWriting(true);
   };
 
-  const open = async(note: Note) => {
+  const loadNote = async(note: Note, onOpen: (fullNote: Note) => void) => {
       const id = ++open_id.current;
       setNotice("");
       setMsg("");
@@ -104,7 +124,7 @@ function Dashboard({onLogout}: Props) {
         onOpen: (fullNote) => {
             if (id !== open_id.current) return;
             setNotice("");
-            setPicked(fullNote);
+            onOpen(fullNote);
             window.scrollTo({top: 0});
         },
         onExpired: onLogout,
@@ -115,9 +135,20 @@ function Dashboard({onLogout}: Props) {
       if (id !== open_id.current) return;
   };
 
+  const open = (note: Note) => loadNote(note, (fullNote) => {
+      setPicked(null);
+      setViewing(fullNote);
+  });
+
+  const edit = (note: Note) => loadNote(note, (fullNote) => {
+      setViewing(null);
+      setPicked(fullNote);
+  });
+
   const close = () => {
       setWriting(false);
     setPicked(null);
+    setViewing(null);
   };
 
   return (
@@ -133,6 +164,13 @@ function Dashboard({onLogout}: Props) {
       <main className="dash-main">
         {writing || picked ? (
           <Editor key={picked?.id ?? "new"} note={picked ?? undefined} onSave={saved} onCancel={close} onExpired={onLogout} />
+        ) : viewing ? (
+          <section aria-label="note view">
+            <button className="link small" type="button" onClick={() => setViewing(null)}>Back</button>
+            <h1 className="display">{viewing.title || "Untitled"}</h1>
+            <p className="card-text">{viewing.content}</p>
+            <button className="btn" type="button" onClick={() => setPicked(viewing)}>Edit</button>
+          </section>
         ) : (
           <>
             <div className="toolbar-row">
@@ -141,11 +179,11 @@ function Dashboard({onLogout}: Props) {
                   {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
                 {user && <p className="lead">Your notes, newest first.</p>}
               </div>
-                {user && <button className="btn solid" type="button" onClick={add}>Add Note</button>}
+                {user && <button className="btn solid" type="button" disabled={!notesLoaded} onClick={add}>Add Note</button>}
             </div>
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
-              {user && <NoteList notes={notes} msg={msg || list_msg} deleting={deleting} onOpen={open} onDelete={remove} />}
+              {user && <NoteList notes={notes} msg={msg || list_msg} deleting={deleting} onOpen={open} onEdit={edit} onDelete={remove} />}
           </>
         )}
       </main>

@@ -460,6 +460,11 @@ button:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.card.dark .card-title,
+.card.dark .card-title:hover {
+  color: var(--bg);
+}
+
 .card-text {
   margin: 8px 0 14px;
   white-space: pre-wrap;

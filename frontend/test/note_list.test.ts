@@ -1,6 +1,7 @@
 import {expect} from "chai";
 import {createElement, type ComponentProps} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
+import type {Note} from "../src/api";
 import NoteList from "../src/component/NoteList.tsx";
 import {read_error} from "../src/read_error.ts";
 
@@ -11,7 +12,7 @@ const defaults: Props = {notes: [], msg: "", deleting: "", onOpen: () => {}, onD
 const render = (props: Partial<Props> = {}) =>
     renderToStaticMarkup(createElement(NoteList, {...defaults, ...props}));
 
-const note = (over = {}) => ({
+const note = (over: Partial<Note> = {}) => ({
     id: "n1", title: "Groceries", content: "milk\neggs",
     createdAt: "2026-11-26T10:00:00.000Z", updatedAt: "2026-11-26T10:00:00.000Z", ...over,
 });
@@ -44,6 +45,11 @@ describe("read notes: NoteList", () => {
         const html = render({notes: [note({id: "n2", title: "Second"}), note()]});
         expect(html.match(/<li/g)).to.have.length(2);
         expect(html.indexOf("Second")).to.be.lessThan(html.indexOf("Groceries"));
+    });
+
+    it("renders each note title as a button", () => {
+        const html = render({notes: [note()]});
+        expect(html).to.include('<button class="card-title link" type="button">Groceries</button>');
     });
 
     it("switches between dark and light cards", () => {

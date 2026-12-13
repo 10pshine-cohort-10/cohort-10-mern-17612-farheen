@@ -2,10 +2,11 @@ import type {Note} from "../api";
 
 type Props = {
     notes: Note[] | null;
-    msg: string;
-    deleting: string;
+    msg?: string;
+    deleting?: string;
     onOpen: (note: Note) => void;
-    onDelete: (note: Note) => void;
+    onEdit?: (note: Note) => void;
+    onDelete?: (note: Note) => void;
 };
 
 const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, {dateStyle: "medium"});
@@ -15,7 +16,7 @@ const short = (s: string) => {
   return c.length > 160 ? `${c.slice(0, 160).join("").trimEnd()}...` : s;
 };
 
-function NoteList({notes, msg, deleting, onOpen, onDelete}: Props) {
+function NoteList({notes, msg = "", deleting = "", onOpen, onEdit = onOpen, onDelete}: Props) {
   if (notes === null) {
     return msg ? <p className="error" role="alert">{msg}</p> : <p className="empty">Loading your notes...</p>;
   }
@@ -31,15 +32,15 @@ function NoteList({notes, msg, deleting, onOpen, onDelete}: Props) {
             return (
               <li className={`card ${i % 2 === 0 ? "dark" : "light"}`} key={n.id}>
                 <h2 className="card-title">
-                    <button className="title-btn" type="button" onClick={() => onOpen(n)}>{name}</button>
+                    <button className="card-title link" type="button" onClick={() => onOpen(n)}>{name}</button>
                 </h2>
                   {n.content && <p className="card-text">{short(n.content)}</p>}
                 <div className="row">
                     <time className="meta" dateTime={n.updatedAt}>{when(n.updatedAt)}</time>
                   <div className="card-links">
-                      <button className="link small" type="button" onClick={() => onOpen(n)} aria-label={`Edit ${name}`}>Edit</button>
-                    <button className="link small" type="button" onClick={() => onDelete(n)} disabled={!!deleting}
-                      aria-label={`Remove ${name}`}>{deleting === n.id ? "Removing..." : "Remove"}</button>
+                      <button className="title-btn" type="button" onClick={() => onEdit(n)} aria-label={`Edit ${name}`}>Edit</button>
+                    {onDelete && <button className="link small" type="button" onClick={() => onDelete(n)} disabled={!!deleting}
+                      aria-label={`Remove ${name}`}>{deleting === n.id ? "Removing..." : "Remove"}</button>}
                   </div>
                 </div>
               </li>
