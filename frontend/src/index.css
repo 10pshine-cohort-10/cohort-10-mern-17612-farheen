@@ -507,6 +507,16 @@ button:focus-visible {
   outline-color: var(--bg);
 }
 
+.card-links {
+  display: flex;
+  gap: 12px;
+}
+
+.link:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 .card-text {
   margin: 8px 0 14px;
   white-space: pre-wrap;
