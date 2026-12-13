@@ -12,7 +12,8 @@ const fails = async (fn) => {
         return null;
     }
     catch (err) {
-        return err;
+        if (err instanceof Error) return err;
+        return /** @type {Error & {status?: number}} */ (err);
     }
 };
 
@@ -50,15 +51,15 @@ describe("password rules", () => {
 describe("signup password checks", () => {
     it("rejects a missing or different retyped password", async () => {
         const mismatch = "Passwords do not match";
-        expect((await fails(() => register("Test User", "t@test.com", "Password1!", "Password2!"))).message).to.equal(mismatch);
-        expect((await fails(() => register("Test User", "t@test.com", "Password1!", undefined))).message).to.equal(mismatch);
-        expect((await fails(() => register("Test User", "t@test.com", "Password1!", "password1!"))).message).to.equal(mismatch);
+        expect((await fails(() => register("Test User", "t@test.com", "Password1!", "Password2!")))?.message).to.equal(mismatch);
+        expect((await fails(() => register("Test User", "t@test.com", "Password1!", undefined)))?.message).to.equal(mismatch);
+        expect((await fails(() => register("Test User", "t@test.com", "Password1!", "password1!")))?.message).to.equal(mismatch);
     });
 
     it("reports a weak password before the retype check", async () => {
         const err = await fails(() => register("Test User", "t@test.com", "weak", "weak"));
-        expect(err.status).to.equal(400);
-        expect(err.message).to.match(/^Password needs/);
+        expect(err?.status).to.equal(400);
+        expect(err?.message).to.match(/^Password needs/);
     });
 });
 
