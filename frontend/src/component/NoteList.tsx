@@ -18,11 +18,14 @@ const short = (s: string) => {
 };
 
 function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete}: Props) {
-  if (msg) return <p className="error" role="alert">{msg}</p>;
-  if (notes === null) return <p className="empty">Loading your notes...</p>;
+  if (notes === null) {
+    const error = msg || listMsg;
+    return error ? <p className="error" role="alert">{error}</p> : <p className="empty">Loading your notes...</p>;
+  }
 
   return (
     <>
+      {msg && <p className="error" role="alert">{msg}</p>}
       {listMsg && <p className="error" role="alert">{listMsg}</p>}
       {notes.length === 0 && <p className="empty">Nothing here yet. Add your first note.</p>}
       {notes.length > 0 && <ul className="list" aria-label="your notes">
