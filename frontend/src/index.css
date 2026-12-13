@@ -342,6 +342,102 @@ button:focus-visible {
   background: linear-gradient(to right, var(--bg) 0, transparent 12%);
 }
 
+.dash {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 3rem;
+  border-bottom: 1px solid var(--timber-soft);
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.who {
+  font-weight: 600;
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dash-main {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+.toolbar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 1.5rem;
+}
+
+.toolbar-row .lead {
+  margin-bottom: 0;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.editor > .link {
+  align-self: flex-start;
+  padding-left: 0;
+}
+
+.title-input,
+.body-input {
+  width: 100%;
+  font: inherit;
+  color: var(--fg);
+  background: #fffaf2;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  outline: none;
+}
+
+.title-input {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.body-input {
+  min-height: 15rem;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.title-input:focus,
+.body-input:focus {
+  border-color: var(--timber);
+  box-shadow: 0 0 0 1px var(--timber);
+}
+
+.title-input[aria-invalid="true"],
+.body-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
 @media (max-width: 860px) {
   .auth {
     grid-template-columns: minmax(0, 1fr);
@@ -353,6 +449,10 @@ button:focus-visible {
 
   .panel {
     padding: 2rem 1.5rem;
+  }
+
+  .topbar {
+    padding: 0.75rem 1.5rem;
   }
 
   .display {
