@@ -1,8 +1,10 @@
+// each check returns an error message, or "" when the value is fine. Same limits as the backend.
 
 export const check_name = (v: string) => {
     const t = v.trim();
     if (!t) return "Name is required";
     if (t.length < 2 || t.length > 50) return "Name needs 2 to 50 characters";
+    // letters from any language (Urdu, Arabic, ...), spaces, ' . -
     if (!/^[\p{L}\p{M}' .-]+$/u.test(t)) return "Name can only have letters, spaces and ' . -";
     return "";
 };
@@ -14,6 +16,7 @@ export const check_email = (v: string) => {
     return "";
 };
 
+// same strong password rules as the backend (backend/services/auth.js), short names for the live hint
 const pass_rules: [(p: string) => boolean, string][] = [
     [(p) => p.length >= 8, "8+ characters"],
     [(p) => /\p{Lu}/u.test(p), "uppercase"],
@@ -24,6 +27,7 @@ const pass_rules: [(p: string) => boolean, string][] = [
 
 const strength_names = ["Too weak", "Weak", "Almost there", "Strong"];
 
+// live strength while typing: level 0-3 for the bar, and what is still missing
 export const pass_strength = (v: string) => {
     const missing = pass_rules.filter(([ok]) => !ok(v)).map(([, rule]) => rule);
     const met = pass_rules.length - missing.length;
@@ -33,6 +37,7 @@ export const pass_strength = (v: string) => {
 
 export const check_pass = (v: string) => {
     if (!v) return "Password is required";
+    // bcrypt on the backend only reads 72 bytes, and Urdu letters or emoji take 2-4 bytes each
     if (new TextEncoder().encode(v).length > 72) return "Password is too long (72 bytes max)";
     const {name, missing} = pass_strength(v);
     return missing.length ? `${name} · needs ${missing.join(", ")}` : "";
