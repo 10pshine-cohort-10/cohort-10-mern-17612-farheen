@@ -10,10 +10,9 @@ function Logo({height = 40}: {height?: number}) {
       <path d="M7 4h4v40H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#5c3a20" />
       <path d="M16 18h11M16 25h11M16 32h7" stroke="#f8f3eb" strokeWidth="2.2" strokeLinecap="round" />
       <path d="M24 4v9.5l2.75-2.2 2.75 2.2V4z" fill="#c49a6c" />
-      {/* wordmark; textLength keeps it inside the box even if the font is still loading */}
-      <text x="46" y="32.5" textLength="182" lengthAdjust="spacingAndGlyphs"
-        fontFamily="Cinzel, Georgia, serif" fontWeight="700" fontSize="21" fill="#7a4e2d">
-        QUICK NOTES
+      <text className="logo-wordmark" x="46" y="35" textLength="182" lengthAdjust="spacingAndGlyphs"
+        fontFamily="Cinzel, Georgia, serif" fontWeight="700" fill="#7a4e2d">
+        Quick Notes
       </text>
     </svg>
   );
