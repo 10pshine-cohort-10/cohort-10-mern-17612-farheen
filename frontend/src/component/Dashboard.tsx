@@ -1,11 +1,11 @@
 import {useEffect, useRef, useState} from "react";
 import {api, error_message, error_status, type Note} from "../api";
-import Logo from "./Logo.tsx";
 import Editor from "./Editor.tsx";
 import NoteList from "./NoteList.tsx";
 import {read_error} from "../read_error";
 import {open_note} from "../note_open";
 import {delete_note} from "../note_delete";
+import DashboardNavbar from "./DashboardNavbar.tsx";
 
 type User = {id: string; name: string; email: string};
 
@@ -29,6 +29,26 @@ function Dashboard({onLogout}: Props) {
 
   useEffect(() => {
       document.title = "Dashboard · Quick Notes";
+  }, []);
+
+  useEffect(() => {
+    const navigateFromHash = () => {
+      if (window.location.hash === "#new-note") {
+        open_id.current++;
+        setViewing(null);
+        setPicked(null);
+        setNotice("");
+        setWriting(true);
+      } else if (window.location.hash === "#notes") {
+        open_id.current++;
+        setWriting(false);
+        setViewing(null);
+        setPicked(null);
+      }
+    };
+    window.addEventListener("hashchange", navigateFromHash);
+    navigateFromHash();
+    return () => window.removeEventListener("hashchange", navigateFromHash);
   }, []);
 
   useEffect(() => {
@@ -111,7 +131,17 @@ function Dashboard({onLogout}: Props) {
   const add = () => {
     open_id.current++;
       setNotice("");
+    setViewing(null);
+    setPicked(null);
     setWriting(true);
+  };
+
+  const navigate = (destination: "notes" | "new-note") => {
+    open_id.current++;
+    setNotice("");
+    setViewing(null);
+    setPicked(null);
+    setWriting(destination === "new-note");
   };
 
   const loadNote = async(note: Note, show: (fullNote: Note) => void) => {
@@ -148,13 +178,12 @@ function Dashboard({onLogout}: Props) {
 
   return (
     <div className="dash">
-      <header className="topbar">
-        <Logo height={32} />
-        <div className="topbar-user">
-            {user && <span className="who" title={user.email}>{user.name}</span>}
-          <button className="btn" type="button" onClick={logout}>Log out</button>
-        </div>
-      </header>
+      <DashboardNavbar
+        userName={user?.name ?? ""}
+        noteCount={notes?.length ?? 0}
+        onNavigate={navigate}
+        onLogout={() => { void logout(); }}
+      />
 
       <main className="dash-main">
         {writing || picked ? (
