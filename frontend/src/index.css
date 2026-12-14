@@ -323,7 +323,7 @@ button:focus-visible {
 /* keep the full illustration visible at its natural aspect ratio */
 .auth-art img {
   position: absolute;
-  inset: 3%;
+  inset: 0 3% auto;
   display: block;
   width: 94%;
   height: 94%;
