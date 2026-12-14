@@ -6,6 +6,7 @@ import {read_error} from "../read_error";
 import {open_note} from "../note_open";
 import {delete_note} from "../note_delete";
 import DashboardNavbar, {note_count_label} from "./DashboardNavbar.tsx";
+import {search_notes} from "../search_notes";
 
 type User = {id: string; name: string; email: string};
 
@@ -19,6 +20,7 @@ function Dashboard({onLogout}: Props) {
     const [writing, setWriting] = useState(false);
   const [notice, setNotice] = useState("");
     const [notes, setNotes] = useState<Note[] | null>(null);
+    const [searchQuery, setSearchQuery] = useState("");
   const [notesLoaded, setNotesLoaded] = useState(false);
   const [viewing, setViewing] = useState<Note | null>(null);
   const [picked, setPicked] = useState<Note | null>(null);
@@ -176,10 +178,14 @@ function Dashboard({onLogout}: Props) {
     setViewing(null);
   };
 
+  const visibleNotes = notes === null ? null : search_notes(notes, searchQuery, "newest");
+
   return (
     <div className="dash">
       <DashboardNavbar
         userName={user?.name ?? ""}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
         onNavigate={navigate}
         onLogout={() => { void logout(); }}
       />
@@ -208,7 +214,7 @@ function Dashboard({onLogout}: Props) {
             </div>
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
-              {user && <NoteList notes={notes} msg={msg} listMsg={list_msg} deleting={deleting} onOpen={open} onEdit={edit} onDelete={remove} />}
+              {user && <NoteList notes={visibleNotes} searchQuery={searchQuery} msg={msg} listMsg={list_msg} deleting={deleting} onOpen={open} onEdit={edit} onDelete={remove} />}
           </>
         )}
       </main>
