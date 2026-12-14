@@ -1,8 +1,10 @@
-import {useEffect, useState, type FocusEvent} from "react";
+import {useEffect, useRef, useState, type FocusEvent} from "react";
 import Logo from "./Logo.tsx";
 
 type Props = {
     userName: string;
+    searchQuery: string;
+    onSearchChange: (query: string) => void;
     onNavigate: (destination: "notes" | "new-note") => void;
     onLogout: () => void;
 };
@@ -11,18 +13,25 @@ export function note_count_label(count: number) {
     return `${count} ${count === 1 ? "note" : "notes"}`;
 }
 
-export function navbar_is_compact(scrollY: number, hovered: boolean, focused: boolean) {
-    return scrollY > 80 && !hovered && !focused;
+export function navbar_is_compact(scrollY: number, hovered: boolean, focused: boolean, scrollingUp = false) {
+    return scrollY > 80 && !hovered && !focused && !scrollingUp;
 }
 
-function DashboardNavbar({userName, onNavigate, onLogout}: Props) {
+function DashboardNavbar({userName, searchQuery, onSearchChange, onNavigate, onLogout}: Props) {
     const [scrollY, setScrollY] = useState(0);
+    const [scrollingUp, setScrollingUp] = useState(false);
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
-    const compact = navbar_is_compact(scrollY, hovered, focused);
+    const lastScrollY = useRef(0);
+    const compact = navbar_is_compact(scrollY, hovered, focused, scrollingUp);
 
     useEffect(() => {
-        const updateScroll = () => setScrollY(window.scrollY);
+        const updateScroll = () => {
+            const currentScrollY = window.scrollY;
+            setScrollY(currentScrollY);
+            setScrollingUp(currentScrollY < lastScrollY.current);
+            lastScrollY.current = currentScrollY;
+        };
         updateScroll();
         window.addEventListener("scroll", updateScroll, {passive: true});
         return () => window.removeEventListener("scroll", updateScroll);
@@ -46,6 +55,22 @@ function DashboardNavbar({userName, onNavigate, onLogout}: Props) {
             <nav className="topbar-nav" aria-label="Dashboard navigation">
                 <a className="nav-link" href="#notes" onClick={() => onNavigate("notes")}>Notes</a>
                 <a className="nav-link" href="#new-note" onClick={() => onNavigate("new-note")}>New note</a>
+                <div className="topbar-search">
+                    <input
+                        type="search"
+                        aria-label="Search notes"
+                        placeholder="Search notes"
+                        value={searchQuery}
+                        onChange={(event) => onSearchChange(event.target.value)}
+                    />
+                    <button
+                        className="search-clear"
+                        type="button"
+                        aria-label="Clear search"
+                        onClick={() => onSearchChange("")}
+                        disabled={!searchQuery}
+                    >×</button>
+                </div>
             </nav>
             <div className="topbar-user">
                 <span className="who" title={userName}>{userName}</span>
