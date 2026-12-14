@@ -117,6 +117,41 @@ input {
   color: var(--timber);
 }
 
+.field-control {
+  position: relative;
+}
+
+.field-control.has-toggle input {
+  padding-right: 34px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--timber);
+}
+
+.password-toggle svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
 /* underline-only inputs, like the reference */
 .field input {
   width: 100%;
@@ -316,7 +351,7 @@ button:focus-visible {
 .auth-art {
   position: relative;
   margin: 0;
-  aspect-ratio: 6 / 7;
+  aspect-ratio: 1 / 1;
   background: var(--bg); /* same #f8f3eb while the picture is still loading */
 }
 
@@ -540,7 +575,7 @@ button:focus-visible {
   }
 
   .auth-art {
-    display: block;
+    display: none;
   }
 
   .panel {
