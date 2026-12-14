@@ -42,8 +42,6 @@ input {
 .auth {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  min-height: 100vh;
-  min-height: 100dvh;
 }
 
 .panel {
@@ -340,11 +338,6 @@ button:focus-visible {
   inset: 0;
   pointer-events: none;
   background: linear-gradient(to right, var(--bg) 0, transparent 12%);
-}
-
-.dash {
-  min-height: 100vh;
-  min-height: 100dvh;
 }
 
 .topbar {
