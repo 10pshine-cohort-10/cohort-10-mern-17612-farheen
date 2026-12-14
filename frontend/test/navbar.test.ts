@@ -5,7 +5,6 @@ import DashboardNavbar, {note_count_label} from "../src/component/DashboardNavba
 
 const render = () => renderToStaticMarkup(createElement(DashboardNavbar, {
     userName: "Farheen",
-    noteCount: 5,
     onNavigate: () => {},
     onLogout: () => {},
 }));

@@ -12,6 +12,15 @@
   --danger: #b42318;
   --ok: #2f6b3a;
   --serif: "Playfair Display", Georgia, serif;
+  --font-size-small: 0.75rem;
+  --font-size-body-small: 0.8125rem;
+  --font-size-body: 0.875rem;
+  --font-size-card-title: 1.125rem;
+  --font-size-input-title: 1.75rem;
+  --font-size-heading-compact: 1.75rem;
+  --font-size-heading-short: 1.625rem;
+  --font-size-heading: 1.875rem;
+  --font-size-logo: 2.5rem;
   color-scheme: light;
 }
 
@@ -28,7 +37,7 @@ body {
 
 body {
   font-family: "Libre Franklin", system-ui, sans-serif;
-  font-size: 0.875rem;
+  font-size: var(--font-size-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -87,14 +96,14 @@ input {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 700;
-  font-size: 1.875rem;
+  font-size: var(--font-size-heading);
   line-height: 1.15;
   color: var(--timber);
   margin: 0 0 0.5rem;
 }
 
 .lead {
-  font-size: 0.8125rem;
+  font-size: var(--font-size-body-small);
   line-height: 1.6;
   color: var(--mute);
   margin: 0 0 1.375rem;
@@ -265,7 +274,7 @@ input {
 }
 
 .btn {
-  font-size: 0.8125rem;
+  font-size: var(--font-size-body-small);
   font-weight: 600;
   padding: 11px 34px;
   border-radius: 999px;
@@ -368,7 +377,13 @@ button:focus-visible {
 }
 
 .topbar-brand .logo {
+  width: min(100%, 9.5rem);
+  height: auto;
   max-width: 100%;
+}
+
+.logo-wordmark {
+  font-size: var(--font-size-logo);
 }
 
 .topbar-nav {
@@ -381,6 +396,7 @@ button:focus-visible {
 
 .nav-link {
   color: var(--timber);
+  font-size: var(--font-size-body);
   font-weight: 600;
   text-decoration: none;
   text-underline-offset: 4px;
@@ -398,7 +414,19 @@ button:focus-visible {
 .note-count {
   color: var(--mute);
   white-space: nowrap;
+  font-size: var(--font-size-small);
   font-weight: 600;
+}
+
+.dashboard-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.dashboard-heading .display {
+  margin-bottom: 0;
 }
 
 .topbar-user {
@@ -411,6 +439,7 @@ button:focus-visible {
 
 .who {
   max-width: 100%;
+  font-size: var(--font-size-body);
   text-align: right;
   font-weight: 600;
   color: var(--fg);
@@ -421,6 +450,7 @@ button:focus-visible {
 
 .topbar-user .btn {
   padding: 7px 20px;
+  font-size: var(--font-size-body);
 }
 
 .dash-main {
@@ -469,7 +499,7 @@ button:focus-visible {
 
 .title-input {
   font-family: var(--serif);
-  font-size: 1.75rem;
+  font-size: var(--font-size-input-title);
   font-weight: 700;
 }
 
@@ -560,7 +590,7 @@ button:focus-visible {
 .card-title {
   margin: 0;
   font-family: var(--serif);
-  font-size: 1.125rem;
+  font-size: var(--font-size-card-title);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -644,7 +674,7 @@ button:focus-visible {
   }
 
   .display {
-    font-size: 1.75rem;
+    font-size: var(--font-size-heading-compact);
   }
 }
 
@@ -686,7 +716,7 @@ button:focus-visible {
   }
 
   .display {
-    font-size: 1.625rem;
+    font-size: var(--font-size-heading-short);
   }
 
   .lead {

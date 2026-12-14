@@ -5,7 +5,7 @@ import NoteList from "./NoteList.tsx";
 import {read_error} from "../read_error";
 import {open_note} from "../note_open";
 import {delete_note} from "../note_delete";
-import DashboardNavbar from "./DashboardNavbar.tsx";
+import DashboardNavbar, {note_count_label} from "./DashboardNavbar.tsx";
 
 type User = {id: string; name: string; email: string};
 
@@ -180,7 +180,6 @@ function Dashboard({onLogout}: Props) {
     <div className="dash">
       <DashboardNavbar
         userName={user?.name ?? ""}
-        noteCount={notes?.length ?? 0}
         onNavigate={navigate}
         onLogout={() => { void logout(); }}
       />
@@ -198,7 +197,10 @@ function Dashboard({onLogout}: Props) {
           <>
             <div className="toolbar-row">
               <div>
-                <h1 className="display">{user ? `Welcome, ${user.name}` : "Welcome"}</h1>
+                <div className="dashboard-heading">
+                  <h1 className="display">{user ? `Welcome, ${user.name}` : "Welcome"}</h1>
+                  {user && <span className="note-count" aria-live="polite">{note_count_label(notes?.length ?? 0)}</span>}
+                </div>
                   {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
                 {user && <p className="lead">Your notes, newest first.</p>}
               </div>
