@@ -357,6 +357,7 @@ button:focus-visible {
 }
 
 .topbar {
+  position: relative;
   width: min(76rem, calc(100% - 32px));
   margin: 16px auto 0;
   display: grid;
@@ -368,16 +369,17 @@ button:focus-visible {
   border-radius: 999px;
   background: var(--timber-soft);
   backdrop-filter: blur(12px);
+  transition: width 180ms ease, padding 180ms ease, gap 180ms ease, border-radius 180ms ease;
 }
 
 .topbar-brand {
   display: inline-flex;
   min-width: 0;
-  width: fit-content;
+  width: min(100%, 9.5rem);
 }
 
 .topbar-brand .logo {
-  width: min(100%, 9.5rem);
+  width: 100%;
   height: auto;
   max-width: 100%;
 }
@@ -431,14 +433,17 @@ button:focus-visible {
 
 .topbar-user {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
+  align-items: center;
+  justify-self: end;
+  gap: 0.625rem;
   min-width: 0;
+  max-width: 100%;
 }
 
 .who {
-  max-width: 100%;
+  max-width: clamp(4rem, 18vw, 11rem);
+  min-width: 0;
+  flex: 1 1 auto;
   font-size: var(--font-size-body);
   text-align: right;
   font-weight: 600;
@@ -449,8 +454,37 @@ button:focus-visible {
 }
 
 .topbar-user .btn {
+  flex: 0 0 auto;
   padding: 7px 20px;
   font-size: var(--font-size-body);
+  white-space: nowrap;
+}
+
+.topbar.compact {
+  width: fit-content;
+  grid-template-columns: auto;
+  grid-template-areas: none;
+  gap: 0;
+  padding: 0.5rem;
+  border-radius: 999px;
+}
+
+.topbar.compact .topbar-brand {
+  grid-area: auto;
+  width: 1.5rem;
+}
+
+.topbar.compact .topbar-brand .logo {
+  width: 1.5rem;
+  max-width: none;
+}
+
+.topbar.compact .topbar-nav,
+.topbar.compact .topbar-user {
+  position: absolute;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .dash-main {
@@ -700,7 +734,6 @@ button:focus-visible {
 
   .topbar-user {
     grid-area: account;
-    justify-self: end;
   }
 }
 
