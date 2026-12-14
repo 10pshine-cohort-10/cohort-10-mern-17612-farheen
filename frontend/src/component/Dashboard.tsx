@@ -214,7 +214,7 @@ function Dashboard({onLogout}: Props) {
             </div>
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
-              {user && <NoteList notes={visibleNotes} msg={msg} listMsg={list_msg} deleting={deleting} onOpen={open} onEdit={edit} onDelete={remove} />}
+              {user && <NoteList notes={visibleNotes} searchQuery={searchQuery} msg={msg} listMsg={list_msg} deleting={deleting} onOpen={open} onEdit={edit} onDelete={remove} />}
           </>
         )}
       </main>

@@ -602,16 +602,13 @@ button:focus-visible {
   padding: 2.5rem 0;
 }
 
-.note-search {
+.note-sort {
   display: flex;
   justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 12px;
   margin-bottom: 1.25rem;
 }
 
-.note-search input,
-.note-search select {
+.note-sort select {
   min-width: 0;
   max-width: 100%;
   font: inherit;
@@ -622,16 +619,11 @@ button:focus-visible {
   padding: 8px 14px;
 }
 
-.note-search input {
-  flex: 1 1 14rem;
-}
-
-.note-search select {
+.note-sort select {
   flex: 0 1 auto;
 }
 
-.note-search input:focus,
-.note-search select:focus {
+.note-sort select:focus {
   outline: 2px solid var(--timber);
   outline-offset: 2px;
 }

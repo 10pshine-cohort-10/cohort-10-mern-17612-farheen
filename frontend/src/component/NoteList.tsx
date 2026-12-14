@@ -4,6 +4,7 @@ import {search_notes, type NoteSort} from "../search_notes";
 
 type Props = {
     notes: Note[] | null;
+    searchQuery?: string;
     msg?: string;
     listMsg?: string;
     deleting?: string;
@@ -19,10 +20,9 @@ const short = (s: string) => {
   return c.length > 160 ? `${c.slice(0, 160).join("").trimEnd()}...` : s;
 };
 
-function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete}: Props) {
-  const [query, setQuery] = useState("");
+function NoteList({notes, searchQuery = "", msg, listMsg, deleting, onOpen, onEdit, onDelete}: Props) {
   const [sort, setSort] = useState<NoteSort>("newest");
-  const visibleNotes = useMemo(() => search_notes(notes ?? [], query, sort), [notes, query, sort]);
+  const visibleNotes = useMemo(() => search_notes(notes ?? [], "", sort), [notes, sort]);
 
   if (notes === null) {
     const error = msg || listMsg;
@@ -33,21 +33,14 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete}: Pro
     <>
       {msg && <p className="error" role="alert">{msg}</p>}
       {listMsg && <p className="error" role="alert">{listMsg}</p>}
-      <div className="note-search">
-        <input
-          type="search"
-          aria-label="Search notes"
-          placeholder="Search notes"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
+      <div className="note-sort">
         <select aria-label="Sort notes" value={sort} onChange={(event) => setSort(event.target.value as NoteSort)}>
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
         </select>
       </div>
-      {notes.length === 0 && !query.trim() && <p className="empty">Nothing here yet. Add your first note.</p>}
-      {(notes.length > 0 || query.trim()) && <ul className="list" aria-label="your notes">
+      {notes.length === 0 && !searchQuery.trim() && <p className="empty">Nothing here yet. Add your first note.</p>}
+      {(notes.length > 0 || searchQuery.trim()) && <ul className="list" aria-label="your notes">
         {visibleNotes.length === 0 ? (
           <li className="empty" role="status">No notes match your search</li>
         ) : visibleNotes.map((n, i) => {
