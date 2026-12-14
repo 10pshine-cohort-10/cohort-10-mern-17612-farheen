@@ -22,7 +22,16 @@ const short = (s: string) => {
 
 function NoteList({notes, searchQuery = "", msg, listMsg, deleting, onOpen, onEdit, onDelete}: Props) {
   const [sort, setSort] = useState<NoteSort>("newest");
+  const [expandedNotes, setExpandedNotes] = useState<Set<string>>(() => new Set());
   const visibleNotes = useMemo(() => search_notes(notes ?? [], "", sort), [notes, sort]);
+  const toggleExpanded = (id: string) => {
+    setExpandedNotes((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   if (notes === null) {
     const error = msg || listMsg;
@@ -45,6 +54,10 @@ function NoteList({notes, searchQuery = "", msg, listMsg, deleting, onOpen, onEd
           <li className="empty" role="status">No notes match your search</li>
         ) : visibleNotes.map((n, i) => {
           const name = n.title || "Untitled";
+          const content = n.content ?? "";
+          const isLong = [...content].length > 160;
+          const isExpanded = expandedNotes.has(n.id);
+          const contentId = `note-content-${n.id}`;
         return (
           <li className={`card ${i % 2 === 0 ? "dark" : "light"}`} key={n.id}>
             <h2 className="card-title">
@@ -52,7 +65,9 @@ function NoteList({notes, searchQuery = "", msg, listMsg, deleting, onOpen, onEd
                   <button className="card-title link" type="button" onClick={() => onOpen(n)}>{name}</button>
                 </span>
             </h2>
-              {n.content && <p className="card-text">{short(n.content)}</p>}
+              {content && <p className="card-text" id={contentId}>{isExpanded ? content : short(content)}</p>}
+              {isLong && <button className="link small" type="button" aria-expanded={isExpanded} aria-controls={contentId}
+                onClick={() => toggleExpanded(n.id)}>{isExpanded ? "Show less" : "Show more"}</button>}
             <div className="row">
                 <time className="meta" dateTime={n.updatedAt}>{when(n.updatedAt)}</time>
               <div className="card-links">

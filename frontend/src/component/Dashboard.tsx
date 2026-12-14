@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from "react";
+import {useEffect, useReducer, useRef, useState} from "react";
 import {api, error_message, error_status, type Note} from "../api";
 import Editor from "./Editor.tsx";
 import NoteList from "./NoteList.tsx";
@@ -7,6 +7,7 @@ import {open_note} from "../note_open";
 import {delete_note} from "../note_delete";
 import DashboardNavbar, {note_count_label} from "./DashboardNavbar.tsx";
 import {search_notes} from "../search_notes";
+import {note_screen_reducer} from "../note_screen";
 
 type User = {id: string; name: string; email: string};
 
@@ -17,13 +18,11 @@ type Props = {
 function Dashboard({onLogout}: Props) {
     const [user, setUser] = useState<User | null>(null);
   const [msg, setMsg] = useState("");
-    const [writing, setWriting] = useState(false);
   const [notice, setNotice] = useState("");
     const [notes, setNotes] = useState<Note[] | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
   const [notesLoaded, setNotesLoaded] = useState(false);
-  const [viewing, setViewing] = useState<Note | null>(null);
-  const [picked, setPicked] = useState<Note | null>(null);
+    const [screen, dispatchScreen] = useReducer(note_screen_reducer, {type: "list"});
   const [list_msg, setListMsg] = useState("");
   const [deleting, setDeleting] = useState("");
   const deletingRef = useRef(false);
@@ -37,15 +36,11 @@ function Dashboard({onLogout}: Props) {
     const navigateFromHash = () => {
       if (window.location.hash === "#new-note") {
         open_id.current++;
-        setViewing(null);
-        setPicked(null);
         setNotice("");
-        setWriting(true);
+        dispatchScreen({type: "new"});
       } else if (window.location.hash === "#notes") {
         open_id.current++;
-        setWriting(false);
-        setViewing(null);
-        setPicked(null);
+        dispatchScreen({type: "list"});
       }
     };
     window.addEventListener("hashchange", navigateFromHash);
@@ -109,9 +104,7 @@ function Dashboard({onLogout}: Props) {
 
   const saved = (note: Note) => {
     setNotes((list) => [note, ...(list ?? []).filter((n) => n.id !== note.id)]);
-    setWriting(false);
-    setPicked(null);
-    setViewing(null);
+    dispatchScreen({type: "saved"});
     setNotice(`Note "${note.title || "Untitled"}" saved`);
     if (msg) {
       setNotes(null);
@@ -133,20 +126,16 @@ function Dashboard({onLogout}: Props) {
   const add = () => {
     open_id.current++;
       setNotice("");
-    setViewing(null);
-    setPicked(null);
-    setWriting(true);
+    dispatchScreen({type: "new"});
   };
 
   const navigate = (destination: "notes" | "new-note") => {
     open_id.current++;
     setNotice("");
-    setViewing(null);
-    setPicked(null);
-    setWriting(destination === "new-note");
+    dispatchScreen({type: destination === "new-note" ? "new" : "list"});
   };
 
-  const loadNote = async(note: Note, show: (fullNote: Note) => void) => {
+  const loadNote = async(note: Note, mode: "view" | "edit") => {
     const id = ++open_id.current;
     setNotice("");
     setMsg("");
@@ -157,7 +146,7 @@ function Dashboard({onLogout}: Props) {
         onOpen: (fullNote) => {
             if (id !== open_id.current) return;
             setNotice("");
-            show(fullNote);
+            dispatchScreen(mode === "view" ? {type: "open", note: fullNote} : {type: "edit", note: fullNote});
             window.scrollTo({top: 0});
         },
         onExpired: onLogout,
@@ -168,14 +157,12 @@ function Dashboard({onLogout}: Props) {
     if (id !== open_id.current) return;
   };
 
-  const open = (note: Note) => loadNote(note, (fullNote) => setViewing(fullNote));
-  const edit = (note: Note) => loadNote(note, (fullNote) => setPicked(fullNote));
+  const open = (note: Note) => { void loadNote(note, "view"); };
+  const edit = (note: Note) => { void loadNote(note, "edit"); };
 
-  const close = () => {
+  const back = () => {
     open_id.current++;
-      setWriting(false);
-    setPicked(null);
-    setViewing(null);
+      dispatchScreen({type: "back"});
   };
 
   const visibleNotes = notes === null ? null : search_notes(notes, searchQuery, "newest");
@@ -191,13 +178,23 @@ function Dashboard({onLogout}: Props) {
       />
 
       <main className="dash-main">
-        {writing || picked ? (
-          <Editor key={picked?.id ?? "new"} note={picked ?? undefined} onSave={saved} onCancel={close} onExpired={onLogout} />
-        ) : viewing ? (
+        {screen.type === "new" || screen.type === "edit" ? (
+          <Editor
+            key={screen.type === "edit" ? screen.note.id : "new"}
+            note={screen.type === "edit" ? screen.note : undefined}
+            onSave={saved}
+            onCancel={back}
+            onExpired={onLogout}
+          />
+        ) : screen.type === "view" ? (
           <section aria-label="note view">
-            <button className="link small" type="button" onClick={close}>Back</button>
-            <h1 className="display">{viewing.title || "Untitled"}</h1>
-            <p className="card-text">{viewing.content}</p>
+            <div className="actions">
+              <button className="link small" type="button" onClick={back}>Back</button>
+              <button className="link small" type="button" onClick={() => edit(screen.note)}
+                aria-label={`Edit ${screen.note.title || "Untitled"}`}>Edit</button>
+            </div>
+            <h1 className="display">{screen.note.title || "Untitled"}</h1>
+            <p className="card-text">{screen.note.content}</p>
           </section>
         ) : (
           <>
