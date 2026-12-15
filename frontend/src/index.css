@@ -73,8 +73,6 @@ input {
   background: var(--bg);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  min-height: 100vh;
-  min-height: 100dvh;
 }
 
 .panel {
@@ -148,6 +146,41 @@ input {
 /* label turns timber while its input is focused, like the active field in the reference */
 .field:focus-within .label {
   color: var(--timber);
+}
+
+.field-control {
+  position: relative;
+}
+
+.field-control.has-toggle input {
+  padding-right: 34px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--timber);
+}
+
+.password-toggle svg {
+  display: block;
+  width: 18px;
+  height: 18px;
 }
 
 /* underline-only inputs, like the reference */
@@ -359,17 +392,18 @@ button:focus-visible {
 .auth-art {
   position: relative;
   margin: 0;
+  aspect-ratio: 1 / 1;
   background: var(--bg); /* same #f8f3eb while the picture is still loading */
 }
 
-/* absolute so the tall picture covers its half without changing the page height */
+/* keep the full illustration visible at its natural aspect ratio */
 .auth-art img {
   position: absolute;
-  inset: 0;
+  inset: 0 3% auto;
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 94%;
+  height: 94%;
+  object-fit: contain;
   object-position: center top;
 }
 
@@ -381,11 +415,6 @@ button:focus-visible {
   inset: 0;
   pointer-events: none;
   background: linear-gradient(to right, var(--bg) 0, transparent 12%);
-}
-
-.dash {
-  min-height: 100vh;
-  min-height: 100dvh;
 }
 
 .topbar {
