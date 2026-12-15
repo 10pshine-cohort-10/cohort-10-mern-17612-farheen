@@ -1,3 +1,4 @@
+import {useState} from "react";
 import type {Note} from "../api";
 import type {FlagKey} from "../note_flags.ts";
 import FlagButtons from "./FlagButtons.tsx";
@@ -24,6 +25,14 @@ const short = (s: string) => {
 };
 
 function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFlag, flagging, emptyText = "Nothing here yet. Add your first note."}: Props) {
+  // cards whose full text is shown (Show more / Show less)
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const toggle = (id: string) => setExpanded((now) => {
+      const next = new Set(now);
+      if (!next.delete(id)) next.add(id);
+      return next;
+  });
+
   if (notes === null) {
     const error = msg || listMsg;
     return error ? <p className="error" role="alert">{error}</p> : <p className="empty">Loading your notes...</p>;
@@ -37,6 +46,10 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFl
       {notes.length > 0 && <ul className="list" aria-label="your notes">
         {notes.map((n, i) => {
           const name = n.title || "Untitled";
+          const text = to_plain(n.content);
+          const long = [...text].length > 160;
+          const open = expanded.has(n.id);
+          const text_id = `note-text-${n.id}`;
         return (
           <li className={`card ${i % 2 === 0 ? "dark" : "light"}`} key={n.id}>
             <h2 className="card-title">
@@ -45,7 +58,9 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFl
                 </span>
             </h2>
               {onFlag && <FlagButtons note={n} busy={flagging === n.id} onFlag={onFlag} />}
-              {to_plain(n.content) && <p className="card-text">{short(to_plain(n.content))}</p>}
+              {text && <p className="card-text" id={long ? text_id : undefined}>{open ? text : short(text)}</p>}
+              {long && <button className="link small more" type="button" aria-expanded={open} aria-controls={text_id}
+                onClick={() => toggle(n.id)}>{open ? "Show less" : "Show more"}</button>}
             <div className="row">
                 <NoteTimes note={n} />
               <div className="card-links">

@@ -215,8 +215,9 @@ function Dashboard({onLogout}: Props) {
   };
 
   // the full note from GET /api/notes/:id has no flags, so keep the ones from the list
-  const open = (note: Note) => loadNote(note, (fullNote) => setViewing({...note, ...fullNote}));
-  const edit = (note: Note) => loadNote(note, (fullNote) => setPicked({...note, ...fullNote}));
+  // view and edit never show at once: opening one closes the other
+  const open = (note: Note) => loadNote(note, (fullNote) => { setPicked(null); setViewing({...note, ...fullNote}); });
+  const edit = (note: Note) => loadNote(note, (fullNote) => { setViewing(null); setPicked({...note, ...fullNote}); });
 
   const close = () => {
     open_id.current++;
@@ -246,7 +247,11 @@ function Dashboard({onLogout}: Props) {
           <Editor key={picked?.id ?? "new"} note={picked ?? undefined} onSave={saved} onCancel={close} onExpired={onLogout} />
         ) : viewing ? (
           <section aria-label="note view">
-            <button className="link small" type="button" onClick={close}>Back</button>
+            <div className="card-links">
+              <button className="link small" type="button" onClick={close}>Back</button>
+              <button className="link small" type="button" onClick={() => edit(viewing)}
+                aria-label={`Edit ${viewing.title || "Untitled"}`}>Edit</button>
+            </div>
             <div className="view-head">
               <h1 className="display">{viewing.title || "Untitled"}</h1>
               <FlagButtons note={viewing} busy={flagging === viewing.id} onFlag={flag} />
