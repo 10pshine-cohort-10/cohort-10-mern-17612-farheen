@@ -4,7 +4,9 @@
 export const highlight_colors = ["yellow", "green", "pink"] as const;
 export type HighlightColor = typeof highlight_colors[number];
 
-const allowed = new Set(["b", "strong", "i", "em", "u", "s", "strike", "ul", "ol", "li", "h3", "mark", "p", "div", "br"]);
+const allowed = new Set(["b", "strong", "i", "em", "u", "s", "strike", "ul", "ol", "li", "h3", "mark", "p", "div", "br",
+    "blockquote", "pre", "code", "hr"]);
+const empty_tags = new Set(["br", "hr"]); // never closed
 const tag_re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^<>]*)>/g;
 const entity_re = /&(?!(?:amp|lt|gt|quot|#39|nbsp|#\d+|#x[0-9a-fA-F]+);)/g;
 
@@ -21,7 +23,7 @@ export function sanitize(html: string): string {
         const name = raw_name.toLowerCase();
         if (!allowed.has(name)) continue;
         if (close) {
-            if (name !== "br") out += `</${name}>`;
+            if (!empty_tags.has(name)) out += `</${name}>`;
             continue;
         }
         if (name === "mark") {
@@ -48,8 +50,8 @@ const decode = (s: string) => s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").re
 export function to_plain(content = ""): string {
     if (!is_rich(content)) return content;
     const text = content
-        .replace(/<br\s*\/?>/gi, "\n")
-        .replace(/<\/(p|div|li|h3)>/gi, "\n")
+        .replace(/<(br|hr)\s*\/?>/gi, "\n")
+        .replace(/<\/(p|div|li|h3|blockquote|pre)>/gi, "\n")
         .replace(tag_re, "");
     return decode(text).replace(/\n{3,}/g, "\n\n").trim();
 }
@@ -60,7 +62,8 @@ export function plain_to_html(text: string): string {
 }
 
 export type FormatAction =
-    | "bold" | "italic" | "underline" | "strike" | "bullet" | "numbered" | "heading" | "highlight" | "clear";
+    | "bold" | "italic" | "underline" | "strike" | "bullet" | "numbered" | "heading" | "highlight" | "clear"
+    | "quote" | "code" | "divider" | "undo" | "redo";
 
 // execCommand names for the actions the browser can do itself
 export const exec_commands: Partial<Record<FormatAction, string>> = {
@@ -82,7 +85,15 @@ export const action_labels: Record<FormatAction, string> = {
     heading: "Heading",
     highlight: "Highlight",
     clear: "Clear formatting",
+    quote: "Quote",
+    code: "Code block",
+    divider: "Divider line",
+    undo: "Undo",
+    redo: "Redo",
 };
+
+// actions that do something once instead of switching a format on or off (no pressed state)
+export const one_shot: FormatAction[] = ["clear", "divider", "undo", "redo"];
 
 // which actions are on for a selection, from the tags around it (innermost first) and the browser's command state
 export function active_formats(tags_around: string[], command_on: (command: string) => boolean): Set<FormatAction> {
@@ -95,6 +106,8 @@ export function active_formats(tags_around: string[], command_on: (command: stri
     if (tags.includes("mark")) on.add("highlight");
     if (tags.includes("u")) on.add("underline");
     if (tags.includes("s") || tags.includes("strike")) on.add("strike");
+    if (tags.includes("blockquote")) on.add("quote");
+    if (tags.includes("pre")) on.add("code");
     return on;
 }
 
@@ -112,5 +125,9 @@ export function run_action(action: FormatAction, ctx: FormatContext, color: High
     if (command) return ctx.exec(command);
     if (action === "heading") return ctx.exec("formatBlock", ctx.in_tag("h3") ? "p" : "h3");
     if (action === "highlight") return ctx.in_tag("mark") ? ctx.unwrap_mark() : ctx.wrap_mark(color);
+    if (action === "quote") return ctx.exec("formatBlock", ctx.in_tag("blockquote") ? "p" : "blockquote");
+    if (action === "code") return ctx.exec("formatBlock", ctx.in_tag("pre") ? "p" : "pre");
+    if (action === "divider") return ctx.exec("insertHorizontalRule");
+    if (action === "undo" || action === "redo") return ctx.exec(action);
     ctx.clear();
 }

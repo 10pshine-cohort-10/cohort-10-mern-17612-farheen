@@ -994,6 +994,35 @@ mark {
   white-space: normal;
 }
 
+/* quote, code block and divider in the editor and the note view */
+.rich blockquote,
+.rich-view blockquote {
+  margin: var(--sp-2) 0;
+  padding: var(--sp-1) var(--sp-3);
+  border-left: 3px solid var(--timber);
+  color: var(--mute);
+  font-style: italic;
+}
+
+.rich pre,
+.rich-view pre {
+  margin: var(--sp-2) 0;
+  padding: var(--sp-3);
+  border-radius: var(--sp-2);
+  background: var(--timber-soft);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--fs-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rich hr,
+.rich-view hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: var(--sp-3) 0;
+}
+
 /* title counter, e.g. "45/200", red at the limit */
 .title-count {
   align-self: flex-end;
