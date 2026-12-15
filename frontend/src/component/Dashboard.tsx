@@ -2,6 +2,8 @@ import {useEffect, useState} from "react";
 import {api, error_message, error_status, type Note} from "../api";
 import Logo from "./Logo.tsx";
 import Editor from "./Editor.tsx";
+import NoteList from "./NoteList.tsx";
+import {read_error} from "../read_error";
 
 type User = {id: string; name: string; email: string};
 
@@ -14,6 +16,9 @@ function Dashboard({onLogout}: Props) {
   const [msg, setMsg] = useState("");
     const [writing, setWriting] = useState(false);
   const [notice, setNotice] = useState("");
+    const [notes, setNotes] = useState<Note[] | null>(null);
+  const [notesLoaded, setNotesLoaded] = useState(false);
+  const [viewing, setViewing] = useState<Note | null>(null);
 
   useEffect(() => {
       document.title = "Dashboard · Quick Notes";
@@ -23,11 +28,18 @@ function Dashboard({onLogout}: Props) {
       let live = true;
       const mine = localStorage.getItem("token");
     api.get<User>("/api/me")
-        .then((res) => { if (live) setUser(res.data); })
+        .then((res) => {
+            if (!live) return;
+          setUser(res.data);
+            return api.get<Note[]>("/api/notes").then((list) => { if (live) setNotes(list.data); });
+        })
       .catch((err) => {
           if (!live) return;
-          if (error_status(err) === 401) onLogout(mine);
-          else setMsg(error_message(err));
+          const error = read_error(error_status(err), error_message(err), mine, onLogout);
+          if (error) setMsg(error);
+      })
+      .finally(() => {
+          if (live) setNotesLoaded(true);
       });
       return () => { live = false; };
   }, [onLogout]);
@@ -43,8 +55,24 @@ function Dashboard({onLogout}: Props) {
   }
 
   const saved = (note: Note) => {
-      setWriting(false);
-    setNotice(`Note "${note.title || "Untitled"}" saved`);
+    setWriting(false);
+      setNotice(`Note "${note.title || "Untitled"}" saved`);
+    if (msg) {
+      setNotes(null);
+      setMsg("");
+      const mine = localStorage.getItem("token");
+      void api.get<Note[]>("/api/notes")
+          .then((list) => {
+              setNotes(list.data);
+              setMsg("");
+          })
+          .catch((err) => {
+              const error = read_error(error_status(err), error_message(err), mine, onLogout);
+              setMsg(error || error_message(err));
+          });
+      return;
+    }
+    setNotes((list) => [note, ...(list ?? [])]);
   };
 
   const add = () => {
@@ -65,18 +93,25 @@ function Dashboard({onLogout}: Props) {
       <main className="dash-main">
         {writing ? (
           <Editor onSave={saved} onCancel={() => setWriting(false)} onExpired={onLogout} />
+        ) : viewing ? (
+          <section aria-label="note view">
+            <button className="link small" type="button" onClick={() => setViewing(null)}>Back</button>
+            <h1 className="display">{viewing.title || "Untitled"}</h1>
+            <p className="card-text">{viewing.content}</p>
+          </section>
         ) : (
           <>
             <div className="toolbar-row">
               <div>
                 <h1 className="display">{user ? `Welcome, ${user.name}` : "Welcome"}</h1>
                   {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
-                {user && <p className="lead">Write down anything you want to keep.</p>}
+                {user && <p className="lead">Your notes, newest first.</p>}
               </div>
-                {user && <button className="btn solid" type="button" onClick={add}>Add Note</button>}
+                {user && <button className="btn solid" type="button" disabled={!notesLoaded} onClick={add}>Add Note</button>}
             </div>
-              {msg && <p className="error" role="alert">{msg}</p>}
+              {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
+              {user && <NoteList notes={notes} msg={msg} onOpen={setViewing} />}
           </>
         )}
       </main>
