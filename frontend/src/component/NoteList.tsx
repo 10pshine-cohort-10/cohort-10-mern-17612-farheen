@@ -1,4 +1,6 @@
 import type {Note} from "../api";
+import type {FlagKey} from "../note_flags.ts";
+import FlagButtons from "./FlagButtons.tsx";
 
 type Props = {
     notes: Note[] | null;
@@ -8,6 +10,9 @@ type Props = {
     onOpen: (note: Note) => void;
     onEdit?: (note: Note) => void;
     onDelete?: (note: Note) => void;
+    onFlag?: (note: Note, key: FlagKey) => void;
+    flagging?: string;
+    emptyText?: string;
 };
 
 const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, {dateStyle: "medium"});
@@ -17,7 +22,7 @@ const short = (s: string) => {
   return c.length > 160 ? `${c.slice(0, 160).join("").trimEnd()}...` : s;
 };
 
-function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete}: Props) {
+function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFlag, flagging, emptyText = "Nothing here yet. Add your first note."}: Props) {
   if (notes === null) {
     const error = msg || listMsg;
     return error ? <p className="error" role="alert">{error}</p> : <p className="empty">Loading your notes...</p>;
@@ -27,7 +32,7 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete}: Pro
     <>
       {msg && <p className="error" role="alert">{msg}</p>}
       {listMsg && <p className="error" role="alert">{listMsg}</p>}
-      {notes.length === 0 && <p className="empty">Nothing here yet. Add your first note.</p>}
+      {notes.length === 0 && <p className="empty">{emptyText}</p>}
       {notes.length > 0 && <ul className="list" aria-label="your notes">
         {notes.map((n, i) => {
           const name = n.title || "Untitled";
@@ -38,6 +43,7 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete}: Pro
                   <button className="card-title link" type="button" onClick={() => onOpen(n)}>{name}</button>
                 </span>
             </h2>
+              {onFlag && <FlagButtons note={n} busy={flagging === n.id} onFlag={onFlag} />}
               {n.content && <p className="card-text">{short(n.content)}</p>}
             <div className="row">
                 <time className="meta" dateTime={n.updatedAt}>{when(n.updatedAt)}</time>

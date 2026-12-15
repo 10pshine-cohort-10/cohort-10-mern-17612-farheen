@@ -14,5 +14,7 @@ export type note_view = {id: string; title: string; content: string; createdAt: 
 export type signup_body = {name?: unknown; email?: unknown; password?: unknown; confirmPassword?: unknown};
 export type login_body = {email?: unknown; password?: unknown};
 export type note_body = {title?: unknown; content?: unknown};
+export type note_flags = {important?: boolean; pinned?: boolean};
+export type flags_view = {id: string; important: boolean; pinned: boolean};
 
 export type auth_req<Body = unknown> = Request<Record<string, string>, unknown, Body | undefined> & {user: user_doc};

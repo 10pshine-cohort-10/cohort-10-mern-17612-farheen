@@ -562,6 +562,83 @@ button:focus-visible {
   gap: var(--sp-3);
 }
 
+/* star and pin toggles on cards and the note view */
+.flags {
+  display: flex;
+  gap: var(--sp-1);
+  margin-top: var(--sp-2);
+}
+
+.flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.flag svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.flag.on svg {
+  fill: currentColor;
+}
+
+.flag:hover {
+  background: var(--timber-soft);
+}
+
+.card.dark .flag:hover {
+  background: rgba(248, 243, 235, 0.15);
+}
+
+.flag:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* filter chips above the list */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.chip {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  padding: var(--sp-1) var(--sp-4);
+  border: 1px solid var(--timber);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--timber);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  background: var(--timber-soft);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--timber);
+  color: var(--bg);
+}
+
 .card-text {
   font-size: var(--fs-body);
   margin: var(--sp-2) 0 var(--sp-4);

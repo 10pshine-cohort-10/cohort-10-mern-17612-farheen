@@ -6,6 +6,8 @@ import NoteList from "./NoteList.tsx";
 import {read_error} from "../read_error";
 import {open_note} from "../note_open";
 import {delete_note} from "../note_delete";
+import {order_notes, toggle_flag, with_flags, type FlagKey, type FlagsView} from "../note_flags";
+import FlagButtons from "./FlagButtons.tsx";
 
 type User = {id: string; name: string; email: string};
 
@@ -24,8 +26,15 @@ function Dashboard({onLogout}: Props) {
   const [picked, setPicked] = useState<Note | null>(null);
   const [list_msg, setListMsg] = useState("");
   const [deleting, setDeleting] = useState("");
+  const [flagging, setFlagging] = useState("");
+  const [important_only, setImportantOnly] = useState(false);
   const deletingRef = useRef(false);
   const open_id = useRef(0);
+
+  const load_notes = async() => {
+      const [list, flags] = await Promise.all([api.get<Note[]>("/api/notes"), api.get<FlagsView[]>("/api/notes/flags")]);
+      return with_flags(list.data, flags.data);
+  };
 
   useEffect(() => {
       document.title = "Dashboard · Quick Notes";
@@ -38,7 +47,7 @@ function Dashboard({onLogout}: Props) {
         .then((res) => {
             if (!live) return;
           setUser(res.data);
-            return api.get<Note[]>("/api/notes").then((list) => { if (live) setNotes(list.data); });
+            return load_notes().then((list) => { if (live) setNotes(list); });
         })
       .catch((err) => {
           if (!live) return;
@@ -50,6 +59,25 @@ function Dashboard({onLogout}: Props) {
       });
       return () => { live = false; };
   }, [onLogout]);
+
+  async function flag(note: Note, key: FlagKey) {
+    if (flagging) return;
+    setFlagging(note.id);
+    setListMsg("");
+    const mine = localStorage.getItem("token");
+    try {
+      const next = await toggle_flag(note, key, async(id, change) => (await api.patch<FlagsView>(`/api/notes/${id}/flags`, change)).data);
+      const keep = (n: Note) => (n.id === next.id ? {...n, important: next.important, pinned: next.pinned} : n);
+      setNotes((list) => list && list.map(keep));
+      setViewing((v) => v && keep(v));
+    }
+    catch (err) {
+      setListMsg(read_error(error_status(err), error_message(err), mine, onLogout));
+    }
+    finally {
+      setFlagging("");
+    }
+  }
 
   async function logout() {
       const mine = localStorage.getItem("token");
@@ -86,7 +114,10 @@ function Dashboard({onLogout}: Props) {
   }
 
   const saved = (note: Note) => {
-    setNotes((list) => [note, ...(list ?? []).filter((n) => n.id !== note.id)]);
+    setNotes((list) => {
+      const old = list?.find((n) => n.id === note.id);
+      return [{...old, ...note}, ...(list ?? []).filter((n) => n.id !== note.id)];
+    });
     setWriting(false);
     setPicked(null);
     setViewing(null);
@@ -95,9 +126,9 @@ function Dashboard({onLogout}: Props) {
       setNotes(null);
       setMsg("");
       const mine = localStorage.getItem("token");
-      void api.get<Note[]>("/api/notes")
+      void load_notes()
           .then((list) => {
-              setNotes(list.data);
+              setNotes(list);
               setMsg("");
           })
           .catch((err) => {
@@ -134,8 +165,9 @@ function Dashboard({onLogout}: Props) {
     });
   };
 
-  const open = (note: Note) => loadNote(note, (fullNote) => setViewing(fullNote));
-  const edit = (note: Note) => loadNote(note, (fullNote) => setPicked(fullNote));
+  // the full note from GET /api/notes/:id has no flags, so keep the ones from the list
+  const open = (note: Note) => loadNote(note, (fullNote) => setViewing({...note, ...fullNote}));
+  const edit = (note: Note) => loadNote(note, (fullNote) => setPicked({...note, ...fullNote}));
 
   const close = () => {
     open_id.current++;
@@ -161,6 +193,8 @@ function Dashboard({onLogout}: Props) {
           <section aria-label="note view">
             <button className="link small" type="button" onClick={close}>Back</button>
             <h1 className="display">{viewing.title || "Untitled"}</h1>
+            <FlagButtons note={viewing} busy={flagging === viewing.id} onFlag={flag} />
+            {list_msg && <p className="error" role="alert">{list_msg}</p>}
             <p className="card-text">{viewing.content}</p>
           </section>
         ) : (
@@ -169,13 +203,20 @@ function Dashboard({onLogout}: Props) {
               <div>
                 <h1 className="display">{user ? `Welcome, ${user.name}` : "Welcome"}</h1>
                   {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
-                {user && <p className="lead">Your notes, newest first.</p>}
+                {user && <p className="lead">Pinned notes first, then the newest.</p>}
               </div>
                 {user && <button className="btn solid" type="button" disabled={!notesLoaded} onClick={add}>Add Note</button>}
             </div>
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
-              {user && <NoteList notes={notes} msg={msg} listMsg={list_msg} deleting={deleting} onOpen={open} onEdit={edit} onDelete={remove} />}
+              {user && notesLoaded && notes && notes.length > 0 && (
+                <div className="filters" role="group" aria-label="Filter notes">
+                  <button className="chip" type="button" aria-pressed={important_only} onClick={() => setImportantOnly(!important_only)}>Important only</button>
+                </div>
+              )}
+              {user && <NoteList notes={notes && order_notes(notes, important_only)} msg={msg} listMsg={list_msg} deleting={deleting}
+                onOpen={open} onEdit={edit} onDelete={remove} onFlag={flag} flagging={flagging}
+                emptyText={important_only ? "No important notes yet. Star a note to see it here." : undefined} />}
           </>
         )}
       </main>
