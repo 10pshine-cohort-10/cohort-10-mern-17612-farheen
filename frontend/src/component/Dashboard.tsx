@@ -7,6 +7,7 @@ import {open_note} from "../note_open";
 import {delete_note} from "../note_delete";
 import {order_notes, toggle_flag, with_flags, type FlagKey, type FlagsView} from "../note_flags";
 import FlagButtons from "./FlagButtons.tsx";
+import {color_class, with_colors, type CardColor, type ColorView} from "../note_colors";
 import {is_rich, sanitize} from "../rich_text";
 import {group_by_day, sort_notes, sort_options, type TimeSort} from "../note_time";
 import NoteTimes from "./NoteTimes.tsx";
@@ -42,8 +43,10 @@ function Dashboard({onLogout}: Props) {
   const open_id = useRef(0);
 
   const load_notes = async() => {
-      const [list, flags] = await Promise.all([api.get<Note[]>("/api/notes"), api.get<FlagsView[]>("/api/notes/flags")]);
-      return with_flags(list.data, flags.data);
+      const [list, flags, colors] = await Promise.all([
+          api.get<Note[]>("/api/notes"), api.get<FlagsView[]>("/api/notes/flags"), api.get<ColorView[]>("/api/notes/colors"),
+      ]);
+      return with_colors(with_flags(list.data, flags.data), colors.data);
   };
 
   useEffect(() => {
@@ -89,6 +92,26 @@ function Dashboard({onLogout}: Props) {
       });
       return () => { live = false; };
   }, [onLogout]);
+
+  // saves the card color, then shows the color the server saved
+  async function paint(note: Note, color: CardColor) {
+    if (flagging) return;
+    setFlagging(note.id);
+    setListMsg("");
+    const mine = localStorage.getItem("token");
+    try {
+      const saved = (await api.patch<ColorView>(`/api/notes/${note.id}/color`, {color})).data;
+      const keep = (n: Note) => (n.id === saved.id ? {...n, color: saved.color} : n);
+      setNotes((list) => list && list.map(keep));
+      setViewing((v) => v && keep(v));
+    }
+    catch (err) {
+      setListMsg(read_error(error_status(err), error_message(err), mine, onLogout));
+    }
+    finally {
+      setFlagging("");
+    }
+  }
 
   async function flag(note: Note, key: FlagKey) {
     if (flagging) return;
@@ -211,7 +234,7 @@ function Dashboard({onLogout}: Props) {
   // search, then the chosen order, then the Important only filter
   const visibleNotes = notes === null ? null : order_notes(sort_notes(search_notes(notes, searchQuery, "newest"), sort), important_only);
   const emptyText = empty_text(searchQuery, important_only);
-  const listProps = {msg, listMsg: list_msg, deleting, onOpen: open, onEdit: edit, onDelete: remove, onFlag: flag, flagging};
+  const listProps = {msg, listMsg: list_msg, deleting, onOpen: open, onEdit: edit, onDelete: remove, onFlag: flag, onColor: paint, flagging};
   const timeline = group_by_day(visibleNotes ?? [], sort);
   const active: SidebarItem = view === "timeline" ? "timeline" : important_only ? "important" : "all";
   // a sidebar item always goes back to the notes, closing an open note or the editor
@@ -240,11 +263,11 @@ function Dashboard({onLogout}: Props) {
         {writing || picked ? (
           <Editor key={picked?.id ?? "new"} note={picked ?? undefined} onSave={saved} onCancel={close} onExpired={onLogout} />
         ) : viewing ? (
-          <section aria-label="note view">
+          <section aria-label="note view" className={`note-view ${color_class(viewing.color)}`.trim()}>
             <button className="link small" type="button" onClick={close}>Back</button>
             <div className="view-head">
               <h1 className="display">{viewing.title || "Untitled"}</h1>
-              <FlagButtons note={viewing} busy={flagging === viewing.id} onFlag={flag} />
+              <FlagButtons note={viewing} busy={flagging === viewing.id} onFlag={flag} onColor={paint} />
             </div>
             <NoteTimes note={viewing} />
             {list_msg && <p className="error" role="alert">{list_msg}</p>}

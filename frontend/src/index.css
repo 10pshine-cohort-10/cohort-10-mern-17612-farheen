@@ -24,6 +24,15 @@
   --fs-label: 0.75rem; /* labels, field messages */
   --fs-caption: 0.6875rem; /* created and updated dates */
 
+  /* card colors (light pastels, dark text stays above 4.5:1 on each) */
+  --card-coral: #f8d3cb;
+  --card-peach: #fbe2cc;
+  --card-sand: #f3e8c8;
+  --card-mint: #d4f0e2;
+  --card-sage: #e0e9d4;
+  --card-sky: #d5e6f4;
+  --card-lavender: #e6def5;
+
   /* spacing scale for the notes pages */
   --sp-1: 4px;
   --sp-2: 8px;
@@ -1045,6 +1054,77 @@ mark {
 
 .card {
   position: relative;
+}
+
+.flags {
+  position: relative;
+}
+
+/* card color picker: a small row of swatches under the palette button */
+.color-pop {
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  right: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(4, 28px);
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid var(--card-line);
+  border-radius: var(--sp-3);
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(28, 28, 28, 0.15);
+}
+
+.swatch-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.swatch-btn[aria-pressed="true"] {
+  outline: 2px solid var(--timber);
+  outline-offset: 2px;
+}
+
+/* Default: the normal card colors, split, with a slash */
+.sw-default {
+  background: linear-gradient(135deg, var(--paper) 45%, var(--line) 45% 55%, var(--timber) 55%);
+}
+
+.sw-coral, .c-coral { background: var(--card-coral); }
+.sw-peach, .c-peach { background: var(--card-peach); }
+.sw-sand, .c-sand { background: var(--card-sand); }
+.sw-mint, .c-mint { background: var(--card-mint); }
+.sw-sage, .c-sage { background: var(--card-sage); }
+.sw-sky, .c-sky { background: var(--card-sky); }
+.sw-lavender, .c-lavender { background: var(--card-lavender); }
+
+/* colored card and note view: dark text everywhere on the pastel */
+.colored {
+  color: var(--fg);
+  border-color: transparent;
+}
+
+.colored .meta,
+.colored .card-text,
+.colored .link,
+.colored .card-title {
+  color: var(--fg);
+}
+
+/* the open picker sits above the cards next to it */
+.card:focus-within {
+  z-index: 2;
+}
+
+/* a colored note view gets a card-like panel */
+.note-view.colored {
+  padding: var(--sp-5);
+  border-radius: var(--radius);
 }
 
 .card > .flags {

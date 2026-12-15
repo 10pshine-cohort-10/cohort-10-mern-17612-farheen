@@ -14,3 +14,7 @@ export const change_flags = async(user: string, id: string, flags: {important?: 
     {$set: flags},
     {returnDocument: "after", runValidators: true, timestamps: false});
 export const list_flags = async(user: string) => db.Note.find({user}, {important: 1});
+export const change_color = async(user: string, id: string, color: string) => db.Note.findOneAndUpdate({_id: id, user},
+    {$set: {color}},
+    {returnDocument: "after", runValidators: true, timestamps: false});
+export const list_colors = async(user: string) => db.Note.find({user}, {color: 1});
