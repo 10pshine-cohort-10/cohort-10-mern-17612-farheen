@@ -13,6 +13,7 @@ import NoteTimes from "./NoteTimes.tsx";
 import DashboardNavbar, {note_count_label} from "./DashboardNavbar.tsx";
 import {search_notes} from "../search_notes";
 import Sidebar, {type SidebarItem} from "./Sidebar.tsx";
+import {read_collapsed, save_collapsed} from "../sidebar_state";
 
 type User = {id: string; name: string; email: string};
 
@@ -36,6 +37,7 @@ function Dashboard({onLogout}: Props) {
   const [important_only, setImportantOnly] = useState(false);
   const [sort, setSort] = useState<TimeSort>("updated-desc");
   const [view, setView] = useState<"list" | "timeline">("list");
+  const [collapsed, setCollapsed] = useState(() => read_collapsed());
   const deletingRef = useRef(false);
   const open_id = useRef(0);
 
@@ -233,7 +235,8 @@ function Dashboard({onLogout}: Props) {
       />
 
       <div className="dash-body">
-      <Sidebar active={active} onSelect={pick} sort={sort} onSort={setSort} />
+      <Sidebar active={active} onSelect={pick} sort={sort} onSort={setSort} collapsed={collapsed}
+        onToggle={() => { save_collapsed(!collapsed); setCollapsed(!collapsed); }} />
       <main className="dash-main">
         {writing || picked ? (
           <Editor key={picked?.id ?? "new"} note={picked ?? undefined} onSave={saved} onCancel={close} onExpired={onLogout} />

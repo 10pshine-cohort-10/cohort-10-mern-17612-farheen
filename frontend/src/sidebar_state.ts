@@ -1,0 +1,23 @@
+// remembers if the sidebar is minimized. Storage can be missing or throw (private mode, blocked site data),
+// then the sidebar just starts expanded and the choice is not kept.
+const key = "sidebar-collapsed";
+
+type Store = Pick<Storage, "getItem" | "setItem">;
+
+export function read_collapsed(store: Store | undefined = globalThis.localStorage): boolean {
+    try {
+        return store?.getItem(key) === "1";
+    }
+    catch {
+        return false;
+    }
+}
+
+export function save_collapsed(collapsed: boolean, store: Store | undefined = globalThis.localStorage): void {
+    try {
+        store?.setItem(key, collapsed ? "1" : "0");
+    }
+    catch {
+        // not saved; the sidebar still works for this visit
+    }
+}
