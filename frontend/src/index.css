@@ -32,6 +32,15 @@
   --sp-6: 40px;
   --sp-7: 48px;
   --radius: 16px;
+
+  /* names used by the navbar styles, pointing at the same scale */
+  --font-size-small: var(--fs-label);
+  --font-size-body-small: var(--fs-small);
+  --font-size-body: var(--fs-body);
+  --font-size-card-title: var(--fs-heading);
+  --font-size-input-title: var(--fs-title);
+  --font-size-heading: var(--fs-display);
+  --font-size-logo: 2.5rem;
   color-scheme: light;
 }
 
@@ -378,27 +387,177 @@ button:focus-visible {
 }
 
 .topbar {
+  position: sticky;
+  top: 16px;
+  z-index: 10;
+  width: min(76rem, calc(100% - 32px));
+  margin: 16px auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--timber-soft);
+  backdrop-filter: blur(12px);
+  transition: width 180ms ease, padding 180ms ease, gap 180ms ease, border-radius 180ms ease;
+}
+
+.topbar-brand {
+  display: inline-flex;
+  min-width: 0;
+  width: min(100%, 9.5rem);
+}
+
+.topbar-brand .logo {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+.logo-wordmark {
+  font-size: var(--font-size-logo);
+}
+
+.topbar-nav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  padding: var(--sp-4) var(--sp-7);
-  border-bottom: 1px solid var(--timber-soft);
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(0.75rem, 2vw, 2rem);
+}
+
+.topbar-search {
+  position: relative;
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.topbar-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 34px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffaf2;
+  color: var(--fg);
+  font: inherit;
+}
+
+.topbar-search input:focus {
+  border-color: var(--timber);
+  outline: 2px solid var(--timber-soft);
+}
+
+.search-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  border: 0;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--mute);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.search-clear:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.nav-link {
+  color: var(--timber);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.nav-link:hover {
+  text-decoration: underline;
+}
+
+.nav-link:focus-visible {
+  outline: 2px solid var(--timber);
+  outline-offset: 4px;
+}
+
+.note-count {
+  color: var(--mute);
+  white-space: nowrap;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.dashboard-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.dashboard-heading .display {
+  margin-bottom: 0;
 }
 
 .topbar-user {
   display: flex;
   align-items: center;
-  gap: var(--sp-4);
+  justify-self: end;
+  gap: 0.625rem;
   min-width: 0;
+  max-width: 100%;
 }
 
 .who {
+  max-width: clamp(4rem, 18vw, 11rem);
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: var(--font-size-body);
+  text-align: right;
   font-weight: 600;
-  color: var(--mute);
+  color: var(--fg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.topbar-user .btn {
+  flex: 0 0 auto;
+  padding: 7px 20px;
+  font-size: var(--font-size-body);
+  white-space: nowrap;
+}
+
+.topbar.compact {
+  width: fit-content;
+  grid-template-columns: auto;
+  grid-template-areas: none;
+  gap: 0;
+  padding: 0.5rem;
+  border-radius: 999px;
+}
+
+.topbar.compact .topbar-brand {
+  grid-area: auto;
+  width: 1.5rem;
+}
+
+.topbar.compact .topbar-brand .logo {
+  width: 1.5rem;
+  max-width: none;
+}
+
+.topbar.compact .topbar-nav,
+.topbar.compact .topbar-user {
+  position: absolute;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .dash-main {
@@ -676,12 +835,37 @@ button:focus-visible {
     padding: 2rem 1.5rem;
   }
 
-  .topbar {
-    padding: var(--sp-3) var(--sp-4);
-  }
-
   .dash-main {
     padding: var(--sp-5) var(--sp-4);
+  }
+}
+
+@media (max-width: 860px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "brand account"
+      "nav nav";
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 18px;
+  }
+
+  .topbar-brand {
+    grid-area: brand;
+  }
+
+  .topbar-nav {
+    grid-area: nav;
+    gap: 0.75rem 1rem;
+  }
+
+  .topbar-search {
+    flex-basis: 100%;
+  }
+
+  .topbar-user {
+    grid-area: account;
   }
 }
 

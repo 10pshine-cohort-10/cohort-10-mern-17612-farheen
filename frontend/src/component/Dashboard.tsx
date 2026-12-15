@@ -1,6 +1,5 @@
 import {useEffect, useRef, useState} from "react";
 import {api, error_message, error_status, type Note} from "../api";
-import Logo from "./Logo.tsx";
 import Editor from "./Editor.tsx";
 import NoteList from "./NoteList.tsx";
 import {read_error} from "../read_error";
@@ -8,6 +7,8 @@ import {open_note} from "../note_open";
 import {delete_note} from "../note_delete";
 import {order_notes, toggle_flag, with_flags, type FlagKey, type FlagsView} from "../note_flags";
 import FlagButtons from "./FlagButtons.tsx";
+import DashboardNavbar, {note_count_label} from "./DashboardNavbar.tsx";
+import {search_notes} from "../search_notes";
 
 type User = {id: string; name: string; email: string};
 
@@ -21,6 +22,7 @@ function Dashboard({onLogout}: Props) {
     const [writing, setWriting] = useState(false);
   const [notice, setNotice] = useState("");
     const [notes, setNotes] = useState<Note[] | null>(null);
+    const [searchQuery, setSearchQuery] = useState("");
   const [notesLoaded, setNotesLoaded] = useState(false);
   const [viewing, setViewing] = useState<Note | null>(null);
   const [picked, setPicked] = useState<Note | null>(null);
@@ -38,6 +40,26 @@ function Dashboard({onLogout}: Props) {
 
   useEffect(() => {
       document.title = "Dashboard · Quick Notes";
+  }, []);
+
+  useEffect(() => {
+    const navigateFromHash = () => {
+      if (window.location.hash === "#new-note") {
+        open_id.current++;
+        setViewing(null);
+        setPicked(null);
+        setNotice("");
+        setWriting(true);
+      } else if (window.location.hash === "#notes") {
+        open_id.current++;
+        setWriting(false);
+        setViewing(null);
+        setPicked(null);
+      }
+    };
+    window.addEventListener("hashchange", navigateFromHash);
+    navigateFromHash();
+    return () => window.removeEventListener("hashchange", navigateFromHash);
   }, []);
 
   useEffect(() => {
@@ -141,7 +163,17 @@ function Dashboard({onLogout}: Props) {
   const add = () => {
     open_id.current++;
       setNotice("");
+    setViewing(null);
+    setPicked(null);
     setWriting(true);
+  };
+
+  const navigate = (destination: "notes" | "new-note") => {
+    open_id.current++;
+    setNotice("");
+    setViewing(null);
+    setPicked(null);
+    setWriting(destination === "new-note");
   };
 
   const loadNote = async(note: Note, show: (fullNote: Note) => void) => {
@@ -176,15 +208,17 @@ function Dashboard({onLogout}: Props) {
     setViewing(null);
   };
 
+  const visibleNotes = notes === null ? null : search_notes(notes, searchQuery, "newest");
+
   return (
     <div className="dash">
-      <header className="topbar">
-        <Logo height={32} />
-        <div className="topbar-user">
-            {user && <span className="who" title={user.email}>{user.name}</span>}
-          <button className="btn" type="button" onClick={logout}>Log out</button>
-        </div>
-      </header>
+      <DashboardNavbar
+        userName={user?.name ?? ""}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onNavigate={navigate}
+        onLogout={() => { void logout(); }}
+      />
 
       <main className="dash-main">
         {writing || picked ? (
@@ -201,7 +235,10 @@ function Dashboard({onLogout}: Props) {
           <>
             <div className="toolbar-row">
               <div>
-                <h1 className="display">{user ? `Welcome, ${user.name}` : "Welcome"}</h1>
+                <div className="dashboard-heading">
+                  <h1 className="display">{user ? `Welcome, ${user.name}` : "Welcome"}</h1>
+                  {user && <span className="note-count" aria-live="polite">{note_count_label(notes?.length ?? 0)}</span>}
+                </div>
                   {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
                 {user && <p className="lead">Pinned notes first, then the newest.</p>}
               </div>
@@ -214,9 +251,9 @@ function Dashboard({onLogout}: Props) {
                   <button className="chip" type="button" aria-pressed={important_only} onClick={() => setImportantOnly(!important_only)}>Important only</button>
                 </div>
               )}
-              {user && <NoteList notes={notes && order_notes(notes, important_only)} msg={msg} listMsg={list_msg} deleting={deleting}
+              {user && <NoteList notes={visibleNotes && order_notes(visibleNotes, important_only)} msg={msg} listMsg={list_msg} deleting={deleting}
                 onOpen={open} onEdit={edit} onDelete={remove} onFlag={flag} flagging={flagging}
-                emptyText={important_only ? "No important notes yet. Star a note to see it here." : undefined} />}
+                emptyText={searchQuery.trim() ? "No notes match your search." : important_only ? "No important notes yet. Star a note to see it here." : undefined} />}
           </>
         )}
       </main>
