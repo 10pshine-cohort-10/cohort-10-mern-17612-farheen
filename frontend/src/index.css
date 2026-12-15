@@ -52,7 +52,7 @@
 html,
 body {
   margin: 0;
-  background: var(--bg);
+  background: #fff; /* white page; the cream (--bg) is kept for the sign in and sign up pages */
   color: var(--fg);
 }
 
@@ -70,6 +70,7 @@ input {
 
 /* full screen split: form on the left half, picture covering the right half, no card around it */
 .auth {
+  background: var(--bg);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100vh;
