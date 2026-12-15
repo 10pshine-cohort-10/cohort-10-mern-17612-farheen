@@ -52,7 +52,7 @@
 html,
 body {
   margin: 0;
-  background: #fff; /* white page; the cream (--bg) is kept for the sign in and sign up pages */
+  background: #fff; /* white page everywhere, sign in and sign up included */
   color: var(--fg);
 }
 
@@ -70,7 +70,6 @@ input {
 
 /* full screen split: form on the left half, picture covering the right half, no card around it */
 .auth {
-  background: var(--bg);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100vh;
@@ -359,7 +358,7 @@ button:focus-visible {
 .auth-art {
   position: relative;
   margin: 0;
-  background: var(--bg); /* same #f8f3eb while the picture is still loading */
+  background: #fff; /* white like the page while the picture is still loading */
 }
 
 /* absolute so the tall picture covers its half without changing the page height */
@@ -380,7 +379,7 @@ button:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(to right, var(--bg) 0, transparent 12%);
+  background: linear-gradient(to right, #fff 0, transparent 12%);
 }
 
 .dash {
@@ -572,9 +571,158 @@ button:focus-visible {
   pointer-events: none;
 }
 
+/* sidebar beside the notes */
+.dash-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-5);
+  width: min(76rem, calc(100% - 32px));
+  margin: var(--sp-4) auto 0;
+}
+
+.sidebar {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  width: 13rem;
+  height: calc(100dvh - 112px);
+  overflow-y: auto;
+}
+
+/* profile at the bottom of the sidebar, same glass look as the top navbar */
+.side-profile {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--timber-soft);
+  backdrop-filter: blur(12px);
+}
+
+.side-profile .avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  border-radius: 999px;
+  background: var(--timber);
+  color: var(--bg);
+  font-family: var(--serif);
+  font-weight: 700;
+}
+
+.side-profile .who {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.side-profile .side-logout {
+  width: auto;
+}
+
+.sidebar.collapsed .side-profile {
+  flex-direction: column;
+  border-radius: var(--radius);
+}
+
+/* minimized: icons only */
+.sidebar.collapsed {
+  width: auto;
+}
+
+.sidebar.collapsed .side-label {
+  display: none;
+}
+
+.sidebar.collapsed .side-item {
+  justify-content: center;
+  padding: 0;
+  width: var(--control-h);
+}
+
+.side-toggle {
+  width: var(--control-h);
+  justify-content: center;
+  padding: 0;
+}
+
+.side-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.side-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.side-item:hover {
+  background: var(--timber-soft);
+}
+
+.side-item[aria-current="page"],
+.side-item[aria-pressed="true"] {
+  background: var(--timber);
+  color: var(--bg);
+}
+
+.side-item:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+.side-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.side-option {
+  padding-left: calc(var(--sp-3) + 18px + var(--sp-3));
+}
+
+.side-icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .dash-main {
   max-width: 64rem;
-  margin: 0 auto;
+  margin: 0;
   padding: var(--sp-6) var(--sp-5);
 }
 
@@ -1060,6 +1208,39 @@ section[aria-label="note view"] .times {
 }
 
 @media (max-width: 860px) {
+  .dash-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: static;
+    width: auto;
+    max-height: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .side-group {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .side-item {
+    width: auto;
+  }
+
+  .side-sort {
+    display: none; /* the navbar has the same sort list */
+  }
+
+  .sidebar {
+    height: auto;
+  }
+
+  .side-profile {
+    margin-top: 0;
+  }
+
   .topbar {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
