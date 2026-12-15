@@ -173,14 +173,6 @@ function Dashboard({onLogout}: Props) {
     setWriting(true);
   };
 
-  const navigate = (destination: "notes" | "new-note") => {
-    open_id.current++;
-    setNotice("");
-    setViewing(null);
-    setPicked(null);
-    setWriting(destination === "new-note");
-  };
-
   const loadNote = async(note: Note, show: (fullNote: Note) => void) => {
     const id = ++open_id.current;
     setNotice("");
@@ -223,10 +215,13 @@ function Dashboard({onLogout}: Props) {
     <div className="dash">
       <DashboardNavbar
         userName={user?.name ?? ""}
+        onLogout={() => { void logout(); }}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        onNavigate={navigate}
-        onLogout={() => { void logout(); }}
+        sort={sort}
+        onSort={setSort}
+        importantOnly={important_only}
+        onImportantOnly={setImportantOnly}
       />
 
       <main className="dash-main">
@@ -261,17 +256,6 @@ function Dashboard({onLogout}: Props) {
             </div>
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
-              {user && notesLoaded && notes && notes.length > 0 && (
-                <div className="filters" role="group" aria-label="Filter notes">
-                  <button className="chip" type="button" aria-pressed={important_only} onClick={() => setImportantOnly(!important_only)}>Important only</button>
-                  <label className="sort-select">
-                    <span className="label">Sort</span>
-                    <select value={sort} onChange={(e) => setSort(e.target.value as TimeSort)}>
-                      {sort_options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </select>
-                  </label>
-                </div>
-              )}
               {user && notesLoaded && notes && notes.length > 0 && (
                 <div className="list-bar">
                   <div className="view-switch" role="group" aria-label="View">
