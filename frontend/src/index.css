@@ -744,6 +744,19 @@ mark {
   white-space: normal;
 }
 
+/* title counter, e.g. "45/200", red at the limit */
+.title-count {
+  align-self: flex-end;
+  margin-top: calc(-1 * var(--sp-2));
+  font-size: var(--fs-label);
+  color: var(--mute);
+}
+
+.title-count.full {
+  color: var(--danger);
+  font-weight: 600;
+}
+
 .title-input:focus,
 .body-input:focus {
   border-color: var(--timber);

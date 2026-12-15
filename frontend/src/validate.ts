@@ -50,9 +50,21 @@ export const check_confirm = (pass: string, confirm: string) => {
 
 export const check_filled = (label: string) => (v: string) => (v ? "" : `${label} is required`);
 
+// same limit as the backend (models/note.ts, services/notes.js); counted in characters, so an emoji is 1
+export const title_max = 200;
+
+// cuts typed or pasted text at the limit
+export const clip_title = (v: string) => ([...v].length > title_max ? [...v].slice(0, title_max).join("") : v);
+
+// counter under the title, e.g. "45/200"; full turns it to the error color
+export const title_count = (v: string) => {
+    const n = [...v].length;
+    return {text: `${n}/${title_max}`, full: n >= title_max};
+};
+
 export const check_note = (title: string, content: string) => {
     if (!title.trim() && !content.trim()) return "Write a title or some text first";
-    if ([...title.trim()].length > 200) return "Title is too long (200 characters max)";
+    if ([...title.trim()].length > title_max) return `Title is too long (${title_max} characters max)`;
     if ([...content].length > 20000) return "Note is too long (20000 characters max)";
     return "";
 };

@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState, type FormEvent} from "react";
 import {api, error_message, error_status, type Note} from "../api";
-import {check_note} from "../validate.ts";
+import {check_note, clip_title, title_count} from "../validate.ts";
 import {submit_note} from "../note_submit.ts";
 import EditorActions, {EditorNotice} from "./EditorActions.tsx";
 import FormatToolbar from "./FormatToolbar.tsx";
@@ -156,8 +156,9 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
         <EditorActions busy={busy} isEditing={!!note} onCancel={onCancel} />
 
       <input className="title-input" aria-label="Note title" placeholder="Untitled"
-        value={title} onChange={(e) => { setMsg(""); setTitle(e.target.value); }} readOnly={busy}
-        aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
+        value={title} onChange={(e) => { setMsg(""); setTitle(clip_title(e.target.value)); }} readOnly={busy}
+        aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error title-count" : "title-count"} />
+      <span id="title-count" className={title_count(title).full ? "title-count full" : "title-count"}>{title_count(title).text}</span>
       <FormatToolbar active={active} color={color} disabled={busy} onAction={act} onColor={pick_color} />
       <div ref={box} className="body-input rich" role="textbox" aria-multiline="true" aria-label="Note text"
         contentEditable={!busy} suppressContentEditableWarning data-placeholder="Start writing..."
