@@ -10,7 +10,7 @@ export const change_note = async(user: string, id: string, data: {title?: string
     {returnDocument: "after",
     runValidators: true});
 export const drop_note = async(user: string, id: string) => db.Note.findOneAndDelete({_id: id, user});
-export const change_flags = async(user: string, id: string, flags: {important?: boolean; pinned?: boolean}) => db.Note.findOneAndUpdate({_id: id, user},
+export const change_flags = async(user: string, id: string, flags: {important?: boolean}) => db.Note.findOneAndUpdate({_id: id, user},
     {$set: flags},
     {returnDocument: "after", runValidators: true, timestamps: false});
-export const list_flags = async(user: string) => db.Note.find({user}, {important: 1, pinned: 1});
+export const list_flags = async(user: string) => db.Note.find({user}, {important: 1});

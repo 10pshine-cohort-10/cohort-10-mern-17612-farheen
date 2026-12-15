@@ -1,20 +1,20 @@
 import * as notes from "../data/note.ts";
 import {HttpError} from "../utils/http_error.ts";
 
-const flag_keys = ["important", "pinned"];
+const flag_keys = ["important"];
 
 /**
- * returns "" when the body only has important and/or pinned as true or false
+ * returns "" when the body only has important as true or false
  * @param {unknown} body
  * @returns {string}
  */
 export const flags_problem = (body) => {
-    if (!body || typeof body !== "object" || Array.isArray(body)) return "Send important or pinned";
+    if (!body || typeof body !== "object" || Array.isArray(body)) return "Send important";
     const keys = Object.keys(body);
-    if (!keys.length) return "Send important or pinned";
-    if (keys.some((k) => !flag_keys.includes(k))) return "Only important and pinned can be changed";
+    if (!keys.length) return "Send important";
+    if (keys.some((k) => !flag_keys.includes(k))) return "Only important can be changed";
     const values = /** @type {Record<string, unknown>} */ (body);
-    if (keys.some((k) => typeof values[k] !== "boolean")) return "important and pinned must be true or false";
+    if (keys.some((k) => typeof values[k] !== "boolean")) return "important must be true or false";
     return "";
 };
 

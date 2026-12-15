@@ -5,13 +5,13 @@ import * as flags from "../services/flags.js";
 /** @typedef {import("../types/index.ts").flags_view} flags_view */
 
 /**
- * @param {{id: string, important?: boolean | null, pinned?: boolean | null}} n
+ * @param {{id: string, important?: boolean | null}} n
  * @returns {flags_view}
  */
-const show = (n) => ({id: n.id, important: !!n.important, pinned: !!n.pinned});
+const show = (n) => ({id: n.id, important: !!n.important});
 
 /**
- * PATCH /notes/:id/flags, sets important and/or pinned on the signed in user's note
+ * PATCH /notes/:id/flags, sets important on the signed in user's note
  * @param {FlagsRequest} req
  * @param {import("express").Response<flags_view>} res
  * @returns {Promise<void>}
@@ -23,7 +23,7 @@ export const set_flags = async(req, res) => {
 };
 
 /**
- * GET /notes/flags, important and pinned of every note of the signed in user
+ * GET /notes/flags, important of every note of the signed in user
  * @param {FlagsRequest} req
  * @param {import("express").Response<flags_view[]>} res
  * @returns {Promise<void>}

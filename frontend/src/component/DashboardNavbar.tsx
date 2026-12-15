@@ -32,9 +32,17 @@ function DashboardNavbar({userName, searchQuery, onSearchChange, onNavigate, onL
             setScrollingUp(currentScrollY < lastScrollY.current);
             lastScrollY.current = currentScrollY;
         };
+        // one listener, at most one state update per animation frame
+        let frame = 0;
+        const onScroll = () => {
+            if (!frame) frame = requestAnimationFrame(() => { frame = 0; updateScroll(); });
+        };
         updateScroll();
-        window.addEventListener("scroll", updateScroll, {passive: true});
-        return () => window.removeEventListener("scroll", updateScroll);
+        window.addEventListener("scroll", onScroll, {passive: true});
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+            cancelAnimationFrame(frame);
+        };
     }, []);
 
     const handleBlur = (event: FocusEvent<HTMLElement>) => {

@@ -21,11 +21,11 @@ const notes = [
 const ids = (list: Note[]) => list.map((n) => n.id);
 
 describe("timeline: sort options", () => {
-    it("has the three options in order", () => {
-        expect(sort_options.map((o) => o.label)).to.deep.equal(["Latest created", "Oldest created", "Recently updated"]);
+    it("has the four options in order", () => {
+        expect(sort_options.map((o) => o.label)).to.deep.equal(["Newest created", "Oldest created", "Recently updated", "Title A to Z"]);
     });
 
-    it("Latest created puts the newest created first", () => {
+    it("Newest created puts the newest created first", () => {
         expect(ids(sort_notes(notes, "created-desc"))).to.deep.equal(["b", "c", "a"]);
     });
 
@@ -37,15 +37,29 @@ describe("timeline: sort options", () => {
         expect(ids(sort_notes(notes, "updated-desc"))).to.deep.equal(["a", "b", "c"]);
     });
 
+    it("Title A to Z sorts by title, ignoring case, numbers in order", () => {
+        const titled = [note("n1", at(2026, 12, 1), at(2026, 12, 1), {title: "banana"}), note("n2", at(2026, 12, 2), at(2026, 12, 2), {title: "Apple"}),
+            note("n3", at(2026, 12, 3), at(2026, 12, 3), {title: "item 10"}), note("n4", at(2026, 12, 4), at(2026, 12, 4), {title: "item 9"}),
+            note("n5", at(2026, 12, 5), at(2026, 12, 5), {title: ""})];
+        expect(ids(sort_notes(titled, "title-asc"))).to.deep.equal(["n2", "n1", "n4", "n3", "n5"]);
+    });
+
+    it("Title A to Z in the timeline: newest day first, titles A to Z inside a day", () => {
+        const list = [note("z", at(2026, 12, 15, 9), at(2026, 12, 15, 9), {title: "Zebra"}), note("a", at(2026, 12, 15, 8), at(2026, 12, 15, 8), {title: "Ant"}),
+            note("m", at(2026, 12, 14), at(2026, 12, 14), {title: "Mango"})];
+        const groups = group_by_day(sort_notes(list, "title-asc"), "title-asc", now);
+        expect(groups.map((g) => [g.label, ids(g.notes)])).to.deep.equal([["Today", ["a", "z"]], ["Yesterday", ["m"]]]);
+    });
+
     it("does not change the list it was given", () => {
         sort_notes(notes, "created-asc");
         expect(ids(notes)).to.deep.equal(["a", "b", "c"]);
     });
 
-    it("keeps pinned notes first in every sort", () => {
-        const with_pin = [...notes, note("p", at(2026, 1, 1), at(2026, 1, 1), {pinned: true})];
+    it("keeps the Important only filter in every sort", () => {
+        const starred = notes.map((n) => (n.id === "c" ? {...n, important: true} : n));
         for (const o of sort_options) {
-            expect(order_notes(sort_notes(with_pin, o.value))[0].id, o.label).to.equal("p");
+            expect(ids(order_notes(sort_notes(starred, o.value), true)), o.label).to.deep.equal(["c"]);
         }
     });
 });
