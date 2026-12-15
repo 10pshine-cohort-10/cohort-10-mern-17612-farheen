@@ -425,7 +425,7 @@ button:focus-visible {
 
 /* slim glass bar; controls inside it share one 32px height */
 .topbar {
-  --control-h: 2rem;
+  --control-h: 2.25rem;
   position: sticky;
   top: var(--sp-2);
   z-index: 10;
@@ -435,7 +435,7 @@ button:focus-visible {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--sp-3);
-  padding: 0.375rem var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--timber-soft);
@@ -447,7 +447,7 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   min-width: 0;
-  width: min(100%, 7.5rem);
+  width: min(100%, 8.5rem);
 }
 
 .topbar-brand .logo {
@@ -550,6 +550,20 @@ button:focus-visible {
   margin-bottom: 0;
 }
 
+/* right column of the navbar: sort and Important only */
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  justify-self: end;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.topbar-search {
+  width: clamp(14rem, 30vw, 26rem);
+}
+
 .topbar-user {
   display: flex;
   align-items: center;
@@ -616,6 +630,7 @@ button:focus-visible {
 }
 
 .topbar.compact .topbar-nav,
+.topbar.compact .topbar-tools,
 .topbar.compact .topbar-user {
   position: absolute;
   opacity: 0;
@@ -634,13 +649,13 @@ button:focus-visible {
 
 .sidebar {
   position: sticky;
-  top: 64px; /* just under the slim navbar */
+  top: 72px; /* just under the navbar */
   align-self: start;
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
   width: 13rem;
-  height: calc(100dvh - 80px);
+  height: calc(100dvh - 88px);
   overflow-y: auto;
 }
 
@@ -977,6 +992,35 @@ mark {
 
 .rich-view {
   white-space: normal;
+}
+
+/* quote, code block and divider in the editor and the note view */
+.rich blockquote,
+.rich-view blockquote {
+  margin: var(--sp-2) 0;
+  padding: var(--sp-1) var(--sp-3);
+  border-left: 3px solid var(--timber);
+  color: var(--mute);
+  font-style: italic;
+}
+
+.rich pre,
+.rich-view pre {
+  margin: var(--sp-2) 0;
+  padding: var(--sp-3);
+  border-radius: var(--sp-2);
+  background: var(--timber-soft);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--fs-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rich hr,
+.rich-view hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: var(--sp-3) 0;
 }
 
 /* title counter, e.g. "45/200", red at the limit */
@@ -1470,6 +1514,10 @@ section[aria-label="note view"] .times {
     grid-area: brand;
   }
 
+  .topbar-tools {
+    grid-area: account;
+  }
+
   .topbar-nav {
     grid-area: nav;
     flex-wrap: wrap;
@@ -1478,6 +1526,7 @@ section[aria-label="note view"] .times {
 
   .topbar-search {
     flex-basis: 100%;
+    width: 100%;
   }
 
   .topbar-user {

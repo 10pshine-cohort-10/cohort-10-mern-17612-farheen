@@ -90,7 +90,7 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
               const around = closest("mark");
               if (around) around.replaceWith(...around.childNodes);
               box.current.querySelectorAll("mark").forEach((m) => { if (range.intersectsNode(m)) m.replaceWith(...m.childNodes); });
-              if (closest("h3")) document.execCommand("formatBlock", false, "div");
+              if (closest("h3") || closest("blockquote") || closest("pre")) document.execCommand("formatBlock", false, "div");
               if (closest("ol")) document.execCommand("insertOrderedList");
               if (closest("ul")) document.execCommand("insertUnorderedList");
           }
