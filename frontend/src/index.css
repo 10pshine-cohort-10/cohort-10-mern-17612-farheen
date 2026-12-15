@@ -21,7 +21,8 @@
   --fs-heading: 1.125rem; /* card titles */
   --fs-body: 0.875rem; /* body, inputs, card text */
   --fs-small: 0.8125rem; /* lead text, buttons, links, messages */
-  --fs-label: 0.75rem; /* labels, field messages, dates */
+  --fs-label: 0.75rem; /* labels, field messages */
+  --fs-caption: 0.6875rem; /* created and updated dates */
 
   /* spacing scale for the notes pages */
   --sp-1: 4px;
@@ -1140,6 +1141,12 @@ mark {
   gap: 2px;
 }
 
+/* caption size; each date keeps to one line while there is room */
+.times .meta {
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+}
+
 section[aria-label="note view"] .times {
   margin: var(--sp-2) 0 var(--sp-4);
 }
@@ -1199,10 +1206,15 @@ section[aria-label="note view"] .times {
 
 .card .row {
   display: flex;
+  flex-wrap: wrap; /* a narrow card puts Edit and Remove under the dates, still on the right */
   justify-content: space-between;
   align-items: center;
-  gap: var(--sp-3);
+  gap: var(--sp-2) var(--sp-3);
   margin-top: auto;
+}
+
+.card .row .card-links {
+  margin-left: auto;
 }
 
 .meta {
