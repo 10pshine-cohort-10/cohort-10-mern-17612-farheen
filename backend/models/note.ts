@@ -22,6 +22,7 @@ export const noteSchema = new Schema({
     user: {type: Schema.Types.ObjectId, ref: "User", required: true},
     important: {type: Boolean, default: false},
     color: {type: String, enum: note_colors, default: "default"},
+    archived: {type: Boolean, default: false},
 }, {timestamps: true});
 
 noteSchema.index({user: 1, updatedAt: -1});

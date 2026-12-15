@@ -1,6 +1,6 @@
 import axios from "axios";
 
-export type Note = {id: string; title: string; content: string; createdAt: string; updatedAt: string; important?: boolean; color?: string};
+export type Note = {id: string; title: string; content: string; createdAt: string; updatedAt: string; important?: boolean; color?: string; archived?: boolean};
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:3600",

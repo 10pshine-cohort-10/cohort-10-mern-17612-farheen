@@ -21,8 +21,10 @@ describe("sidebar", () => {
         expect(render({active: "all"}).match(/aria-current="page"/g)).to.have.length(1);
     });
 
-    it("shows Archive as not available yet", () => {
-        expect(render()).to.include('disabled="" title="Archive (coming soon)"');
+    it("shows Archive as a working item", () => {
+        expect(render()).to.include('title="Archive" aria-label="Archive"');
+        expect(render()).not.to.include("coming soon");
+        expect(render({active: "archive"})).to.match(/aria-current="page" title="Archive"/);
     });
 
     it("lists the shared sort options and marks the chosen one", () => {

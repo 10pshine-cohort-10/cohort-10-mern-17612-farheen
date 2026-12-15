@@ -1,6 +1,6 @@
 import {sort_options, type TimeSort} from "../note_time.ts";
 
-export type SidebarItem = "all" | "important" | "timeline";
+export type SidebarItem = "all" | "important" | "timeline" | "archive";
 
 type Props = {
     active: SidebarItem;
@@ -36,6 +36,7 @@ const items: {id: SidebarItem; label: string}[] = [
     {id: "all", label: "All notes"},
     {id: "important", label: "Important"},
     {id: "timeline", label: "Timeline"},
+    {id: "archive", label: "Archive"},
 ];
 
 // left navigation: which notes to show, and the shared sort list; minimizes to icons
@@ -53,10 +54,6 @@ function Sidebar({active, onSelect, sort, onSort, collapsed = false, onToggle, u
                         <SidebarIcon name={it.id} /><span className="side-label">{it.label}</span>
                     </button>
                 ))}
-                {/* archive needs a backend field that does not exist yet */}
-                <button className="side-item" type="button" disabled title="Archive (coming soon)" aria-label="Archive (coming soon)">
-                    <SidebarIcon name="archive" /><span className="side-label">Archive</span>
-                </button>
             </nav>
             {!collapsed && <div className="side-group side-sort" role="group" aria-label="Sort">
                 <p className="side-heading"><SidebarIcon name="sort" /><span className="side-label">Sort</span></p>

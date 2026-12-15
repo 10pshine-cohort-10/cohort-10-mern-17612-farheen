@@ -18,3 +18,7 @@ export const change_color = async(user: string, id: string, color: string) => db
     {$set: {color}},
     {returnDocument: "after", runValidators: true, timestamps: false});
 export const list_colors = async(user: string) => db.Note.find({user}, {color: 1});
+export const change_archived = async(user: string, id: string, archived: boolean) => db.Note.findOneAndUpdate({_id: id, user},
+    {$set: {archived}},
+    {returnDocument: "after", runValidators: true, timestamps: false});
+export const list_archived = async(user: string) => db.Note.find({user}, {archived: 1});

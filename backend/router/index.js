@@ -5,6 +5,7 @@ import {limit} from "../middleware/limit.js";
 import {new_note, list_notes, get_note, update_note, remove_note} from "../controller/notes.js";
 import {set_flags, list_flags} from "../controller/flags.js";
 import {set_color, list_colors} from "../controller/colors.js";
+import {set_archived, list_archived} from "../controller/archive.js";
 
 /** @typedef {import("../types/index.ts").auth_req<import("../types/index.ts").note_body>} AuthRequest */
 /** @typedef {import("express").Response} Response */
@@ -26,6 +27,8 @@ router.get("/notes/flags", check_token, /** @type {RequestHandler & Authenticate
 router.patch("/notes/:id/flags", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof set_flags} */ (set_flags));
 router.get("/notes/colors", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof list_colors} */ (list_colors));
 router.patch("/notes/:id/color", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof set_color} */ (set_color));
+router.get("/notes/archived", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof list_archived} */ (list_archived));
+router.patch("/notes/:id/archive", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof set_archived} */ (set_archived));
 router.get("/notes/:id", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof get_note} */ (get_note));
 router.put("/notes/:id", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof update_note} */ (update_note));
 router.delete("/notes/:id", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof remove_note} */ (remove_note));
