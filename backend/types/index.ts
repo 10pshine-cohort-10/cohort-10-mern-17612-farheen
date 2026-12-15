@@ -16,5 +16,6 @@ export type login_body = {email?: unknown; password?: unknown};
 export type note_body = {title?: unknown; content?: unknown};
 export type note_flags = {important?: boolean};
 export type flags_view = {id: string; important: boolean};
+export type color_view = {id: string; color: string};
 
 export type auth_req<Body = unknown> = Request<Record<string, string>, unknown, Body | undefined> & {user: user_doc};

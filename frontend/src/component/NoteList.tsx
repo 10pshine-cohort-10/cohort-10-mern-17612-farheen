@@ -2,6 +2,7 @@ import {useState} from "react";
 import type {Note} from "../api";
 import type {FlagKey} from "../note_flags.ts";
 import FlagButtons from "./FlagButtons.tsx";
+import {color_class, type CardColor} from "../note_colors.ts";
 import {to_plain} from "../rich_text.ts";
 import NoteTimes from "./NoteTimes.tsx";
 
@@ -14,6 +15,7 @@ type Props = {
     onEdit?: (note: Note) => void;
     onDelete?: (note: Note) => void;
     onFlag?: (note: Note, key: FlagKey) => void;
+    onColor?: (note: Note, color: CardColor) => void;
     flagging?: string;
     emptyText?: string;
 };
@@ -24,7 +26,7 @@ const short = (s: string) => {
   return c.length > 160 ? `${c.slice(0, 160).join("").trimEnd()}...` : s;
 };
 
-function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFlag, flagging, emptyText = "Nothing here yet. Add your first note."}: Props) {
+function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFlag, onColor, flagging, emptyText = "Nothing here yet. Add your first note."}: Props) {
   // cards whose full text is shown (Show more / Show less)
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const toggle = (id: string) => setExpanded((now) => {
@@ -51,13 +53,13 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFl
           const open = expanded.has(n.id);
           const text_id = `note-text-${n.id}`;
         return (
-          <li className={`card ${i % 2 === 0 ? "dark" : "light"}`} key={n.id}>
+          <li className={`card ${color_class(n.color) || (i % 2 === 0 ? "dark" : "light")}`} key={n.id}>
             <h2 className="card-title">
                 <span className="title-btn">
                   <button className="card-title link" type="button" onClick={() => onOpen(n)}>{name}</button>
                 </span>
             </h2>
-              {onFlag && <FlagButtons note={n} busy={flagging === n.id} onFlag={onFlag} />}
+              {onFlag && <FlagButtons note={n} busy={flagging === n.id} onFlag={onFlag} onColor={onColor} />}
               {text && <p className="card-text" id={long ? text_id : undefined}>{open ? text : short(text)}</p>}
               {long && <button className="link small more" type="button" aria-expanded={open} aria-controls={text_id}
                 onClick={() => toggle(n.id)}>{open ? "Show less" : "Show more"}</button>}
