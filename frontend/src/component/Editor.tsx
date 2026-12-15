@@ -107,6 +107,16 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       read_box();
   };
 
+  // picking a color inside a highlight recolors it, otherwise it is used for the next highlight
+  const pick_color = (c: HighlightColor) => {
+      setColor(c);
+      const mark = closest("mark");
+      if (mark) {
+          mark.className = `hl-${c}`;
+          read_box();
+      }
+  };
+
   const error = check_note(title, to_plain(body)) || ([...body].length > 20000 ? "Note is too long (20000 characters max)" : "");
     const shown = tried ? error : "";
 
@@ -148,7 +158,7 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       <input className="title-input" aria-label="Note title" placeholder="Untitled"
         value={title} onChange={(e) => { setMsg(""); setTitle(e.target.value); }} readOnly={busy}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
-      <FormatToolbar active={active} color={color} disabled={busy} onAction={act} onColor={setColor} />
+      <FormatToolbar active={active} color={color} disabled={busy} onAction={act} onColor={pick_color} />
       <div ref={box} className="body-input rich" role="textbox" aria-multiline="true" aria-label="Note text"
         contentEditable={!busy} suppressContentEditableWarning data-placeholder="Start writing..."
         onInput={read_box} onKeyUp={refresh} onMouseUp={refresh}
