@@ -1,5 +1,7 @@
+/* fonts are loaded in index.html. Sizes use rem so they follow the user's browser font size setting. */
 
 :root {
+  /* warm whites instead of pure #fff, softer on the eyes */
   --bg: #f8f3eb;
   --fg: #1c1c1c;
   --mute: #6b625a;
@@ -36,6 +38,7 @@ input {
   font: inherit;
 }
 
+/* full screen split: form on the left half, picture covering the right half, no card around it */
 .auth {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -49,6 +52,7 @@ input {
   padding: 2.5rem 3rem;
 }
 
+/* narrow column, everything lines up on its left edge like the reference */
 .column {
   width: 100%;
   max-width: 22rem;
@@ -56,6 +60,8 @@ input {
   flex-direction: column;
 }
 
+/* brand at the top; free space is split 1 part above the form, 2 parts below, so the form sits a
+   little above the middle. A tall form (sign up with errors) gets no free space, only this margin. */
 .brand-block {
   flex-grow: 1;
   margin-bottom: 1.5rem;
@@ -71,6 +77,7 @@ input {
   line-height: 0;
 }
 
+/* the logo svg (src/component/Logo.tsx), wordmark set in Cinzel */
 .logo {
   display: block;
   width: auto;
@@ -107,10 +114,12 @@ input {
   margin-bottom: 4px;
 }
 
+/* label turns timber while its input is focused, like the active field in the reference */
 .field:focus-within .label {
   color: var(--timber);
 }
 
+/* underline-only inputs, like the reference */
 .field input {
   width: 100%;
   font-size: 0.875rem;
@@ -125,11 +134,13 @@ input {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+/* 2px timber line on focus (box-shadow so the text does not shift) */
 .field input:focus {
   border-bottom-color: var(--timber);
   box-shadow: 0 1px 0 0 var(--timber);
 }
 
+/* browsers paint saved (autofilled) email and password fields blue or yellow; keep the page colour instead */
 .field input:-webkit-autofill {
   -webkit-text-fill-color: var(--fg);
   transition: background-color 600000s 0s;
@@ -143,6 +154,7 @@ input {
   box-shadow: 0 1px 0 0 var(--danger);
 }
 
+/* one line is always reserved under each input, so showing an error does not move anything */
 .field-error {
   font-size: 0.75rem;
   line-height: 18px;
@@ -155,6 +167,7 @@ input {
   color: var(--ok);
 }
 
+/* password strength bar: 4 parts, filled and coloured by level (-1 empty, 0 too weak ... 3 strong) */
 .meter {
   display: flex;
   gap: 4px;
@@ -211,6 +224,7 @@ input {
   margin: -2px 0 6px;
 }
 
+/* text link look for switching screens (still a button, it changes the screen, not the URL) */
 .link {
   background: none;
   border: none;
@@ -266,6 +280,7 @@ input {
   background: var(--timber-soft);
 }
 
+/* pill button with a soft shadow, like the reference */
 .btn.solid {
   background: var(--timber);
   color: #fff;
@@ -277,6 +292,7 @@ input {
   border-color: var(--timber-dark);
 }
 
+/* while a request is running */
 .btn:disabled {
   opacity: 0.65;
   cursor: progress;
@@ -305,6 +321,7 @@ button:focus-visible {
   background: var(--bg); /* same #f8f3eb while the picture is still loading */
 }
 
+/* absolute so the tall picture covers its half without changing the page height */
 .auth-art img {
   position: absolute;
   inset: 0;
@@ -315,6 +332,8 @@ button:focus-visible {
   object-position: center top;
 }
 
+/* soft fade on the picture's left edge only, where it meets the form, so there is no hard line
+   between the picture's own cream background and #f8f3eb. Top, right and bottom stay sharp. */
 .auth-art::after {
   content: "";
   position: absolute;
@@ -465,6 +484,39 @@ button:focus-visible {
   color: var(--bg);
 }
 
+.title-btn {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.title-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.card.dark .link {
+  color: var(--bg);
+}
+
+.card.dark button:focus-visible {
+  outline-color: var(--bg);
+}
+
+.card-links {
+  display: flex;
+  gap: 12px;
+}
+
+.link:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 .card-text {
   margin: 8px 0 14px;
   white-space: pre-wrap;
@@ -486,39 +538,6 @@ button:focus-visible {
 
 .card.dark .meta {
   color: #eadbc8;
-}
-
-.title-btn {
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-}
-
-.title-btn:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.card.dark .link {
-  color: #f8f3eb;
-}
-
-.card.dark button:focus-visible {
-  outline-color: #f8f3eb;
-}
-
-.card-links {
-  display: flex;
-  gap: 12px;
-}
-
-.link:disabled {
-  opacity: 0.6;
-  cursor: progress;
 }
 
 @media (max-width: 860px) {
@@ -543,6 +562,7 @@ button:focus-visible {
   }
 }
 
+/* short screens (most laptops): tighter spacing so the longest form (sign up) still fits without scrolling */
 @media (max-height: 760px) {
   .panel {
     padding-top: 1rem;
@@ -570,6 +590,7 @@ button:focus-visible {
   }
 }
 
+/* respect the "reduce motion" setting of the operating system */
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
