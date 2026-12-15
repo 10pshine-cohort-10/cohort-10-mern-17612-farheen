@@ -13,7 +13,9 @@ import NoteTimes from "./NoteTimes.tsx";
 import DashboardNavbar, {note_count_label, type Destination} from "./DashboardNavbar.tsx";
 import Profile from "./Profile.tsx";
 import NoteTable from "./NoteTable.tsx";
-import {search_notes} from "../search_notes";
+import {empty_text, search_notes} from "../search_notes";
+import Sidebar, {type SidebarItem} from "./Sidebar.tsx";
+import {read_collapsed, save_collapsed} from "../sidebar_state";
 
 type User = {id: string; name: string; email: string};
 
@@ -38,6 +40,7 @@ function Dashboard({onLogout}: Props) {
   const [sort, setSort] = useState<TimeSort>("updated-desc");
   const [view, setView] = useState<"grid" | "table" | "timeline">("grid");
   const [profile, setProfile] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => read_collapsed());
   const deletingRef = useRef(false);
   const open_id = useRef(0);
 
@@ -228,20 +231,34 @@ function Dashboard({onLogout}: Props) {
 
   // search, then the chosen order, then the Important only filter
   const visibleNotes = notes === null ? null : order_notes(sort_notes(search_notes(notes, searchQuery, "newest"), sort), important_only);
-  const emptyText = searchQuery.trim() ? "No notes match your search." : important_only ? "No important notes yet. Star a note to see it here." : undefined;
+  const emptyText = empty_text(searchQuery, important_only);
   const listProps = {msg, listMsg: list_msg, deleting, onOpen: open, onEdit: edit, onDelete: remove, onFlag: flag, flagging};
   const timeline = group_by_day(visibleNotes ?? [], sort);
+  const active: SidebarItem = view === "timeline" ? "timeline" : important_only ? "important" : "all";
+  // a sidebar item always goes back to the notes, closing an open note or the editor
+  const pick = (item: SidebarItem) => {
+    close();
+    setProfile(false);
+    // All notes and Important keep the Table view if it is chosen; Timeline switches to it
+    setView((v) => (item === "timeline" ? "timeline" : v === "timeline" ? "grid" : v));
+    setImportantOnly(item === "important");
+  };
 
   return (
     <div className="dash">
       <DashboardNavbar
-        userName={user?.name ?? ""}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        onNavigate={navigate}
-        onLogout={() => { void logout(); }}
+        sort={sort}
+        onSort={setSort}
+        importantOnly={important_only}
+        onImportantOnly={setImportantOnly}
       />
 
+      <div className="dash-body">
+      <Sidebar active={active} onSelect={pick} sort={sort} onSort={setSort} collapsed={collapsed}
+        userName={user?.name ?? ""} onLogout={() => { void logout(); }} onProfile={() => navigate("profile")}
+        onToggle={() => { save_collapsed(!collapsed); setCollapsed(!collapsed); }} />
       <main className="dash-main">
         {writing || picked ? (
           <Editor key={picked?.id ?? "new"} note={picked ?? undefined} onSave={saved} onCancel={close} onExpired={onLogout} />
@@ -281,17 +298,6 @@ function Dashboard({onLogout}: Props) {
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
               {user && notesLoaded && notes && notes.length > 0 && (
-                <div className="filters" role="group" aria-label="Filter notes">
-                  <button className="chip" type="button" aria-pressed={important_only} onClick={() => setImportantOnly(!important_only)}>Important only</button>
-                  <label className="sort-select">
-                    <span className="label">Sort</span>
-                    <select value={sort} onChange={(e) => setSort(e.target.value as TimeSort)}>
-                      {sort_options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </select>
-                  </label>
-                </div>
-              )}
-              {user && notesLoaded && notes && notes.length > 0 && (
                 <div className="list-bar">
                   <div className="view-switch" role="group" aria-label="View">
                     <button className="chip" type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")}>Grid</button>
@@ -318,6 +324,7 @@ function Dashboard({onLogout}: Props) {
           </>
         )}
       </main>
+      </div>
     </div>
   );
 }

@@ -11,3 +11,10 @@ export function search_notes(notes: Note[], query: string, sort: NoteSort): Note
             return sort === "newest" ? -difference : difference;
         });
 }
+
+// the list's empty message: a search with no match, an empty Important filter, or the default text
+export function empty_text(query: string, important_only: boolean): string | undefined {
+    if (query.trim()) return "No notes match your search.";
+    if (important_only) return "No important notes yet. Star a note to see it here.";
+    return undefined;
+}

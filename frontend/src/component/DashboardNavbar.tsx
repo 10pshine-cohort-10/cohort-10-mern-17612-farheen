@@ -1,14 +1,21 @@
 import {useEffect, useRef, useState, type FocusEvent} from "react";
 import Logo from "./Logo.tsx";
+import {sort_options, type TimeSort} from "../note_time.ts";
 
 export type Destination = "notes" | "new-note" | "profile";
 
+// links, the user block and the sort/filter tools only show when their handlers are given;
+// the dashboard keeps links and the user in the sidebar and puts sort and filter up here
 type Props = {
-    userName: string;
+    userName?: string;
     searchQuery: string;
     onSearchChange: (query: string) => void;
-    onNavigate: (destination: Destination) => void;
-    onLogout: () => void;
+    onNavigate?: (destination: Destination) => void;
+    onLogout?: () => void;
+    sort?: TimeSort;
+    onSort?: (sort: TimeSort) => void;
+    importantOnly?: boolean;
+    onImportantOnly?: (on: boolean) => void;
 };
 
 export function note_count_label(count: number) {
@@ -19,7 +26,7 @@ export function navbar_is_compact(scrollY: number, hovered: boolean, focused: bo
     return scrollY > 80 && !hovered && !focused && !scrollingUp;
 }
 
-function DashboardNavbar({userName, searchQuery, onSearchChange, onNavigate, onLogout}: Props) {
+function DashboardNavbar({userName = "", searchQuery, onSearchChange, onNavigate, onLogout, sort, onSort, importantOnly = false, onImportantOnly}: Props) {
     const [scrollY, setScrollY] = useState(0);
     const [scrollingUp, setScrollingUp] = useState(false);
     const [hovered, setHovered] = useState(false);
@@ -59,13 +66,15 @@ function DashboardNavbar({userName, searchQuery, onSearchChange, onNavigate, onL
             onFocusCapture={() => setFocused(true)}
             onBlurCapture={handleBlur}
         >
-            <a className="topbar-brand" href="#notes" onClick={() => onNavigate("notes")} aria-label="Quick Notes home">
+            <a className="topbar-brand" href="#notes" onClick={() => onNavigate?.("notes")} aria-label="Quick Notes home">
                 <Logo height={32} iconOnly={compact} />
             </a>
             <nav className="topbar-nav" aria-label="Dashboard navigation">
-                <a className="nav-link" href="#notes" onClick={() => onNavigate("notes")}>Notes</a>
-                <a className="nav-link" href="#new-note" onClick={() => onNavigate("new-note")}>New note</a>
-                <a className="nav-link" href="#profile" onClick={() => onNavigate("profile")}>Profile</a>
+                {onNavigate && <>
+                    <a className="nav-link" href="#notes" onClick={() => onNavigate("notes")}>Notes</a>
+                    <a className="nav-link" href="#new-note" onClick={() => onNavigate("new-note")}>New note</a>
+                    <a className="nav-link" href="#profile" onClick={() => onNavigate("profile")}>Profile</a>
+                </>}
                 <div className="topbar-search">
                     <input
                         type="search"
@@ -82,11 +91,18 @@ function DashboardNavbar({userName, searchQuery, onSearchChange, onNavigate, onL
                         disabled={!searchQuery}
                     >×</button>
                 </div>
+                {onSort && sort && <span className="sort-select">
+                    <select aria-label="Sort notes" value={sort} onChange={(e) => onSort(e.target.value as TimeSort)}>
+                        {sort_options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                </span>}
+                {onImportantOnly && <button className="chip" type="button" aria-pressed={importantOnly}
+                    onClick={() => onImportantOnly(!importantOnly)}>Important only</button>}
             </nav>
-            <div className="topbar-user">
+            {onLogout && <div className="topbar-user">
                 <span className="who" title={userName}>{userName}</span>
                 <button className="btn" type="button" onClick={onLogout}>Log out</button>
-            </div>
+            </div>}
         </header>
     );
 }
