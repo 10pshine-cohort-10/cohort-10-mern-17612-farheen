@@ -1011,7 +1011,6 @@ mark {
   padding: var(--sp-1) var(--sp-3);
   border-left: 3px solid var(--timber);
   color: var(--mute);
-  font-style: italic;
 }
 
 .rich pre,

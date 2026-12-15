@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState, type FormEvent} from "react";
+import {useEffect, useRef, useState, type FormEvent, type KeyboardEvent} from "react";
 import {api, error_message, error_status, type Note} from "../api";
 import {check_note, clip_title, title_count} from "../validate.ts";
 import {submit_note} from "../note_submit.ts";
@@ -69,36 +69,79 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       in_tag: (tag) => !!closest(tag),
       wrap_mark: (c) => {
           const sel = window.getSelection();
-          if (!sel || sel.isCollapsed || !box.current?.contains(sel.anchorNode)) return;
+          if (!sel || !box.current?.contains(sel.anchorNode)) return;
           const range = sel.getRangeAt(0);
           const mark = document.createElement("mark");
           mark.className = `hl-${c}`;
+          if (sel.isCollapsed) {
+              // nothing selected: start a highlight at the cursor, typing goes inside it
+              // (a zero-width space holds the cursor there; sanitize drops it on save)
+              const holder = document.createTextNode("​");
+              mark.appendChild(holder);
+              range.insertNode(mark);
+              sel.collapse(holder, 1);
+              return;
+          }
           mark.appendChild(range.extractContents());
           range.insertNode(mark);
           sel.selectAllChildren(mark);
       },
       unwrap_mark: () => {
           const mark = closest("mark");
-          if (mark) mark.replaceWith(...mark.childNodes);
+          if (!mark) return;
+          const sel = window.getSelection();
+          if (sel?.isCollapsed) {
+              // cursor in a highlight: keep it, and type on after it without highlight
+              const holder = document.createTextNode("​");
+              mark.after(holder);
+              sel.collapse(holder, 1);
+              return;
+          }
+          mark.replaceWith(...mark.childNodes);
       },
       clear: () => {
           const sel = window.getSelection();
-          if (box.current && sel && !sel.isCollapsed && box.current.contains(sel.anchorNode)) {
-              // selection: drop bold/italic/underline/strike, then highlights, heading and lists around it
-              document.execCommand("removeFormat");
-              const range = sel.getRangeAt(0); // read after removeFormat, it rebuilds the nodes
-              const around = closest("mark");
-              if (around) around.replaceWith(...around.childNodes);
-              box.current.querySelectorAll("mark").forEach((m) => { if (range.intersectsNode(m)) m.replaceWith(...m.childNodes); });
-              if (closest("h3") || closest("blockquote") || closest("pre")) document.execCommand("formatBlock", false, "div");
-              if (closest("ol")) document.execCommand("insertOrderedList");
-              if (closest("ul")) document.execCommand("insertUnorderedList");
+          if (!box.current || !sel || !box.current.contains(sel.anchorNode)) return;
+          // nothing selected: clear only the line the cursor is on, not the whole note
+          if (sel.isCollapsed) {
+              sel.modify("move", "backward", "lineboundary");
+              sel.modify("extend", "forward", "lineboundary");
           }
-          else if (box.current) {
-              // nothing selected: the whole note becomes plain text
-              box.current.innerHTML = plain_to_html(to_plain(sanitize(box.current.innerHTML)));
-          }
+          // drop bold/italic/underline/strike, then highlights, heading, quote, code and lists around it
+          document.execCommand("removeFormat");
+          if (!sel.rangeCount) return;
+          const range = sel.getRangeAt(0); // read after removeFormat, it rebuilds the nodes
+          const around = closest("mark");
+          if (around) around.replaceWith(...around.childNodes);
+          box.current.querySelectorAll("mark").forEach((m) => { if (range.intersectsNode(m)) m.replaceWith(...m.childNodes); });
+          if (closest("h3") || closest("blockquote") || closest("pre")) document.execCommand("formatBlock", false, "div");
+          if (closest("ol")) document.execCommand("insertOrderedList");
+          if (closest("ul")) document.execCommand("insertUnorderedList");
       },
+  };
+
+  // Enter at the end of a quote, or on an empty last line of a code block, goes back to a normal line
+  const leave_block = (e: KeyboardEvent<HTMLDivElement>) => {
+      if (e.key !== "Enter" || e.shiftKey) return;
+      const sel = window.getSelection();
+      const block = closest("blockquote") ?? closest("pre");
+      if (!block || !sel?.isCollapsed) return;
+      const rest = document.createRange();
+      rest.setStart(sel.anchorNode ?? block, sel.anchorOffset);
+      rest.setEnd(block, block.childNodes.length);
+      if (rest.toString().replace(/​/g, "") !== "") return; // cursor is not at the end
+      if (block.tagName === "PRE") {
+          const text = block.innerText;
+          if (!text.endsWith("\n") && text !== "") return; // a code block takes new lines until one is left empty
+          if (block.lastChild?.nodeName === "BR") block.lastChild.remove();
+          else if (block.lastChild?.nodeType === Node.TEXT_NODE) block.lastChild.textContent = (block.lastChild.textContent ?? "").replace(/\n$/, "");
+      }
+      e.preventDefault();
+      const line = document.createElement("div");
+      line.appendChild(document.createElement("br"));
+      block.after(line);
+      sel.collapse(line, 0);
+      read_box();
   };
 
   const act = (action: FormatAction) => {
@@ -162,7 +205,7 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       <FormatToolbar active={active} color={color} disabled={busy} onAction={act} onColor={pick_color} />
       <div ref={box} className="body-input rich" role="textbox" aria-multiline="true" aria-label="Note text"
         contentEditable={!busy} suppressContentEditableWarning data-placeholder="Start writing..."
-        onInput={read_box} onKeyUp={refresh} onMouseUp={refresh}
+        onInput={read_box} onKeyDown={leave_block} onKeyUp={refresh} onMouseUp={refresh}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
         <p className="field-error" id="note-error">{shown}</p>
 
