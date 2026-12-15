@@ -11,8 +11,8 @@ function Logo({height = 40, iconOnly = false}: {height?: number; iconOnly?: bool
       <path d="M22 14v4a1 1 0 0 0 1 1h4z" fill="#c49a6c" />
       <path d="M13 23h8M13 27.5h5" stroke="#7a4e2d" strokeWidth="1.8" strokeLinecap="round" />
       <path d="M17 33.5l9.5-9.5" stroke="#c49a6c" strokeWidth="2.4" strokeLinecap="round" />
-      {!iconOnly && <text className="logo-wordmark" x="46" y="35" textLength="182" lengthAdjust="spacingAndGlyphs"
-        fontFamily="Cinzel, Georgia, serif" fontWeight="700" fill="#7a4e2d">
+      {!iconOnly && <text className="logo-wordmark" x="46" y="33" textLength="178" lengthAdjust="spacing"
+        fontFamily="Cinzel, Georgia, serif" fontWeight="700" fontSize="26" fill="#7a4e2d">
         Quick Notes
       </text>}
     </svg>
