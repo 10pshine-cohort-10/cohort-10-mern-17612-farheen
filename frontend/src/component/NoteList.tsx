@@ -2,6 +2,7 @@ import type {Note} from "../api";
 import type {FlagKey} from "../note_flags.ts";
 import FlagButtons from "./FlagButtons.tsx";
 import {to_plain} from "../rich_text.ts";
+import NoteTimes from "./NoteTimes.tsx";
 
 type Props = {
     notes: Note[] | null;
@@ -16,7 +17,6 @@ type Props = {
     emptyText?: string;
 };
 
-const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, {dateStyle: "medium"});
 
 const short = (s: string) => {
     const c = [...s];
@@ -47,7 +47,7 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFl
               {onFlag && <FlagButtons note={n} busy={flagging === n.id} onFlag={onFlag} />}
               {to_plain(n.content) && <p className="card-text">{short(to_plain(n.content))}</p>}
             <div className="row">
-                <time className="meta" dateTime={n.updatedAt}>{when(n.updatedAt)}</time>
+                <NoteTimes note={n} />
               <div className="card-links">
                 <button className="link small" type="button" onClick={() => (onEdit ?? onOpen)(n)} aria-label={`Edit ${name}`}>Edit</button>
                 {onDelete && <button className="link small" type="button" onClick={() => onDelete(n)} disabled={!!deleting}
