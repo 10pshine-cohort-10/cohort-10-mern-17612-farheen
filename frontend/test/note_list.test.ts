@@ -5,11 +5,12 @@ import type {Note} from "../src/api";
 import NoteList from "../src/component/NoteList.tsx";
 import {read_error} from "../src/read_error.ts";
 
-const render = (props: Partial<ComponentProps<typeof NoteList>>) => renderToStaticMarkup(createElement(NoteList, {
-    ...props,
-    notes: props.notes ?? null,
-    onOpen: props.onOpen ?? (() => {}),
-}));
+type Props = ComponentProps<typeof NoteList>;
+
+const defaults: Props = {notes: [], msg: "", deleting: "", onOpen: () => {}, onDelete: () => {}};
+
+const render = (props: Partial<Props> = {}) =>
+    renderToStaticMarkup(createElement(NoteList, {...defaults, ...props}));
 
 const note = (over: Partial<Note> = {}) => ({
     id: "n1", title: "Groceries", content: "milk\neggs",
@@ -89,7 +90,7 @@ describe("read notes: request errors", () => {
         let expiredToken: string | null = null;
         const message = read_error(401, "Please log in first", "old-token", (token) => { expiredToken = token; });
         expect(expiredToken).to.equal("old-token");
-        expect(message).to.equal("");
+        expect(message).to.equal("Your session expired. Please log in again.");
     });
 
     it("renders a 404 response as an error instead of a blank list", () => {
@@ -108,5 +109,29 @@ describe("update note: open a card", () => {
         expect(html.match(/>Edit</g)).to.have.length(2);
         expect(html).to.include('aria-label="Edit Groceries"');
         expect(html).to.include('aria-label="Edit Untitled"');
+    });
+});
+
+describe("delete note: Remove link", () => {
+    const props = {onOpen: () => {}, onDelete: () => {}, msg: "", deleting: ""};
+
+    it("gives every card a Remove link named after the note", () => {
+        const html = render({...props, notes: [note(), note({id: "n2", title: "Work"})]});
+        expect(html.match(/>Remove</g)).to.have.length(2);
+        expect(html).to.include('aria-label="Remove Groceries"');
+        expect(html).to.include('aria-label="Remove Work"');
+    });
+
+    it("shows Removing... on the note being removed and blocks other removes", () => {
+        const html = render({...props, deleting: "n1", notes: [note(), note({id: "n2", title: "Work"})]});
+        expect(html).to.include("Removing...");
+        expect(html.match(/>Remove</g)).to.have.length(1);
+        expect(html.match(/disabled=""/g)).to.have.length(2);
+    });
+
+    it("shows a failed remove as an alert above the cards", () => {
+        const html = render({...props, msg: "Could not reach the server", notes: [note()]});
+        expect(html).to.include('role="alert"');
+        expect(html).to.include("Could not reach the server");
     });
 });
