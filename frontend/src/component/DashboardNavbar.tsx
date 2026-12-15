@@ -1,11 +1,13 @@
 import {useEffect, useRef, useState, type FocusEvent} from "react";
 import Logo from "./Logo.tsx";
 
+export type Destination = "notes" | "new-note" | "profile";
+
 type Props = {
     userName: string;
     searchQuery: string;
     onSearchChange: (query: string) => void;
-    onNavigate: (destination: "notes" | "new-note") => void;
+    onNavigate: (destination: Destination) => void;
     onLogout: () => void;
 };
 
@@ -63,6 +65,7 @@ function DashboardNavbar({userName, searchQuery, onSearchChange, onNavigate, onL
             <nav className="topbar-nav" aria-label="Dashboard navigation">
                 <a className="nav-link" href="#notes" onClick={() => onNavigate("notes")}>Notes</a>
                 <a className="nav-link" href="#new-note" onClick={() => onNavigate("new-note")}>New note</a>
+                <a className="nav-link" href="#profile" onClick={() => onNavigate("profile")}>Profile</a>
                 <div className="topbar-search">
                     <input
                         type="search"

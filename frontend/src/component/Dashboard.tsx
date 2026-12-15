@@ -10,7 +10,9 @@ import FlagButtons from "./FlagButtons.tsx";
 import {is_rich, sanitize} from "../rich_text";
 import {group_by_day, sort_notes, sort_options, type TimeSort} from "../note_time";
 import NoteTimes from "./NoteTimes.tsx";
-import DashboardNavbar, {note_count_label} from "./DashboardNavbar.tsx";
+import DashboardNavbar, {note_count_label, type Destination} from "./DashboardNavbar.tsx";
+import Profile from "./Profile.tsx";
+import NoteTable from "./NoteTable.tsx";
 import {search_notes} from "../search_notes";
 
 type User = {id: string; name: string; email: string};
@@ -34,7 +36,8 @@ function Dashboard({onLogout}: Props) {
   const [flagging, setFlagging] = useState("");
   const [important_only, setImportantOnly] = useState(false);
   const [sort, setSort] = useState<TimeSort>("updated-desc");
-  const [view, setView] = useState<"list" | "timeline">("list");
+  const [view, setView] = useState<"grid" | "table" | "timeline">("grid");
+  const [profile, setProfile] = useState(false);
   const deletingRef = useRef(false);
   const open_id = useRef(0);
 
@@ -49,14 +52,22 @@ function Dashboard({onLogout}: Props) {
 
   useEffect(() => {
     const navigateFromHash = () => {
-      if (window.location.hash === "#new-note") {
+      if (window.location.hash === "#profile") {
         open_id.current++;
+        setWriting(false);
+        setViewing(null);
+        setPicked(null);
+        setProfile(true);
+      } else if (window.location.hash === "#new-note") {
+        open_id.current++;
+        setProfile(false);
         setViewing(null);
         setPicked(null);
         setNotice("");
         setWriting(true);
       } else if (window.location.hash === "#notes") {
         open_id.current++;
+        setProfile(false);
         setWriting(false);
         setViewing(null);
         setPicked(null);
@@ -173,9 +184,10 @@ function Dashboard({onLogout}: Props) {
     setWriting(true);
   };
 
-  const navigate = (destination: "notes" | "new-note") => {
+  const navigate = (destination: Destination) => {
     open_id.current++;
     setNotice("");
+    setProfile(destination === "profile");
     setViewing(null);
     setPicked(null);
     setWriting(destination === "new-note");
@@ -246,6 +258,8 @@ function Dashboard({onLogout}: Props) {
               ? <div className="card-text rich-view" dangerouslySetInnerHTML={{__html: sanitize(viewing.content)}} />
               : <p className="card-text">{viewing.content}</p>}
           </section>
+        ) : profile && user ? (
+          <Profile user={user} notes={notes ?? []} onBack={() => navigate("notes")} onLogout={() => { void logout(); }} />
         ) : (
           <>
             <div className="toolbar-row">
@@ -275,12 +289,20 @@ function Dashboard({onLogout}: Props) {
               {user && notesLoaded && notes && notes.length > 0 && (
                 <div className="list-bar">
                   <div className="view-switch" role="group" aria-label="View">
-                    <button className="chip" type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>List</button>
+                    <button className="chip" type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")}>Grid</button>
+                    <button className="chip" type="button" aria-pressed={view === "table"} onClick={() => setView("table")}>Table</button>
                     <button className="chip" type="button" aria-pressed={view === "timeline"} onClick={() => setView("timeline")}>Timeline</button>
                   </div>
                 </div>
               )}
-              {user && (view === "list" || !visibleNotes || visibleNotes.length === 0) && <NoteList notes={visibleNotes} {...listProps} emptyText={emptyText} />}
+              {user && (view === "grid" || !visibleNotes || visibleNotes.length === 0) && <NoteList notes={visibleNotes} {...listProps} emptyText={emptyText} />}
+              {user && view === "table" && visibleNotes && visibleNotes.length > 0 && (
+                <>
+                  {msg && <p className="error" role="alert">{msg}</p>}
+                  {list_msg && <p className="error" role="alert">{list_msg}</p>}
+                  <NoteTable notes={visibleNotes} deleting={deleting} flagging={flagging} onOpen={open} onEdit={edit} onDelete={remove} onFlag={flag} />
+                </>
+              )}
               {user && view === "timeline" && visibleNotes && visibleNotes.length > 0 && timeline.map((g, i) => (
                 <section className="day-group" key={g.label} aria-label={g.label}>
                   <h2 className="day-label">{g.label}</h2>
