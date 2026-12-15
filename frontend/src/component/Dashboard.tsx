@@ -12,6 +12,7 @@ import {group_by_day, sort_notes, sort_options, type TimeSort} from "../note_tim
 import NoteTimes from "./NoteTimes.tsx";
 import DashboardNavbar, {note_count_label} from "./DashboardNavbar.tsx";
 import {search_notes} from "../search_notes";
+import Sidebar, {type SidebarItem} from "./Sidebar.tsx";
 
 type User = {id: string; name: string; email: string};
 
@@ -210,6 +211,13 @@ function Dashboard({onLogout}: Props) {
   const emptyText = searchQuery.trim() ? "No notes match your search." : important_only ? "No important notes yet. Star a note to see it here." : undefined;
   const listProps = {msg, listMsg: list_msg, deleting, onOpen: open, onEdit: edit, onDelete: remove, onFlag: flag, flagging};
   const timeline = group_by_day(visibleNotes ?? [], sort);
+  const active: SidebarItem = view === "timeline" ? "timeline" : important_only ? "important" : "all";
+  // a sidebar item always goes back to the notes, closing an open note or the editor
+  const pick = (item: SidebarItem) => {
+    close();
+    setView(item === "timeline" ? "timeline" : "list");
+    setImportantOnly(item === "important");
+  };
 
   return (
     <div className="dash">
@@ -224,6 +232,8 @@ function Dashboard({onLogout}: Props) {
         onImportantOnly={setImportantOnly}
       />
 
+      <div className="dash-body">
+      <Sidebar active={active} onSelect={pick} sort={sort} onSort={setSort} />
       <main className="dash-main">
         {writing || picked ? (
           <Editor key={picked?.id ?? "new"} note={picked ?? undefined} onSave={saved} onCancel={close} onExpired={onLogout} />
@@ -256,14 +266,6 @@ function Dashboard({onLogout}: Props) {
             </div>
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
-              {user && notesLoaded && notes && notes.length > 0 && (
-                <div className="list-bar">
-                  <div className="view-switch" role="group" aria-label="View">
-                    <button className="chip" type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>List</button>
-                    <button className="chip" type="button" aria-pressed={view === "timeline"} onClick={() => setView("timeline")}>Timeline</button>
-                  </div>
-                </div>
-              )}
               {user && (view === "list" || !visibleNotes || visibleNotes.length === 0) && <NoteList notes={visibleNotes} {...listProps} emptyText={emptyText} />}
               {user && view === "timeline" && visibleNotes && visibleNotes.length > 0 && timeline.map((g, i) => (
                 <section className="day-group" key={g.label} aria-label={g.label}>
@@ -275,6 +277,7 @@ function Dashboard({onLogout}: Props) {
           </>
         )}
       </main>
+      </div>
     </div>
   );
 }
