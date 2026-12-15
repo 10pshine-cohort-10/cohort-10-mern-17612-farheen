@@ -616,6 +616,123 @@ button:focus-visible {
   line-height: 1.6;
 }
 
+/* formatting toolbar above the note text */
+.format-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.fmt,
+.fmt-color {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--card-line);
+  border-radius: var(--sp-2);
+  background: var(--paper);
+  color: var(--fg);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fmt:hover,
+.fmt-color:hover {
+  border-color: var(--timber);
+}
+
+.fmt[aria-pressed="true"] {
+  background: var(--timber);
+  border-color: var(--timber);
+  color: var(--bg);
+}
+
+.fmt:disabled,
+.fmt-color:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.fmt-italic span { font-style: italic; }
+.fmt-underline span { text-decoration: underline; }
+.fmt-strike span { text-decoration: line-through; }
+
+.fmt-colors {
+  display: inline-flex;
+  gap: var(--sp-1);
+  margin-left: var(--sp-2);
+}
+
+.fmt-color {
+  min-width: 28px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.fmt-color[aria-pressed="true"] {
+  outline: 2px solid var(--timber);
+  outline-offset: 2px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--sp-1);
+  border: 1px solid var(--line);
+}
+
+/* three highlight colors, dark text on each stays above 4.5:1 */
+.hl-yellow { background: #fde68a; }
+.hl-green { background: #bbf7d0; }
+.hl-pink { background: #fbcfe8; }
+
+mark {
+  color: var(--fg);
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+.rich {
+  min-height: 15rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.rich:empty::before {
+  content: attr(data-placeholder);
+  color: var(--mute);
+}
+
+.rich h3,
+.rich-view h3 {
+  font-family: var(--serif);
+  font-size: var(--fs-heading);
+  margin: var(--sp-2) 0;
+}
+
+.rich ul,
+.rich ol,
+.rich-view ul,
+.rich-view ol {
+  margin: var(--sp-2) 0;
+  padding-left: var(--sp-5);
+}
+
+.rich p,
+.rich-view p {
+  margin: 0 0 var(--sp-2);
+}
+
+.rich-view {
+  white-space: normal;
+}
+
 .title-input:focus,
 .body-input:focus {
   border-color: var(--timber);

@@ -1,6 +1,7 @@
 import type {Note} from "../api";
 import type {FlagKey} from "../note_flags.ts";
 import FlagButtons from "./FlagButtons.tsx";
+import {to_plain} from "../rich_text.ts";
 
 type Props = {
     notes: Note[] | null;
@@ -44,7 +45,7 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFl
                 </span>
             </h2>
               {onFlag && <FlagButtons note={n} busy={flagging === n.id} onFlag={onFlag} />}
-              {n.content && <p className="card-text">{short(n.content)}</p>}
+              {to_plain(n.content) && <p className="card-text">{short(to_plain(n.content))}</p>}
             <div className="row">
                 <time className="meta" dateTime={n.updatedAt}>{when(n.updatedAt)}</time>
               <div className="card-links">
