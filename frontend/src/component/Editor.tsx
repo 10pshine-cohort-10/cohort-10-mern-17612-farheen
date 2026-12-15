@@ -1,8 +1,11 @@
-import {useState, type FormEvent} from "react";
+import {useEffect, useRef, useState, type FormEvent} from "react";
 import {api, error_message, error_status, type Note} from "../api";
 import {check_note} from "../validate.ts";
 import {submit_note} from "../note_submit.ts";
 import EditorActions, {EditorNotice} from "./EditorActions.tsx";
+import FormatToolbar from "./FormatToolbar.tsx";
+import {active_formats, is_rich, plain_to_html, run_action, sanitize, to_plain,
+    type FormatAction, type FormatContext, type HighlightColor} from "../rich_text.ts";
 
 type Props = {
     note?: Note;
@@ -11,14 +14,110 @@ type Props = {
   onExpired: (old: string | null) => void;
 };
 
+const start_html = (content = "") => (is_rich(content) ? sanitize(content) : plain_to_html(content));
+
 function Editor({note, onSave, onCancel, onExpired}: Props) {
     const [title, setTitle] = useState(note?.title ?? "");
-  const [body, setBody] = useState(note?.content ?? "");
+  const [body, setBody] = useState(() => start_html(note?.content));
     const [tried, setTried] = useState(false);
   const [msg, setMsg] = useState("");
     const [busy, setBusy] = useState(false);
+  const [active, setActive] = useState<Set<FormatAction>>(new Set());
+  const [color, setColor] = useState<HighlightColor>("yellow");
+  const box = useRef<HTMLDivElement>(null);
 
-  const error = check_note(title, body);
+  // the editable box is filled once; after that the browser owns its content and onInput copies it out
+  useEffect(() => {
+      if (box.current) box.current.innerHTML = start_html(note?.content);
+  }, [note]);
+
+  // tags from the selection up to the editable box, innermost first
+  const tags_around = () => {
+      const tags: string[] = [];
+      let n: Node | null = window.getSelection()?.anchorNode ?? null;
+      while (n && n !== box.current) {
+          if (n instanceof HTMLElement) tags.push(n.tagName);
+          n = n.parentNode;
+      }
+      return n ? tags : [];
+  };
+
+  const refresh = () => setActive(active_formats(tags_around(), (c) => document.queryCommandState(c)));
+
+  useEffect(() => {
+      document.addEventListener("selectionchange", refresh);
+      return () => document.removeEventListener("selectionchange", refresh);
+  });
+
+  const read_box = () => {
+      setMsg("");
+      setBody(sanitize(box.current?.innerHTML ?? ""));
+      refresh();
+  };
+
+  const closest = (tag: string) => {
+      let n: Node | null = window.getSelection()?.anchorNode ?? null;
+      while (n && n !== box.current) {
+          if (n instanceof HTMLElement && n.tagName === tag.toUpperCase()) return n;
+          n = n.parentNode;
+      }
+      return null;
+  };
+
+  const ctx: FormatContext = {
+      exec: (command, value) => { document.execCommand(command, false, value); },
+      in_tag: (tag) => !!closest(tag),
+      wrap_mark: (c) => {
+          const sel = window.getSelection();
+          if (!sel || sel.isCollapsed || !box.current?.contains(sel.anchorNode)) return;
+          const range = sel.getRangeAt(0);
+          const mark = document.createElement("mark");
+          mark.className = `hl-${c}`;
+          mark.appendChild(range.extractContents());
+          range.insertNode(mark);
+          sel.selectAllChildren(mark);
+      },
+      unwrap_mark: () => {
+          const mark = closest("mark");
+          if (mark) mark.replaceWith(...mark.childNodes);
+      },
+      clear: () => {
+          const sel = window.getSelection();
+          if (box.current && sel && !sel.isCollapsed && box.current.contains(sel.anchorNode)) {
+              // selection: drop bold/italic/underline/strike, then highlights, heading and lists around it
+              document.execCommand("removeFormat");
+              const range = sel.getRangeAt(0); // read after removeFormat, it rebuilds the nodes
+              const around = closest("mark");
+              if (around) around.replaceWith(...around.childNodes);
+              box.current.querySelectorAll("mark").forEach((m) => { if (range.intersectsNode(m)) m.replaceWith(...m.childNodes); });
+              if (closest("h3")) document.execCommand("formatBlock", false, "div");
+              if (closest("ol")) document.execCommand("insertOrderedList");
+              if (closest("ul")) document.execCommand("insertUnorderedList");
+          }
+          else if (box.current) {
+              // nothing selected: the whole note becomes plain text
+              box.current.innerHTML = plain_to_html(to_plain(sanitize(box.current.innerHTML)));
+          }
+      },
+  };
+
+  const act = (action: FormatAction) => {
+      box.current?.focus();
+      run_action(action, ctx, color);
+      read_box();
+  };
+
+  // picking a color inside a highlight recolors it, otherwise it is used for the next highlight
+  const pick_color = (c: HighlightColor) => {
+      setColor(c);
+      const mark = closest("mark");
+      if (mark) {
+          mark.className = `hl-${c}`;
+          read_box();
+      }
+  };
+
+  const error = check_note(title, to_plain(body)) || ([...body].length > 20000 ? "Note is too long (20000 characters max)" : "");
     const shown = tried ? error : "";
 
   async function save(e: FormEvent) {
@@ -31,7 +130,7 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
         const result = await submit_note({
             note,
             title,
-            content: body,
+            content: to_plain(body) ? body : "",
             token: mine,
             request: async (target, title, content) => {
                 const data = {title, content};
@@ -59,8 +158,10 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       <input className="title-input" aria-label="Note title" placeholder="Untitled"
         value={title} onChange={(e) => { setMsg(""); setTitle(e.target.value); }} readOnly={busy}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
-      <textarea className="body-input" aria-label="Note text" placeholder="Start writing..." rows={12}
-        value={body} onChange={(e) => { setMsg(""); setBody(e.target.value); }} readOnly={busy}
+      <FormatToolbar active={active} color={color} disabled={busy} onAction={act} onColor={pick_color} />
+      <div ref={box} className="body-input rich" role="textbox" aria-multiline="true" aria-label="Note text"
+        contentEditable={!busy} suppressContentEditableWarning data-placeholder="Start writing..."
+        onInput={read_box} onKeyUp={refresh} onMouseUp={refresh}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
         <p className="field-error" id="note-error">{shown}</p>
 

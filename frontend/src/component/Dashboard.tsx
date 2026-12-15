@@ -7,6 +7,7 @@ import {open_note} from "../note_open";
 import {delete_note} from "../note_delete";
 import {order_notes, toggle_flag, with_flags, type FlagKey, type FlagsView} from "../note_flags";
 import FlagButtons from "./FlagButtons.tsx";
+import {is_rich, sanitize} from "../rich_text";
 import DashboardNavbar, {note_count_label} from "./DashboardNavbar.tsx";
 import {search_notes} from "../search_notes";
 
@@ -229,7 +230,10 @@ function Dashboard({onLogout}: Props) {
             <h1 className="display">{viewing.title || "Untitled"}</h1>
             <FlagButtons note={viewing} busy={flagging === viewing.id} onFlag={flag} />
             {list_msg && <p className="error" role="alert">{list_msg}</p>}
-            <p className="card-text">{viewing.content}</p>
+            {is_rich(viewing.content)
+              // sanitize keeps only our own formatting tags, so this cannot add scripts or links
+              ? <div className="card-text rich-view" dangerouslySetInnerHTML={{__html: sanitize(viewing.content)}} />
+              : <p className="card-text">{viewing.content}</p>}
           </section>
         ) : (
           <>

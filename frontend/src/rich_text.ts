@@ -1,0 +1,116 @@
+// Notes are stored as plain text (old notes) or as a small allowlisted HTML (formatted notes).
+// String based on purpose, so it runs the same in the browser and in the node tests.
+
+export const highlight_colors = ["yellow", "green", "pink"] as const;
+export type HighlightColor = typeof highlight_colors[number];
+
+const allowed = new Set(["b", "strong", "i", "em", "u", "s", "strike", "ul", "ol", "li", "h3", "mark", "p", "div", "br"]);
+const tag_re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^<>]*)>/g;
+const entity_re = /&(?!(?:amp|lt|gt|quot|#39|nbsp|#\d+|#x[0-9a-fA-F]+);)/g;
+
+const escape_text = (s: string) => s.replace(entity_re, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// keeps only allowlisted tags with no attributes (mark keeps one of the 3 highlight classes), escapes the rest
+export function sanitize(html: string): string {
+    let out = "";
+    let last = 0;
+    for (const m of html.matchAll(tag_re)) {
+        out += escape_text(html.slice(last, m.index));
+        last = m.index + m[0].length;
+        const [, close, raw_name, attrs] = m;
+        const name = raw_name.toLowerCase();
+        if (!allowed.has(name)) continue;
+        if (close) {
+            if (name !== "br") out += `</${name}>`;
+            continue;
+        }
+        if (name === "mark") {
+            const color = /class\s*=\s*["']?hl-(yellow|green|pink)\b/.exec(attrs)?.[1] ?? "yellow";
+            out += `<mark class="hl-${color}">`;
+        }
+        else {
+            out += `<${name}>`;
+        }
+    }
+    return out + escape_text(html.slice(last));
+}
+
+// formatted only when it has tags and every tag is one we write; anything else shows as plain text
+export function is_rich(content = ""): boolean {
+    const tags = [...content.matchAll(tag_re)];
+    return tags.length > 0 && tags.every((m) => allowed.has(m[2].toLowerCase()));
+}
+
+const decode = (s: string) => s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+
+// text for card previews and the empty check
+export function to_plain(content = ""): string {
+    if (!is_rich(content)) return content;
+    const text = content
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<\/(p|div|li|h3)>/gi, "\n")
+        .replace(tag_re, "");
+    return decode(text).replace(/\n{3,}/g, "\n\n").trim();
+}
+
+// an old plain note opened in the editor: keep its text and line breaks
+export function plain_to_html(text: string): string {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+}
+
+export type FormatAction =
+    | "bold" | "italic" | "underline" | "strike" | "bullet" | "numbered" | "heading" | "highlight" | "clear";
+
+// execCommand names for the actions the browser can do itself
+export const exec_commands: Partial<Record<FormatAction, string>> = {
+    bold: "bold",
+    italic: "italic",
+    underline: "underline",
+    strike: "strikeThrough",
+    bullet: "insertUnorderedList",
+    numbered: "insertOrderedList",
+};
+
+export const action_labels: Record<FormatAction, string> = {
+    bold: "Bold",
+    italic: "Italic",
+    underline: "Underline",
+    strike: "Strikethrough",
+    bullet: "Bullet list",
+    numbered: "Numbered list",
+    heading: "Heading",
+    highlight: "Highlight",
+    clear: "Clear formatting",
+};
+
+// which actions are on for a selection, from the tags around it (innermost first) and the browser's command state
+export function active_formats(tags_around: string[], command_on: (command: string) => boolean): Set<FormatAction> {
+    const on = new Set<FormatAction>();
+    for (const [action, command] of Object.entries(exec_commands) as [FormatAction, string][]) {
+        if (command_on(command)) on.add(action);
+    }
+    const tags = tags_around.map((t) => t.toLowerCase());
+    if (tags.includes("h3")) on.add("heading");
+    if (tags.includes("mark")) on.add("highlight");
+    if (tags.includes("u")) on.add("underline");
+    if (tags.includes("s") || tags.includes("strike")) on.add("strike");
+    return on;
+}
+
+// what the editor can do to the selection; the Editor gives the DOM version, tests give a fake
+export type FormatContext = {
+    exec: (command: string, value?: string) => void;
+    in_tag: (tag: string) => boolean;
+    wrap_mark: (color: HighlightColor) => void;
+    unwrap_mark: () => void;
+    clear: () => void;
+};
+
+export function run_action(action: FormatAction, ctx: FormatContext, color: HighlightColor = "yellow") {
+    const command = exec_commands[action];
+    if (command) return ctx.exec(command);
+    if (action === "heading") return ctx.exec("formatBlock", ctx.in_tag("h3") ? "p" : "h3");
+    if (action === "highlight") return ctx.in_tag("mark") ? ctx.unwrap_mark() : ctx.wrap_mark(color);
+    ctx.clear();
+}
