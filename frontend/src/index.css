@@ -862,11 +862,31 @@ mark {
   gap: var(--sp-3);
 }
 
-/* star and pin toggles on cards and the note view */
+/* star toggle: top-right corner of a card, beside the title in the note view */
 .flags {
   display: flex;
   gap: var(--sp-1);
-  margin-top: var(--sp-2);
+}
+
+.card {
+  position: relative;
+}
+
+.card > .flags {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+}
+
+.card .card-title {
+  padding-right: var(--sp-6);
+}
+
+.view-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
 }
 
 .flag {

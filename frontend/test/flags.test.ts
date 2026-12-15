@@ -11,7 +11,7 @@ const note = (id: string, over: Partial<Note> = {}): Note => ({
 });
 
 // a fake PATCH /notes/:id/flags that remembers what it was sent
-const fake_server = (start: {important: boolean; pinned: boolean}) => {
+const fake_server = (start: {important: boolean}) => {
     const sent: Partial<Record<FlagKey, boolean>>[] = [];
     const state = {...start};
     const request = async(id: string, change: Partial<Record<FlagKey, boolean>>) => {
@@ -22,9 +22,9 @@ const fake_server = (start: {important: boolean; pinned: boolean}) => {
     return {sent, request};
 };
 
-describe("important and pin: toggling", () => {
+describe("important: toggling", () => {
     it("stars a note, then unstars it", async () => {
-        const server = fake_server({important: false, pinned: false});
+        const server = fake_server({important: false});
         const starred = await toggle_flag(note("a"), "important", server.request);
         expect(starred.important).to.equal(true);
         const unstarred = await toggle_flag(starred, "important", server.request);
@@ -32,18 +32,17 @@ describe("important and pin: toggling", () => {
         expect(server.sent).to.deep.equal([{important: true}, {important: false}]);
     });
 
-    it("pins a note without touching important", async () => {
-        const server = fake_server({important: true, pinned: false});
-        const pinned = await toggle_flag(note("a", {important: true}), "pinned", server.request);
-        expect(pinned).to.include({pinned: true, important: true, title: "a"});
-        expect(server.sent).to.deep.equal([{pinned: true}]);
+    it("keeps the rest of the note when starring", async () => {
+        const server = fake_server({important: false});
+        const starred = await toggle_flag(note("a", {content: "milk"}), "important", server.request);
+        expect(starred).to.include({important: true, title: "a", content: "milk"});
     });
 
     it("lets a failed request reach the caller", async () => {
         const fail = async() => { throw new Error("Note not found"); };
         let message = "";
         try {
-            await toggle_flag(note("a"), "pinned", fail);
+            await toggle_flag(note("a"), "important", fail);
         }
         catch (e) {
             if (e instanceof Error) message = e.message;
@@ -52,37 +51,32 @@ describe("important and pin: toggling", () => {
     });
 
     it("adds the flags from GET /notes/flags to the list", () => {
-        const list = with_flags([note("a"), note("b")], [{id: "b", important: true, pinned: true}]);
+        const list = with_flags([note("a"), note("b")], [{id: "b", important: true}]);
         expect(list[0].important).to.equal(undefined);
-        expect(list[1]).to.include({important: true, pinned: true});
+        expect(list[1]).to.include({important: true});
     });
 
-    it("renders star and pin buttons with aria-pressed and labels", () => {
+    it("renders the star button with aria-pressed and a label", () => {
         const html = renderToStaticMarkup(createElement(FlagButtons, {note: note("Groceries", {important: true}), onFlag: () => {}}));
         expect(html).to.include('aria-pressed="true" aria-label="Important: Groceries"');
-        expect(html).to.include('aria-pressed="false" aria-label="Pin: Groceries"');
+        expect(html.match(/<button/g)).to.have.length(1);
     });
 
     it("shows the buttons on every card when the list can flag", () => {
-        const html = renderToStaticMarkup(createElement(NoteList, {notes: [note("a"), note("b", {pinned: true})], onOpen: () => {}, onFlag: () => {}}));
+        const html = renderToStaticMarkup(createElement(NoteList, {notes: [note("a"), note("b", {important: true})], onOpen: () => {}, onFlag: () => {}}));
         expect(html.match(/aria-label="Important: /g)).to.have.length(2);
-        expect(html).to.include('aria-pressed="true" aria-label="Pin: b"');
+        expect(html).to.include('aria-pressed="true" aria-label="Important: b"');
     });
 });
 
-describe("important and pin: order and filter", () => {
-    it("puts pinned notes first and keeps the rest in order", () => {
-        const list = [note("a"), note("b", {pinned: true}), note("c"), note("d", {pinned: true})];
-        expect(order_notes(list).map((n) => n.id)).to.deep.equal(["b", "d", "a", "c"]);
-    });
-
-    it("keeps the order when nothing is pinned", () => {
+describe("important: filter", () => {
+    it("keeps the order it was given", () => {
         expect(order_notes([note("a"), note("b")]).map((n) => n.id)).to.deep.equal(["a", "b"]);
     });
 
-    it("Important only shows starred notes, pinned still first", () => {
-        const list = [note("a", {important: true}), note("b"), note("c", {important: true, pinned: true})];
-        expect(order_notes(list, true).map((n) => n.id)).to.deep.equal(["c", "a"]);
+    it("Important only shows starred notes in the same order", () => {
+        const list = [note("a", {important: true}), note("b"), note("c", {important: true})];
+        expect(order_notes(list, true).map((n) => n.id)).to.deep.equal(["a", "c"]);
     });
 
     it("shows its own empty text when no note is important", () => {

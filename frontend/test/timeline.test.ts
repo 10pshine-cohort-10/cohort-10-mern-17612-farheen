@@ -42,10 +42,10 @@ describe("timeline: sort options", () => {
         expect(ids(notes)).to.deep.equal(["a", "b", "c"]);
     });
 
-    it("keeps pinned notes first in every sort", () => {
-        const with_pin = [...notes, note("p", at(2026, 1, 1), at(2026, 1, 1), {pinned: true})];
+    it("keeps the Important only filter in every sort", () => {
+        const starred = notes.map((n) => (n.id === "c" ? {...n, important: true} : n));
         for (const o of sort_options) {
-            expect(order_notes(sort_notes(with_pin, o.value))[0].id, o.label).to.equal("p");
+            expect(ids(order_notes(sort_notes(starred, o.value), true)), o.label).to.deep.equal(["c"]);
         }
     });
 });

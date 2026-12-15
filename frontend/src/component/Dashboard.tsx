@@ -94,7 +94,7 @@ function Dashboard({onLogout}: Props) {
     const mine = localStorage.getItem("token");
     try {
       const next = await toggle_flag(note, key, async(id, change) => (await api.patch<FlagsView>(`/api/notes/${id}/flags`, change)).data);
-      const keep = (n: Note) => (n.id === next.id ? {...n, important: next.important, pinned: next.pinned} : n);
+      const keep = (n: Note) => (n.id === next.id ? {...n, important: next.important} : n);
       setNotes((list) => list && list.map(keep));
       setViewing((v) => v && keep(v));
     }
@@ -213,15 +213,11 @@ function Dashboard({onLogout}: Props) {
     setViewing(null);
   };
 
-  // search, then the chosen time order, then pinned first (and the Important only filter)
+  // search, then the chosen order, then the Important only filter
   const visibleNotes = notes === null ? null : order_notes(sort_notes(search_notes(notes, searchQuery, "newest"), sort), important_only);
   const emptyText = searchQuery.trim() ? "No notes match your search." : important_only ? "No important notes yet. Star a note to see it here." : undefined;
   const listProps = {msg, listMsg: list_msg, deleting, onOpen: open, onEdit: edit, onDelete: remove, onFlag: flag, flagging};
-  const pinned = visibleNotes?.filter((n) => n.pinned) ?? [];
-  const timeline = [
-    ...(pinned.length ? [{label: "Pinned", notes: pinned}] : []),
-    ...group_by_day(visibleNotes?.filter((n) => !n.pinned) ?? [], sort),
-  ];
+  const timeline = group_by_day(visibleNotes ?? [], sort);
 
   return (
     <div className="dash">
@@ -239,8 +235,10 @@ function Dashboard({onLogout}: Props) {
         ) : viewing ? (
           <section aria-label="note view">
             <button className="link small" type="button" onClick={close}>Back</button>
-            <h1 className="display">{viewing.title || "Untitled"}</h1>
-            <FlagButtons note={viewing} busy={flagging === viewing.id} onFlag={flag} />
+            <div className="view-head">
+              <h1 className="display">{viewing.title || "Untitled"}</h1>
+              <FlagButtons note={viewing} busy={flagging === viewing.id} onFlag={flag} />
+            </div>
             <NoteTimes note={viewing} />
             {list_msg && <p className="error" role="alert">{list_msg}</p>}
             {is_rich(viewing.content)
@@ -257,7 +255,7 @@ function Dashboard({onLogout}: Props) {
                   {user && <span className="note-count" aria-live="polite">{note_count_label(notes?.length ?? 0)}</span>}
                 </div>
                   {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
-                {user && <p className="lead">Pinned notes first, then {sort_options.find((o) => o.value === sort)?.label.toLowerCase()}.</p>}
+                {user && <p className="lead">Sorted by {sort_options.find((o) => o.value === sort)?.label.toLowerCase()}.</p>}
               </div>
                 {user && <button className="btn solid" type="button" disabled={!notesLoaded} onClick={add}>Add Note</button>}
             </div>

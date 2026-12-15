@@ -10,7 +10,7 @@ export const sort_options: {value: TimeSort; label: string}[] = [
 
 const field = (sort: TimeSort) => (sort === "updated-desc" ? "updatedAt" : "createdAt");
 
-// newest or oldest first by created or updated time; pinned first is done after this by order_notes
+// newest or oldest first by created or updated time
 export function sort_notes(notes: Note[], sort: TimeSort): Note[] {
     const key = field(sort);
     const dir = sort === "created-asc" ? 1 : -1;
