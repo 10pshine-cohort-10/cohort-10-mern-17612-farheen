@@ -264,10 +264,12 @@ function Dashboard({onLogout}: Props) {
               {user && notesLoaded && notes && notes.length > 0 && (
                 <div className="filters" role="group" aria-label="Filter notes">
                   <button className="chip" type="button" aria-pressed={important_only} onClick={() => setImportantOnly(!important_only)}>Important only</button>
-                  <span className="chip-sep" aria-hidden="true" />
-                  {sort_options.map((o) => (
-                    <button key={o.value} className="chip" type="button" aria-pressed={sort === o.value} onClick={() => setSort(o.value)}>{o.label}</button>
-                  ))}
+                  <label className="sort-select">
+                    <span className="label">Sort</span>
+                    <select value={sort} onChange={(e) => setSort(e.target.value as TimeSort)}>
+                      {sort_options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                  </label>
                 </div>
               )}
               {user && notesLoaded && notes && notes.length > 0 && (
@@ -276,12 +278,6 @@ function Dashboard({onLogout}: Props) {
                     <button className="chip" type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>List</button>
                     <button className="chip" type="button" aria-pressed={view === "timeline"} onClick={() => setView("timeline")}>Timeline</button>
                   </div>
-                  <label className="sort-select">
-                    <span className="label">Sort</span>
-                    <select value={sort} onChange={(e) => setSort(e.target.value as TimeSort)}>
-                      {sort_options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </select>
-                  </label>
                 </div>
               )}
               {user && (view === "list" || !visibleNotes || visibleNotes.length === 0) && <NoteList notes={visibleNotes} {...listProps} emptyText={emptyText} />}
