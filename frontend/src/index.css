@@ -52,7 +52,7 @@
 html,
 body {
   margin: 0;
-  background: #fff; /* white page; the cream (--bg) is kept for the sign in and sign up pages */
+  background: #fff; /* white page everywhere, sign in and sign up included */
   color: var(--fg);
 }
 
@@ -70,7 +70,6 @@ input {
 
 /* full screen split: form on the left half, picture covering the right half, no card around it */
 .auth {
-  background: var(--bg);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100vh;
@@ -359,7 +358,7 @@ button:focus-visible {
 .auth-art {
   position: relative;
   margin: 0;
-  background: var(--bg); /* same #f8f3eb while the picture is still loading */
+  background: #fff; /* white like the page while the picture is still loading */
 }
 
 /* absolute so the tall picture covers its half without changing the page height */
@@ -380,7 +379,7 @@ button:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(to right, var(--bg) 0, transparent 12%);
+  background: linear-gradient(to right, #fff 0, transparent 12%);
 }
 
 .dash {
