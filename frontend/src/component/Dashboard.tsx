@@ -8,6 +8,8 @@ import {delete_note} from "../note_delete";
 import {order_notes, toggle_flag, with_flags, type FlagKey, type FlagsView} from "../note_flags";
 import FlagButtons from "./FlagButtons.tsx";
 import {is_rich, sanitize} from "../rich_text";
+import {group_by_day, sort_notes, sort_options, type TimeSort} from "../note_time";
+import NoteTimes from "./NoteTimes.tsx";
 import DashboardNavbar, {note_count_label} from "./DashboardNavbar.tsx";
 import {search_notes} from "../search_notes";
 
@@ -31,6 +33,8 @@ function Dashboard({onLogout}: Props) {
   const [deleting, setDeleting] = useState("");
   const [flagging, setFlagging] = useState("");
   const [important_only, setImportantOnly] = useState(false);
+  const [sort, setSort] = useState<TimeSort>("updated-desc");
+  const [view, setView] = useState<"list" | "timeline">("list");
   const deletingRef = useRef(false);
   const open_id = useRef(0);
 
@@ -209,7 +213,15 @@ function Dashboard({onLogout}: Props) {
     setViewing(null);
   };
 
-  const visibleNotes = notes === null ? null : search_notes(notes, searchQuery, "newest");
+  // search, then the chosen time order, then pinned first (and the Important only filter)
+  const visibleNotes = notes === null ? null : order_notes(sort_notes(search_notes(notes, searchQuery, "newest"), sort), important_only);
+  const emptyText = searchQuery.trim() ? "No notes match your search." : important_only ? "No important notes yet. Star a note to see it here." : undefined;
+  const listProps = {msg, listMsg: list_msg, deleting, onOpen: open, onEdit: edit, onDelete: remove, onFlag: flag, flagging};
+  const pinned = visibleNotes?.filter((n) => n.pinned) ?? [];
+  const timeline = [
+    ...(pinned.length ? [{label: "Pinned", notes: pinned}] : []),
+    ...group_by_day(visibleNotes?.filter((n) => !n.pinned) ?? [], sort),
+  ];
 
   return (
     <div className="dash">
@@ -229,6 +241,7 @@ function Dashboard({onLogout}: Props) {
             <button className="link small" type="button" onClick={close}>Back</button>
             <h1 className="display">{viewing.title || "Untitled"}</h1>
             <FlagButtons note={viewing} busy={flagging === viewing.id} onFlag={flag} />
+            <NoteTimes note={viewing} />
             {list_msg && <p className="error" role="alert">{list_msg}</p>}
             {is_rich(viewing.content)
               // sanitize keeps only our own formatting tags, so this cannot add scripts or links
@@ -244,7 +257,7 @@ function Dashboard({onLogout}: Props) {
                   {user && <span className="note-count" aria-live="polite">{note_count_label(notes?.length ?? 0)}</span>}
                 </div>
                   {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
-                {user && <p className="lead">Pinned notes first, then the newest.</p>}
+                {user && <p className="lead">Pinned notes first, then {sort_options.find((o) => o.value === sort)?.label.toLowerCase()}.</p>}
               </div>
                 {user && <button className="btn solid" type="button" disabled={!notesLoaded} onClick={add}>Add Note</button>}
             </div>
@@ -253,11 +266,34 @@ function Dashboard({onLogout}: Props) {
               {user && notesLoaded && notes && notes.length > 0 && (
                 <div className="filters" role="group" aria-label="Filter notes">
                   <button className="chip" type="button" aria-pressed={important_only} onClick={() => setImportantOnly(!important_only)}>Important only</button>
+                  <span className="chip-sep" aria-hidden="true" />
+                  {sort_options.map((o) => (
+                    <button key={o.value} className="chip" type="button" aria-pressed={sort === o.value} onClick={() => setSort(o.value)}>{o.label}</button>
+                  ))}
                 </div>
               )}
-              {user && <NoteList notes={visibleNotes && order_notes(visibleNotes, important_only)} msg={msg} listMsg={list_msg} deleting={deleting}
-                onOpen={open} onEdit={edit} onDelete={remove} onFlag={flag} flagging={flagging}
-                emptyText={searchQuery.trim() ? "No notes match your search." : important_only ? "No important notes yet. Star a note to see it here." : undefined} />}
+              {user && notesLoaded && notes && notes.length > 0 && (
+                <div className="list-bar">
+                  <div className="view-switch" role="group" aria-label="View">
+                    <button className="chip" type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>List</button>
+                    <button className="chip" type="button" aria-pressed={view === "timeline"} onClick={() => setView("timeline")}>Timeline</button>
+                  </div>
+                  <label className="sort-select">
+                    <span className="label">Sort</span>
+                    <select value={sort} onChange={(e) => setSort(e.target.value as TimeSort)}>
+                      {sort_options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                  </label>
+                </div>
+              )}
+              {user && (view === "list" || !visibleNotes || visibleNotes.length === 0) && <NoteList notes={visibleNotes} {...listProps} emptyText={emptyText} />}
+              {user && view === "timeline" && visibleNotes && visibleNotes.length > 0 && timeline.map((g, i) => (
+                <section className="day-group" key={g.label} aria-label={g.label}>
+                  <h2 className="day-label">{g.label}</h2>
+                  {/* errors show once, above the first day */}
+                  <NoteList notes={g.notes} {...listProps} msg={i === 0 ? msg : ""} listMsg={i === 0 ? list_msg : ""} />
+                </section>
+              ))}
           </>
         )}
       </main>
