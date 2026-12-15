@@ -104,7 +104,6 @@ function Dashboard({onLogout}: Props) {
               const error = read_error(error_status(err), error_message(err), mine, onLogout);
               setMsg(error || error_message(err));
           });
-      return;
     }
   };
 
@@ -133,7 +132,6 @@ function Dashboard({onLogout}: Props) {
         message: error_message,
         setError: (message) => { if (id === open_id.current) setMsg(message); },
     });
-    if (id !== open_id.current) return;
   };
 
   const open = (note: Note) => loadNote(note, (fullNote) => setViewing(fullNote));
