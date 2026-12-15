@@ -1,6 +1,5 @@
 import log from "../config/log.js";
 import {HttpError} from "../utils/http_error.ts";
-
 /** @typedef {{count: number, reset: number}} Hit */
 
 // shortcut: memory per process, use express-rate-limit with a shared store when running more than one server
