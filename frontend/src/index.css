@@ -51,7 +51,6 @@
   --font-size-card-title: var(--fs-heading);
   --font-size-input-title: var(--fs-title);
   --font-size-heading: var(--fs-display);
-  --font-size-logo: 2.5rem;
   color-scheme: light;
 }
 
@@ -464,10 +463,6 @@ button:focus-visible {
   width: 100%;
   height: auto;
   max-width: 100%;
-}
-
-.logo-wordmark {
-  font-size: var(--font-size-logo);
 }
 
 .topbar-nav {
