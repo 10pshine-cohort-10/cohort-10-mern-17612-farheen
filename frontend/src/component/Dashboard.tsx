@@ -11,7 +11,7 @@ import {is_rich, sanitize} from "../rich_text";
 import {group_by_day, sort_notes, sort_options, type TimeSort} from "../note_time";
 import NoteTimes from "./NoteTimes.tsx";
 import DashboardNavbar, {note_count_label} from "./DashboardNavbar.tsx";
-import {search_notes} from "../search_notes";
+import {empty_text, search_notes} from "../search_notes";
 import Sidebar, {type SidebarItem} from "./Sidebar.tsx";
 import {read_collapsed, save_collapsed} from "../sidebar_state";
 
@@ -210,7 +210,7 @@ function Dashboard({onLogout}: Props) {
 
   // search, then the chosen order, then the Important only filter
   const visibleNotes = notes === null ? null : order_notes(sort_notes(search_notes(notes, searchQuery, "newest"), sort), important_only);
-  const emptyText = searchQuery.trim() ? "No notes match your search." : important_only ? "No important notes yet. Star a note to see it here." : undefined;
+  const emptyText = empty_text(searchQuery, important_only);
   const listProps = {msg, listMsg: list_msg, deleting, onOpen: open, onEdit: edit, onDelete: remove, onFlag: flag, flagging};
   const timeline = group_by_day(visibleNotes ?? [], sort);
   const active: SidebarItem = view === "timeline" ? "timeline" : important_only ? "important" : "all";
