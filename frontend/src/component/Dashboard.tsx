@@ -4,6 +4,7 @@ import Logo from "./Logo.tsx";
 import Editor from "./Editor.tsx";
 import NoteList from "./NoteList.tsx";
 import {read_error} from "../read_error";
+import {open_note} from "../note_open";
 
 type User = {id: string; name: string; email: string};
 
@@ -17,6 +18,7 @@ function Dashboard({onLogout}: Props) {
     const [writing, setWriting] = useState(false);
   const [notice, setNotice] = useState("");
     const [notes, setNotes] = useState<Note[] | null>(null);
+  const [picked, setPicked] = useState<Note | null>(null);
   const [notesLoaded, setNotesLoaded] = useState(false);
   const [viewing, setViewing] = useState<Note | null>(null);
 
@@ -56,7 +58,8 @@ function Dashboard({onLogout}: Props) {
 
   const saved = (note: Note) => {
     setWriting(false);
-      setNotice(`Note "${note.title || "Untitled"}" saved`);
+      setPicked(null);
+    setNotice(`Note "${note.title || "Untitled"}" saved`);
     if (msg) {
       setNotes(null);
       setMsg("");
@@ -72,12 +75,46 @@ function Dashboard({onLogout}: Props) {
           });
       return;
     }
-    setNotes((list) => [note, ...(list ?? [])]);
+    setNotes((list) => [note, ...(list ?? []).filter((n) => n.id !== note.id)]);
   };
 
   const add = () => {
       setNotice("");
     setWriting(true);
+  };
+
+  const loadNote = async(note: Note, onOpen: (fullNote: Note) => void) => {
+      setMsg("");
+    const mine = localStorage.getItem("token");
+    await open_note({
+        token: mine,
+        request: async() => (await api.get<Note>(`/api/notes/${note.id}`)).data,
+        onOpen: (fullNote) => {
+            setNotice("");
+            onOpen(fullNote);
+            window.scrollTo({top: 0});
+        },
+        onExpired: onLogout,
+        status: error_status,
+        message: error_message,
+        setError: setMsg,
+    });
+  };
+
+  const open = (note: Note) => loadNote(note, (fullNote) => {
+      setPicked(null);
+      setViewing(fullNote);
+  });
+
+  const edit = (note: Note) => loadNote(note, (fullNote) => {
+      setViewing(null);
+      setPicked(fullNote);
+  });
+
+  const close = () => {
+      setWriting(false);
+    setPicked(null);
+    setViewing(null);
   };
 
   return (
@@ -91,13 +128,14 @@ function Dashboard({onLogout}: Props) {
       </header>
 
       <main className="dash-main">
-        {writing ? (
-          <Editor onSave={saved} onCancel={() => setWriting(false)} onExpired={onLogout} />
+        {writing || picked ? (
+          <Editor key={picked?.id ?? "new"} note={picked ?? undefined} onSave={saved} onCancel={close} onExpired={onLogout} />
         ) : viewing ? (
           <section aria-label="note view">
             <button className="link small" type="button" onClick={() => setViewing(null)}>Back</button>
             <h1 className="display">{viewing.title || "Untitled"}</h1>
             <p className="card-text">{viewing.content}</p>
+            <button className="btn" type="button" onClick={() => setPicked(viewing)}>Edit</button>
           </section>
         ) : (
           <>
@@ -111,7 +149,7 @@ function Dashboard({onLogout}: Props) {
             </div>
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
-              {user && <NoteList notes={notes} msg={msg} onOpen={setViewing} />}
+              {user && <NoteList notes={notes} msg={msg} onOpen={open} onEdit={edit} />}
           </>
         )}
       </main>
