@@ -91,6 +91,9 @@ function DashboardNavbar({userName = "", searchQuery, onSearchChange, onNavigate
                         disabled={!searchQuery}
                     >×</button>
                 </div>
+            </nav>
+            {/* sort and filter sit on the right, the search stays in the middle */}
+            {(onSort || onImportantOnly) && <div className="topbar-tools">
                 {onSort && sort && <span className="sort-select">
                     <select aria-label="Sort notes" value={sort} onChange={(e) => onSort(e.target.value as TimeSort)}>
                         {sort_options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -98,7 +101,7 @@ function DashboardNavbar({userName = "", searchQuery, onSearchChange, onNavigate
                 </span>}
                 {onImportantOnly && <button className="chip" type="button" aria-pressed={importantOnly}
                     onClick={() => onImportantOnly(!importantOnly)}>Important only</button>}
-            </nav>
+            </div>}
             {onLogout && <div className="topbar-user">
                 <span className="who" title={userName}>{userName}</span>
                 <button className="btn" type="button" onClick={onLogout}>Log out</button>
