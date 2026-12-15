@@ -588,8 +588,50 @@ button:focus-visible {
   flex-direction: column;
   gap: var(--sp-4);
   width: 13rem;
-  max-height: calc(100dvh - 112px);
+  height: calc(100dvh - 112px);
   overflow-y: auto;
+}
+
+/* profile at the bottom of the sidebar, same glass look as the top navbar */
+.side-profile {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--timber-soft);
+  backdrop-filter: blur(12px);
+}
+
+.side-profile .avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  border-radius: 999px;
+  background: var(--timber);
+  color: var(--bg);
+  font-family: var(--serif);
+  font-weight: 700;
+}
+
+.side-profile .who {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.side-profile .side-logout {
+  width: auto;
+}
+
+.sidebar.collapsed .side-profile {
+  flex-direction: column;
+  border-radius: var(--radius);
 }
 
 /* minimized: icons only */
@@ -1189,6 +1231,14 @@ section[aria-label="note view"] .times {
 
   .side-sort {
     display: none; /* the navbar has the same sort list */
+  }
+
+  .sidebar {
+    height: auto;
+  }
+
+  .side-profile {
+    margin-top: 0;
   }
 
   .topbar {

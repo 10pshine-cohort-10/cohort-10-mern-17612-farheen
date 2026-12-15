@@ -224,8 +224,6 @@ function Dashboard({onLogout}: Props) {
   return (
     <div className="dash">
       <DashboardNavbar
-        userName={user?.name ?? ""}
-        onLogout={() => { void logout(); }}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         sort={sort}
@@ -236,6 +234,7 @@ function Dashboard({onLogout}: Props) {
 
       <div className="dash-body">
       <Sidebar active={active} onSelect={pick} sort={sort} onSort={setSort} collapsed={collapsed}
+        userName={user?.name ?? ""} onLogout={() => { void logout(); }}
         onToggle={() => { save_collapsed(!collapsed); setCollapsed(!collapsed); }} />
       <main className="dash-main">
         {writing || picked ? (
