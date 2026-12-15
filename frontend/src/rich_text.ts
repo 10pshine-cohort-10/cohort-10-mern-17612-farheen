@@ -53,6 +53,8 @@ const decode = (s: string) => s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").re
 export function to_plain(content = ""): string {
     if (!is_rich(content)) return content;
     const text = content
+        // text followed straight by a new block ("line<div>next") is still two lines
+        .replace(/(<\/(?:b|strong|i|em|u|s|strike|mark|code)>|[^>\n])<(div|p|h3|blockquote|pre|ul|ol)\b/gi, "$1\n<$2")
         .replace(/<(br|hr)\s*\/?>/gi, "\n")
         .replace(/<\/(p|div|li|h3|blockquote|pre)>/gi, "\n")
         .replace(tag_re, "");

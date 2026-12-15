@@ -18,6 +18,12 @@ describe("formatting fixes: cursor markers", () => {
         expect(sanitize('<mark class="hl-pink">x</mark>')).to.equal('<mark class="hl-pink">x</mark>');
     });
 
+    it("keeps a line break between text and a block that follows it", () => {
+        expect(to_plain('start <mark class="hl-yellow">marked</mark> unmarked<div>quoteline</div><div>after</div>'))
+            .to.equal("start marked unmarked\nquoteline\nafter");
+        expect(to_plain("<b>one</b><blockquote>two</blockquote>")).to.equal("one\ntwo");
+    });
+
     it("previews without the markers", () => {
         expect(to_plain(sanitize('<div><mark class="hl-yellow">​marked</mark>​ text</div>'))).to.equal("marked text");
     });
