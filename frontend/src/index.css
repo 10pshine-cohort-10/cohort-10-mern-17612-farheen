@@ -12,6 +12,26 @@
   --danger: #b42318;
   --ok: #2f6b3a;
   --serif: "Playfair Display", Georgia, serif;
+  --card-line: #e4dacd;
+  --paper: #fffaf2;
+
+  /* type scale: every font size in the app comes from here */
+  --fs-display: 1.875rem; /* page headings */
+  --fs-title: 1.75rem; /* note title input */
+  --fs-heading: 1.125rem; /* card titles */
+  --fs-body: 0.875rem; /* body, inputs, card text */
+  --fs-small: 0.8125rem; /* lead text, buttons, links, messages */
+  --fs-label: 0.75rem; /* labels, field messages, dates */
+
+  /* spacing scale for the notes pages */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 40px;
+  --sp-7: 48px;
+  --radius: 16px;
   color-scheme: light;
 }
 
@@ -28,7 +48,7 @@ body {
 
 body {
   font-family: "Libre Franklin", system-ui, sans-serif;
-  font-size: 0.875rem;
+  font-size: var(--fs-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -87,21 +107,21 @@ input {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 700;
-  font-size: 1.875rem;
+  font-size: var(--fs-display);
   line-height: 1.15;
   color: var(--timber);
   margin: 0 0 0.5rem;
 }
 
 .lead {
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   line-height: 1.6;
   color: var(--mute);
   margin: 0 0 1.375rem;
 }
 
 .label {
-  font-size: 0.75rem;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--mute);
   transition: color 0.15s;
@@ -122,7 +142,7 @@ input {
 /* underline-only inputs, like the reference */
 .field input {
   width: 100%;
-  font-size: 0.875rem;
+  font-size: var(--fs-body);
   color: var(--fg);
   background: transparent;
   border: none;
@@ -156,7 +176,7 @@ input {
 
 /* one line is always reserved under each input, so showing an error does not move anything */
 .field-error {
-  font-size: 0.75rem;
+  font-size: var(--fs-label);
   line-height: 18px;
   min-height: 18px;
   color: var(--danger);
@@ -178,7 +198,7 @@ input {
   flex: 1;
   height: 3px;
   border-radius: 2px;
-  background: #e4dacd;
+  background: var(--card-line);
   transition: background 0.2s;
 }
 
@@ -191,7 +211,7 @@ input {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   color: var(--mute);
   cursor: pointer;
 }
@@ -229,7 +249,7 @@ input {
   background: none;
   border: none;
   padding: 4px 2px;
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--timber);
   cursor: pointer;
@@ -242,7 +262,6 @@ input {
 }
 
 .link.small {
-  font-size: 0.75rem;
   text-decoration: none;
 }
 
@@ -260,15 +279,16 @@ input {
 
 .switch {
   margin: 20px 0 0;
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   color: var(--mute);
 }
 
 .btn {
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   padding: 11px 34px;
   border-radius: 999px;
+  white-space: nowrap;
   border: 1px solid var(--timber);
   background: transparent;
   color: var(--timber);
@@ -293,10 +313,20 @@ input {
 }
 
 /* while a request is running */
-.btn:disabled {
-  opacity: 0.65;
+.btn:disabled,
+.link:disabled {
+  opacity: 0.6;
   cursor: progress;
   box-shadow: none;
+}
+
+.btn:disabled:hover {
+  background: transparent;
+}
+
+.btn.solid:disabled:hover {
+  background: var(--timber);
+  border-color: var(--timber);
 }
 
 button:focus-visible {
@@ -306,7 +336,7 @@ button:focus-visible {
 
 .error,
 .notice {
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   color: var(--danger);
   margin: 0 0 14px;
 }
@@ -351,15 +381,15 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 3rem;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-7);
   border-bottom: 1px solid var(--timber-soft);
 }
 
 .topbar-user {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--sp-4);
   min-width: 0;
 }
 
@@ -374,7 +404,7 @@ button:focus-visible {
 .dash-main {
   max-width: 64rem;
   margin: 0 auto;
-  padding: 2.5rem 1.5rem;
+  padding: var(--sp-6) var(--sp-5);
 }
 
 .toolbar-row {
@@ -382,8 +412,8 @@ button:focus-visible {
   justify-content: space-between;
   align-items: flex-end;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 1.5rem;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
 }
 
 .toolbar-row .lead {
@@ -393,7 +423,7 @@ button:focus-visible {
 .editor {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--sp-3);
   max-width: 40rem;
   margin: 0 auto;
 }
@@ -408,16 +438,16 @@ button:focus-visible {
   width: 100%;
   font: inherit;
   color: var(--fg);
-  background: #fffaf2;
+  background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 10px 14px;
+  border-radius: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
   outline: none;
 }
 
 .title-input {
   font-family: var(--serif);
-  font-size: 1.75rem;
+  font-size: var(--fs-title);
   font-weight: 700;
 }
 
@@ -438,9 +468,14 @@ button:focus-visible {
   border-color: var(--danger);
 }
 
+/* empty and loading states share one look */
 .empty {
   color: var(--mute);
-  padding: 2.5rem 0;
+  text-align: center;
+  padding: var(--sp-6) var(--sp-4);
+  border: 1px dashed var(--card-line);
+  border-radius: var(--radius);
+  margin: 0;
 }
 
 .list {
@@ -449,16 +484,25 @@ button:focus-visible {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 16px;
+  gap: var(--sp-4);
 }
 
+/* every card: same padding, radius and hover lift */
 .card {
   display: flex;
   flex-direction: column;
-  border: 1px solid #e4dacd;
-  border-radius: 16px;
-  padding: 18px 20px;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius);
+  padding: var(--sp-5);
   min-width: 0;
+  transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--timber);
+  box-shadow: 0 8px 20px rgba(122, 78, 45, 0.18);
+  transform: translateY(-2px);
 }
 
 .card.dark {
@@ -468,13 +512,13 @@ button:focus-visible {
 }
 
 .card.light {
-  background: #fffaf2;
+  background: var(--paper);
 }
 
 .card-title {
   margin: 0;
   font-family: var(--serif);
-  font-size: 1.125rem;
+  font-size: var(--fs-heading);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -494,6 +538,12 @@ button:focus-visible {
   cursor: pointer;
 }
 
+/* long titles wrap left aligned like the rest of the card */
+.card-title.link {
+  text-align: left;
+  padding: 0;
+}
+
 .title-btn:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -509,16 +559,12 @@ button:focus-visible {
 
 .card-links {
   display: flex;
-  gap: 12px;
-}
-
-.link:disabled {
-  opacity: 0.6;
-  cursor: progress;
+  gap: var(--sp-3);
 }
 
 .card-text {
-  margin: 8px 0 14px;
+  font-size: var(--fs-body);
+  margin: var(--sp-2) 0 var(--sp-4);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -527,12 +573,12 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-3);
   margin-top: auto;
 }
 
 .meta {
-  font-size: 0.75rem;
+  font-size: var(--fs-label);
   color: var(--mute);
 }
 
@@ -554,11 +600,11 @@ button:focus-visible {
   }
 
   .topbar {
-    padding: 0.75rem 1.5rem;
+    padding: var(--sp-3) var(--sp-4);
   }
 
-  .display {
-    font-size: 1.75rem;
+  .dash-main {
+    padding: var(--sp-5) var(--sp-4);
   }
 }
 
@@ -571,10 +617,6 @@ button:focus-visible {
 
   .brand-block {
     margin-bottom: 0.75rem;
-  }
-
-  .display {
-    font-size: 1.625rem;
   }
 
   .lead {
@@ -594,5 +636,6 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    transform: none !important;
   }
 }
