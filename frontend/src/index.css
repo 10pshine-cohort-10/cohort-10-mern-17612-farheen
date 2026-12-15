@@ -69,16 +69,22 @@ input {
 }
 
 /* full screen split: form on the left half, picture covering the right half, no card around it */
+/* exactly one screen tall: the sign in and sign up pages never scroll */
 .auth {
   background: var(--bg);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .panel {
   display: flex;
   justify-content: center;
   padding: 2.5rem 3rem;
+  min-height: 0;
+  overflow-y: auto; /* only on a very short window, and only the form side */
 }
 
 /* narrow column, everything lines up on its left edge like the reference */
@@ -392,7 +398,8 @@ button:focus-visible {
 .auth-art {
   position: relative;
   margin: 0;
-  aspect-ratio: 1 / 1;
+  height: 100%; /* fills the screen height instead of a square that can be taller than the window */
+  overflow: hidden;
   background: var(--bg); /* same #f8f3eb while the picture is still loading */
 }
 
