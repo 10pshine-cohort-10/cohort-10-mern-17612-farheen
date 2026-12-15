@@ -32,6 +32,7 @@
   --sp-6: 40px;
   --sp-7: 48px;
   --radius: 16px;
+  --control-h: 2.25rem; /* navbar search, links and buttons share this height */
 
   /* names used by the navbar styles, pointing at the same scale */
   --font-size-small: var(--fs-label);
@@ -424,7 +425,8 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
   gap: clamp(0.75rem, 2vw, 2rem);
 }
 
@@ -437,7 +439,8 @@ button:focus-visible {
 .topbar-search input {
   width: 100%;
   min-width: 0;
-  padding: 8px 34px 8px 12px;
+  height: var(--control-h);
+  padding: 0 34px 0 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #fffaf2;
@@ -470,6 +473,10 @@ button:focus-visible {
 }
 
 .nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-h);
+  white-space: nowrap;
   color: var(--timber);
   font-size: var(--font-size-body);
   font-weight: 600;
@@ -528,7 +535,11 @@ button:focus-visible {
 
 .topbar-user .btn {
   flex: 0 0 auto;
-  padding: 7px 20px;
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-h);
+  padding: 0 20px;
+  line-height: 1;
   font-size: var(--font-size-body);
   white-space: nowrap;
 }
@@ -1038,6 +1049,7 @@ section[aria-label="note view"] .times {
 
   .topbar-nav {
     grid-area: nav;
+    flex-wrap: wrap;
     gap: 0.75rem 1rem;
   }
 
@@ -1078,6 +1090,10 @@ section[aria-label="note view"] .times {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
-    transform: none !important;
+  }
+
+  .card:hover,
+  .card:focus-within {
+    transform: none;
   }
 }
