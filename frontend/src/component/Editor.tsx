@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState, type FormEvent, type KeyboardEvent} from "react";
 import {api, error_message, error_status, type Note} from "../api";
 import {check_note, clip_title, title_count} from "../validate.ts";
+import {title_class, type TitleStyleView} from "../note_title_style.ts";
 import {submit_note} from "../note_submit.ts";
 import EditorActions, {EditorNotice} from "./EditorActions.tsx";
 import FormatToolbar from "./FormatToolbar.tsx";
@@ -18,6 +19,9 @@ const start_html = (content = "") => (is_rich(content) ? sanitize(content) : pla
 
 function Editor({note, onSave, onCancel, onExpired}: Props) {
     const [title, setTitle] = useState(note?.title ?? "");
+  // title style: italic (the default) or normal, and underline on or off
+  const [title_italic, setTitleItalic] = useState(note?.title_italic ?? true);
+  const [title_underline, setTitleUnderline] = useState(note?.title_underline ?? false);
   const [body, setBody] = useState(() => start_html(note?.content));
     const [tried, setTried] = useState(false);
   const [msg, setMsg] = useState("");
@@ -226,7 +230,17 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
                 const res = target
                     ? await api.put<Note>(`/api/notes/${target.id}`, data)
                     : await api.post<Note>("/api/notes", data);
-                return res.data;
+                const saved: Note = {...res.data, title_italic: note?.title_italic ?? true, title_underline: note?.title_underline ?? false};
+                if (saved.title_italic === title_italic && saved.title_underline === title_underline) return saved;
+                try {
+                    const style = (await api.patch<TitleStyleView>(`/api/notes/${saved.id}/title-style`,
+                        {italic: title_italic, underline: title_underline})).data;
+                    return {...saved, title_italic: style.italic, title_underline: style.underline};
+                }
+                catch {
+                    // the text is saved; only the title style failed, so the title keeps its old look
+                    return saved;
+                }
             },
             onSave,
             onExpired,
@@ -244,7 +258,12 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
     <form className="editor" aria-label={note ? "edit note" : "new note"} noValidate onSubmit={save}>
         <EditorActions busy={busy} isEditing={!!note} onCancel={onCancel} />
 
-      <input className="title-input" aria-label="Note title" placeholder="Untitled"
+      <div className="title-style" role="group" aria-label="Title style">
+        <button type="button" className="fmt" aria-pressed={!title_italic} onClick={() => setTitleItalic(false)} disabled={busy}>Normal</button>
+        <button type="button" className="fmt" aria-pressed={title_italic} onClick={() => setTitleItalic(true)} disabled={busy}><i>Italic</i></button>
+        <button type="button" className="fmt" aria-pressed={title_underline} onClick={() => setTitleUnderline(!title_underline)} disabled={busy}><u>Underline</u></button>
+      </div>
+      <input className={`title-input ${title_class({title_italic, title_underline})}`} aria-label="Note title" placeholder="Untitled"
         value={title} onChange={(e) => { setMsg(""); setTitle(clip_title(e.target.value)); }} readOnly={busy}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error title-count" : "title-count"} />
       <span id="title-count" className={title_count(title).full ? "title-count full" : "title-count"}>{title_count(title).text}</span>

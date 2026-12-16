@@ -19,5 +19,6 @@ export type flags_view = {id: string; important: boolean};
 export type color_view = {id: string; color: string};
 export type archive_view = {id: string; archived: boolean};
 export type labels_view = {id: string; labels: string[]};
+export type title_style_view = {id: string; italic: boolean; underline: boolean};
 
 export type auth_req<Body = unknown> = Request<Record<string, string>, unknown, Body | undefined> & {user: user_doc};

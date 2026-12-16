@@ -1176,9 +1176,14 @@ mark {
   padding: 0;
 }
 
+/* titles have no underline unless the note asks for it */
 .title-btn:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  opacity: 0.85;
+}
+
+.card-title.link {
+  text-decoration: none;
+  font-style: inherit;
 }
 
 .card.dark .link {
@@ -1895,4 +1900,29 @@ section[aria-label="note view"] .times {
   .card:focus-within {
     transform: none;
   }
+}
+
+/* a note's title style: italic by default, or normal, and an optional underline */
+.title-italic,
+.title-italic .title-btn,
+.title-italic .card-title.link {
+  font-style: italic;
+}
+
+.title-normal,
+.title-normal .title-btn,
+.title-normal .card-title.link {
+  font-style: normal;
+}
+
+.title-underline,
+.title-underline .title-btn,
+.title-underline .card-title.link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.title-style {
+  display: flex;
+  gap: var(--sp-1);
 }

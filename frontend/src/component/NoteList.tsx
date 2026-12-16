@@ -4,6 +4,7 @@ import FlagButtons from "./FlagButtons.tsx";
 import {color_class, type CardColor} from "../note_colors.ts";
 import {to_plain} from "../rich_text.ts";
 import NoteTimes from "./NoteTimes.tsx";
+import {title_class} from "../note_title_style.ts";
 
 type Props = {
     notes: Note[] | null;
@@ -45,7 +46,7 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFl
           const text = to_plain(n.content);
         return (
           <li className={`card ${color_class(n.color) || (i % 2 === 0 ? "dark" : "light")}`} key={n.id}>
-            <h2 className="card-title">
+            <h2 className={`card-title ${title_class(n)}`}>
                 <span className="title-btn">
                   <button className="card-title link" type="button" onClick={() => onOpen(n)}>{name}</button>
                 </span>

@@ -2,6 +2,7 @@ import type {Note} from "../api";
 import type {FlagKey} from "../note_flags.ts";
 import {time_label} from "../note_time.ts";
 import FlagButtons from "./FlagButtons.tsx";
+import {title_class} from "../note_title_style.ts";
 
 type Props = {
     notes: Note[];
@@ -33,7 +34,7 @@ function NoteTable({notes, deleting, flagging, onOpen, onEdit, onDelete, onFlag}
                         return (
                             <tr key={n.id}>
                                 <td><FlagButtons note={n} busy={flagging === n.id} onFlag={onFlag} /></td>
-                                <th scope="row"><button className="title-btn" type="button" onClick={() => onOpen(n)}>{name}</button></th>
+                                <th scope="row" className={title_class(n)}><button className="title-btn" type="button" onClick={() => onOpen(n)}>{name}</button></th>
                                 <td><time className="meta" dateTime={n.createdAt}>{time_label(n.createdAt)}</time></td>
                                 <td><time className="meta" dateTime={n.updatedAt}>{time_label(n.updatedAt)}</time></td>
                                 <td>
