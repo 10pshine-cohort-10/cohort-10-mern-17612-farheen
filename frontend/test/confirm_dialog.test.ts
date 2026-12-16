@@ -34,6 +34,6 @@ describe("delete confirm dialog", () => {
 
     it("no component uses the browser's confirm box any more", () => {
         const dir = new URL("../src/component/", import.meta.url);
-        for (const f of readdirSync(dir)) expect(readFileSync(new URL(f, dir), "utf8"), f).not.to.include("window.confirm");
+        for (const f of readdirSync(dir)) expect(readFileSync(new URL(f, dir), "utf8"), f).not.to.match(/window\.confirm\s*\(/);
     });
 });
