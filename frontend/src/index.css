@@ -1009,6 +1009,33 @@ mark {
   white-space: normal;
 }
 
+/* text sizes and colors from the toolbar (stored as span classes) */
+.fs-small { font-size: var(--fs-small); }
+.fs-large { font-size: var(--fs-heading); }
+.fs-huge { font-size: var(--fs-title); line-height: 1.25; }
+.tc-red { color: var(--danger); }
+.tc-blue { color: #1d4ed8; }
+.tc-green { color: var(--ok); }
+.tc-purple { color: #6b21a8; }
+.tc-brown { color: var(--timber); }
+
+.fmt-group {
+  display: inline-flex;
+  gap: var(--sp-1);
+  margin-left: var(--sp-2);
+}
+
+.fmt-size-small span { font-size: var(--fs-label); }
+.fmt-size-large span { font-size: var(--fs-heading); }
+.fmt-size-huge span { font-size: 1.25rem; }
+
+/* a pressed color button keeps its color as an underline, since the pressed background hides the text color */
+.fmt.tc-red[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--danger); }
+.fmt.tc-blue[aria-pressed="true"] { box-shadow: inset 0 -3px 0 #1d4ed8; }
+.fmt.tc-green[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--ok); }
+.fmt.tc-purple[aria-pressed="true"] { box-shadow: inset 0 -3px 0 #6b21a8; }
+.fmt.tc-brown[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--bg); }
+
 /* quote, code block and divider in the editor and the note view */
 .rich blockquote,
 .rich-view blockquote {
