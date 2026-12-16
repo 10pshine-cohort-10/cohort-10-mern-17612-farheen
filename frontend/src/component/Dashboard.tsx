@@ -10,6 +10,7 @@ import FlagButtons from "./FlagButtons.tsx";
 import {color_class, with_colors, type CardColor, type ColorView} from "../note_colors";
 import {archive_filter, with_archived, type ArchiveView} from "../note_archive";
 import {all_labels, label_filter, with_labels, type LabelsView} from "../note_labels";
+import {title_class, with_title_styles, type TitleStyleView} from "../note_title_style";
 import {is_rich, sanitize} from "../rich_text";
 import {group_by_day, sort_notes, sort_options, type TimeSort} from "../note_time";
 import NoteTimes from "./NoteTimes.tsx";
@@ -52,11 +53,13 @@ function Dashboard({onLogout}: Props) {
   const open_id = useRef(0);
 
   const load_notes = async() => {
-      const [list, flags, colors, archived, labels] = await Promise.all([
+      const [list, flags, colors, archived, labels, title_styles] = await Promise.all([
           api.get<Note[]>("/api/notes"), api.get<FlagsView[]>("/api/notes/flags"), api.get<ColorView[]>("/api/notes/colors"),
           api.get<ArchiveView[]>("/api/notes/archived"), api.get<LabelsView[]>("/api/notes/labels"),
+          api.get<TitleStyleView[]>("/api/notes/title-styles"),
       ]);
-      return with_labels(with_archived(with_colors(with_flags(list.data, flags.data), colors.data), archived.data), labels.data);
+      return with_title_styles(with_labels(with_archived(with_colors(with_flags(list.data, flags.data), colors.data), archived.data), labels.data),
+          title_styles.data);
   };
 
   useEffect(() => {
@@ -357,7 +360,7 @@ function Dashboard({onLogout}: Props) {
                 aria-label={`Edit ${viewing.title || "Untitled"}`}>Edit</button>
             </div>
             <div className="view-head">
-              <h1 className="display">{viewing.title || "Untitled"}</h1>
+              <h1 className={`display ${title_class(viewing)}`}>{viewing.title || "Untitled"}</h1>
               <FlagButtons note={viewing} busy={flagging === viewing.id} onFlag={flag} onColor={paint} onArchive={shelve}
                 onLabels={tag} allLabels={labels_in_use} />
             </div>

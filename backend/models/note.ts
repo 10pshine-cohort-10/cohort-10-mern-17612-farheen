@@ -24,6 +24,8 @@ export const noteSchema = new Schema({
     color: {type: String, enum: note_colors, default: "default"},
     archived: {type: Boolean, default: false},
     labels: {type: [String], default: []},
+    title_italic: {type: Boolean, default: true},
+    title_underline: {type: Boolean, default: false},
 }, {timestamps: true});
 
 noteSchema.index({user: 1, updatedAt: -1});

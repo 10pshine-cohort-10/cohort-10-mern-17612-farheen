@@ -26,3 +26,7 @@ export const change_labels = async(user: string, id: string, labels: string[]) =
     {$set: {labels}},
     {returnDocument: "after", runValidators: true, timestamps: false});
 export const list_labels = async(user: string) => db.Note.find({user}, {labels: 1});
+export const change_title_style = async(user: string, id: string, style: {title_italic?: boolean; title_underline?: boolean}) => db.Note.findOneAndUpdate({_id: id, user},
+    {$set: style},
+    {returnDocument: "after", runValidators: true, timestamps: false});
+export const list_title_styles = async(user: string) => db.Note.find({user}, {title_italic: 1, title_underline: 1});
