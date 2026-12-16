@@ -8,6 +8,7 @@ import {set_color, list_colors} from "../controller/colors.js";
 import {set_archived, list_archived} from "../controller/archive.js";
 import {set_labels, list_labels} from "../controller/labels.js";
 import {set_title_style, list_title_styles} from "../controller/title_style.js";
+import {get_user_labels, put_user_labels} from "../controller/user_labels.js";
 
 /** @typedef {import("../types/index.ts").auth_req<import("../types/index.ts").note_body>} AuthRequest */
 /** @typedef {import("express").Response} Response */
@@ -22,6 +23,8 @@ router.post("/signup", auth_limit, signup);
 router.post("/login", auth_limit, login);
 router.post("/logout", check_token, /** @type {RequestHandler & AuthenticatedHandler} */ (logout));
 router.get("/me", check_token, /** @type {RequestHandler & AuthenticatedHandler} */ (me));
+router.get("/labels", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof get_user_labels} */ (get_user_labels));
+router.put("/labels", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof put_user_labels} */ (put_user_labels));
 
 router.post("/notes", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof new_note} */ (new_note));
 router.get("/notes", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof list_notes} */ (list_notes));

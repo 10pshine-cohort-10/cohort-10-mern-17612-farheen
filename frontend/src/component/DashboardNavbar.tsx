@@ -19,6 +19,7 @@ type Props = {
     labels?: string[];
     label?: string;
     onLabel?: (label: string) => void;
+    onHome?: () => void;
 };
 
 export function note_count_label(count: number) {
@@ -29,7 +30,7 @@ export function navbar_is_compact(scrollY: number, hovered: boolean, focused: bo
     return scrollY > 80 && !hovered && !focused && !scrollingUp;
 }
 
-function DashboardNavbar({userName = "", searchQuery, onSearchChange, onNavigate, onLogout, sort, onSort, importantOnly = false, onImportantOnly, labels = [], label = "", onLabel}: Props) {
+function DashboardNavbar({userName = "", searchQuery, onSearchChange, onNavigate, onLogout, sort, onSort, importantOnly = false, onImportantOnly, labels = [], label = "", onLabel, onHome}: Props) {
     const [scrollY, setScrollY] = useState(0);
     const [scrollingUp, setScrollingUp] = useState(false);
     const [hovered, setHovered] = useState(false);
@@ -75,7 +76,7 @@ function DashboardNavbar({userName = "", searchQuery, onSearchChange, onNavigate
             onFocusCapture={() => setFocused(true)}
             onBlurCapture={handleBlur}
         >
-            <a className="topbar-brand" href="#notes" onClick={() => onNavigate?.("notes")} aria-label="Quick Notes home">
+            <a className="topbar-brand" href="#notes" onClick={() => (onHome ? onHome() : onNavigate?.("notes"))} aria-label="Quick Notes, go to all notes">
                 <Logo height={32} iconOnly={compact} />
             </a>
             <nav className="topbar-nav" aria-label="Dashboard navigation">

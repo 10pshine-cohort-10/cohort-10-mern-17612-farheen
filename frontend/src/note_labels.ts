@@ -37,3 +37,34 @@ export const label_problem = (label: string, current: string[]) => {
     if (current.length >= labels_max) return `A note can have at most ${labels_max} labels`;
     return "";
 };
+
+// ---- the Labels page ----
+
+// the page's labels plus every label used on a note, once each (first spelling wins), A to Z
+export const merge_labels = (kept: string[], notes: Note[]) => all_labels([{labels: kept} as Note, ...notes]);
+
+// how many notes use each label
+export const label_counts = (notes: Note[]) => {
+    const counts = new Map<string, number>();
+    for (const n of notes) for (const l of n.labels ?? []) counts.set(l.toLowerCase(), (counts.get(l.toLowerCase()) ?? 0) + 1);
+    return (label: string) => counts.get(label.toLowerCase()) ?? 0;
+};
+
+// a note's labels with one renamed (or removed when next is ""), without duplicates
+export const rename_in = (labels: string[], old: string, next: string) => {
+    const out: string[] = [];
+    for (const l of labels) {
+        const v = same(l, old) ? next : l;
+        if (v && !out.some((o) => same(o, v))) out.push(v);
+    }
+    return out;
+};
+
+// checks a label name typed on the Labels page; "except" is the label being renamed
+export const page_label_problem = (name: string, existing: string[], except = "") => {
+    const t = name.trim();
+    if (!t) return "Type a label name";
+    if ([...t].length > label_max) return `A label can have at most ${label_max} characters`;
+    if (existing.some((l) => same(l, t) && !same(l, except))) return "That label already exists";
+    return "";
+};

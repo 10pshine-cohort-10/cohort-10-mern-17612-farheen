@@ -1,6 +1,6 @@
 import {sort_options, type TimeSort} from "../note_time.ts";
 
-export type SidebarItem = "all" | "important" | "timeline" | "archive";
+export type SidebarItem = "all" | "important" | "timeline" | "archive" | "labels";
 
 type Props = {
     active: SidebarItem;
@@ -22,6 +22,7 @@ const icon_paths: Record<SidebarItem | "archive" | "sort" | "collapse" | "expand
     important: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z",
     timeline: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
     archive: "M3 5h18v4H3zM5 9v10h14V9M10 13h4",
+    labels: "M3 12V4h8l10 10-8 8zM7.5 7.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6",
     sort: "M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3",
     collapse: "M4 4h16v16H4zM9 4v16M15 9l-3 3 3 3",
     expand: "M4 4h16v16H4zM9 4v16M13 9l3 3-3 3",
@@ -37,7 +38,14 @@ const items: {id: SidebarItem; label: string}[] = [
     {id: "important", label: "Important"},
     {id: "timeline", label: "Timeline"},
     {id: "archive", label: "Archive"},
+    {id: "labels", label: "Edit labels"},
 ];
+
+// shown when the pointer rests on an item (and read out by screen readers)
+const hints: Partial<Record<SidebarItem, string>> = {
+    timeline: "Timeline: your notes grouped by day, Today and Yesterday first, then older dates",
+    labels: "Create, rename and delete labels",
+};
 
 // left navigation: which notes to show, and the shared sort list; minimizes to icons
 function Sidebar({active, onSelect, sort, onSort, collapsed = false, onToggle, userName = "", onLogout, onProfile}: Props) {
@@ -50,7 +58,7 @@ function Sidebar({active, onSelect, sort, onSort, collapsed = false, onToggle, u
             <nav className="side-group" aria-label="Show">
                 {items.map((it) => (
                     <button key={it.id} className="side-item" type="button" aria-current={active === it.id ? "page" : undefined}
-                        title={it.label} aria-label={it.label} onClick={() => onSelect(it.id)}>
+                        title={hints[it.id] ?? it.label} aria-label={it.label} aria-description={hints[it.id]} onClick={() => onSelect(it.id)}>
                         <SidebarIcon name={it.id} /><span className="side-label">{it.label}</span>
                     </button>
                 ))}

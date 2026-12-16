@@ -1960,3 +1960,71 @@ section[aria-label="note view"] .times {
 .card.dark .rich-view hr {
   border-top-color: rgba(248, 243, 235, 0.35);
 }
+
+/* Labels page */
+.labels-page {
+  max-width: 40rem;
+}
+
+.label-create,
+.label-rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0 var(--sp-1);
+}
+
+.label-create input,
+.label-rename input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  color: var(--fg);
+}
+
+.label-rows {
+  list-style: none;
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  border-radius: var(--radius);
+  background: var(--cream);
+}
+
+.label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--card-line);
+}
+
+.label-row:last-child {
+  border-bottom: none;
+}
+
+.label-name {
+  flex: 1 1 auto;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.label-row-actions {
+  display: flex;
+  gap: var(--sp-3);
+}
+
+.label-rename {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.label-rename .field-error {
+  flex-basis: 100%;
+}

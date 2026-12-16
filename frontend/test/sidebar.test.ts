@@ -17,7 +17,7 @@ describe("sidebar", () => {
 
     it("marks the active item", () => {
         expect(render({active: "important"})).to.match(/aria-current="page" title="Important"/);
-        expect(render({active: "timeline"})).to.match(/aria-current="page" title="Timeline"/);
+        expect(render({active: "timeline"})).to.match(/aria-current="page" title="Timeline: your notes grouped by day[^"]*" aria-label="Timeline"/);
         expect(render({active: "all"}).match(/aria-current="page"/g)).to.have.length(1);
     });
 
