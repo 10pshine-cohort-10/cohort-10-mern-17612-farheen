@@ -1550,13 +1550,6 @@ mark {
   color: var(--bg);
 }
 
-/* Show more / Show less under a long card text */
-.card .more {
-  align-self: flex-start;
-  padding-left: 0;
-  margin: calc(-1 * var(--sp-3)) 0 var(--sp-3);
-}
-
 /* created and updated times */
 .times {
   display: flex;
