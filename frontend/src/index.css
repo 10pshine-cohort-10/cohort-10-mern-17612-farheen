@@ -447,7 +447,8 @@ button:focus-visible {
   overflow: hidden;
   margin: var(--sp-2) auto 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* logo and tools take what they need; the search gets the space between, so they never overlap */
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-2) var(--sp-4);
@@ -575,7 +576,7 @@ button:focus-visible {
 }
 
 .topbar-search {
-  width: clamp(14rem, 30vw, 26rem);
+  width: min(100%, 26rem);
 }
 
 .topbar-user {
@@ -1347,21 +1348,30 @@ mark {
   border-radius: var(--radius);
 }
 
+/* the card's icons get their own row above the title, so a long title can never run under them */
 .card > .flags {
-  position: absolute;
-  top: var(--sp-3);
-  right: var(--sp-3);
+  order: -1;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) var(--sp-2) 0;
 }
 
 .card .card-title {
-  padding-right: var(--sp-6);
+  overflow-wrap: anywhere;
 }
 
 .view-head {
   display: flex;
+  flex-wrap: wrap; /* a long title pushes the icons to their own line instead of squeezing */
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-3);
+}
+
+.view-head .display {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .flag {
@@ -1707,11 +1717,13 @@ section[aria-label="note view"] .times {
     margin-top: 0;
   }
 
+  /* phones: logo, then search, then the filters on their own row so nothing overlaps */
   .topbar {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "brand account"
-      "nav nav";
+      "brand"
+      "nav"
+      "tools";
     gap: var(--sp-2);
     padding: var(--sp-2);
     border-radius: 18px;
@@ -1722,7 +1734,10 @@ section[aria-label="note view"] .times {
   }
 
   .topbar-tools {
-    grid-area: account;
+    grid-area: tools;
+    justify-self: stretch;
+    justify-content: flex-start;
+    flex-wrap: wrap;
   }
 
   .topbar-nav {
