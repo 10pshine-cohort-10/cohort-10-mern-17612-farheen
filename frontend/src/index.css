@@ -635,6 +635,17 @@ button:focus-visible {
   padding-bottom: 0;
 }
 
+/* controls inside the navbar share its frosted color; the border keeps their edges visible */
+.topbar .topbar-search input,
+.topbar .sort-select select {
+  background: var(--glass);
+  border-color: var(--card-line);
+}
+
+.topbar .sort-select option {
+  background: #fff; /* the open list is drawn by the browser and needs a solid color */
+}
+
 .topbar .chip {
   display: inline-flex;
   align-items: center;
