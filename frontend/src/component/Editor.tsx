@@ -5,7 +5,7 @@ import {submit_note} from "../note_submit.ts";
 import EditorActions, {EditorNotice} from "./EditorActions.tsx";
 import FormatToolbar from "./FormatToolbar.tsx";
 import {active_formats, is_rich, plain_to_html, run_action, sanitize, to_plain,
-    type FormatAction, type FormatContext, type HighlightColor} from "../rich_text.ts";
+    type FormatAction, type FormatContext, type HighlightColor, type FontSize, type TextColor} from "../rich_text.ts";
 
 type Props = {
     note?: Note;
@@ -24,6 +24,8 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
     const [busy, setBusy] = useState(false);
   const [active, setActive] = useState<Set<FormatAction>>(new Set());
   const [color, setColor] = useState<HighlightColor>("yellow");
+  const [size, setSize] = useState<FontSize>("");
+  const [text_color, setTextColor] = useState<TextColor | "">("");
   const box = useRef<HTMLDivElement>(null);
 
   // the editable box is filled once; after that the browser owns its content and onInput copies it out
@@ -42,7 +44,22 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       return n ? tags : [];
   };
 
-  const refresh = () => setActive(active_formats(tags_around(), (c) => document.queryCommandState(c)));
+  // nearest span around the cursor whose class starts with "fs-" (size) or "tc-" (text color)
+  const span_with = (prefix: "fs-" | "tc-") => {
+      let n: Node | null = window.getSelection()?.anchorNode ?? null;
+      while (n && n !== box.current) {
+          if (n instanceof HTMLSpanElement && [...n.classList].some((c) => c.startsWith(prefix))) return n;
+          n = n.parentNode;
+      }
+      return null;
+  };
+  const class_value = (el: HTMLElement | null, prefix: string) => [...(el?.classList ?? [])].find((c) => c.startsWith(prefix))?.slice(prefix.length) ?? "";
+
+  const refresh = () => {
+      setActive(active_formats(tags_around(), (c) => document.queryCommandState(c)));
+      setSize(class_value(span_with("fs-"), "fs-") as FontSize);
+      setTextColor(class_value(span_with("tc-"), "tc-") as TextColor | "");
+  };
 
   useEffect(() => {
       document.addEventListener("selectionchange", refresh);
@@ -113,7 +130,7 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
           const range = sel.getRangeAt(0); // read after removeFormat, it rebuilds the nodes
           const around = closest("mark");
           if (around) around.replaceWith(...around.childNodes);
-          box.current.querySelectorAll("mark").forEach((m) => { if (range.intersectsNode(m)) m.replaceWith(...m.childNodes); });
+          box.current.querySelectorAll("mark, span").forEach((m) => { if (range.intersectsNode(m)) m.replaceWith(...m.childNodes); });
           if (closest("h3") || closest("blockquote") || closest("pre")) document.execCommand("formatBlock", false, "div");
           if (closest("ol")) document.execCommand("insertOrderedList");
           if (closest("ul")) document.execCommand("insertUnorderedList");
@@ -141,6 +158,35 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       line.appendChild(document.createElement("br"));
       block.after(line);
       sel.collapse(line, 0);
+      read_box();
+  };
+
+  // text size or color: wraps the selection in a span with that class, or starts one at the cursor;
+  // "" (Normal / Default) removes the size or color around the cursor
+  const style_span = (prefix: "fs-" | "tc-", value: string) => {
+      box.current?.focus();
+      const sel = window.getSelection();
+      if (!sel || !box.current?.contains(sel.anchorNode)) return;
+      if (!value) {
+          const around = span_with(prefix);
+          if (around) around.replaceWith(...around.childNodes);
+          read_box();
+          return;
+      }
+      const range = sel.getRangeAt(0);
+      const span = document.createElement("span");
+      span.className = prefix + value;
+      if (sel.isCollapsed) {
+          const holder = document.createTextNode("\u200B");
+          span.appendChild(holder);
+          range.insertNode(span);
+          sel.collapse(holder, 1);
+      }
+      else {
+          span.appendChild(range.extractContents());
+          range.insertNode(span);
+          sel.selectAllChildren(span);
+      }
       read_box();
   };
 
@@ -202,7 +248,8 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
         value={title} onChange={(e) => { setMsg(""); setTitle(clip_title(e.target.value)); }} readOnly={busy}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error title-count" : "title-count"} />
       <span id="title-count" className={title_count(title).full ? "title-count full" : "title-count"}>{title_count(title).text}</span>
-      <FormatToolbar active={active} color={color} disabled={busy} onAction={act} onColor={pick_color} />
+      <FormatToolbar active={active} color={color} disabled={busy} onAction={act} onColor={pick_color}
+        size={size} onSize={(s) => style_span("fs-", s)} textColor={text_color} onTextColor={(c) => style_span("tc-", c)} />
       <div ref={box} className="body-input rich" role="textbox" aria-multiline="true" aria-label="Note text"
         contentEditable={!busy} suppressContentEditableWarning data-placeholder="Start writing..."
         onInput={read_box} onKeyDown={leave_block} onKeyUp={refresh} onMouseUp={refresh}

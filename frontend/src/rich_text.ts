@@ -4,8 +4,20 @@
 export const highlight_colors = ["yellow", "green", "pink"] as const;
 export type HighlightColor = typeof highlight_colors[number];
 
+// text sizes and colors are stored as classes on a span ("fs-large", "tc-blue"), never as inline styles
+export const font_sizes = [
+    {value: "small", label: "Small"},
+    {value: "", label: "Normal"},
+    {value: "large", label: "Large"},
+    {value: "huge", label: "Huge"},
+] as const;
+export type FontSize = typeof font_sizes[number]["value"];
+export const text_colors = ["red", "blue", "green", "purple", "brown"] as const;
+export type TextColor = typeof text_colors[number];
+const span_class = new RegExp(`^(fs-(${font_sizes.map((s) => s.value).filter(Boolean).join("|")})|tc-(${text_colors.join("|")}))$`);
+
 const allowed = new Set(["b", "strong", "i", "em", "u", "s", "strike", "ul", "ol", "li", "h3", "mark", "p", "div", "br",
-    "blockquote", "pre", "code", "hr"]);
+    "blockquote", "pre", "code", "hr", "span"]);
 const empty_tags = new Set(["br", "hr"]); // never closed
 const tag_re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^<>]*)>/g;
 const entity_re = /&(?!(?:amp|lt|gt|quot|#39|nbsp|#\d+|#x[0-9a-fA-F]+);)/g;
@@ -32,12 +44,17 @@ export function sanitize(input: string): string {
             const color = /class\s*=\s*["']?hl-(yellow|green|pink)\b/.exec(attrs)?.[1] ?? "yellow";
             out += `<mark class="hl-${color}">`;
         }
+        else if (name === "span") {
+            // only our own size and color classes survive
+            const classes = (/class\s*=\s*["']([^"']*)["']/.exec(attrs)?.[1] ?? "").split(/\s+/).filter((c) => span_class.test(c));
+            out += classes.length ? `<span class="${classes.join(" ")}">` : "<span>";
+        }
         else {
             out += `<${name}>`;
         }
     }
-    // an empty highlight (cursor placed, nothing typed) is dropped
-    return (out + escape_text(html.slice(last))).replace(/<mark class="hl-[a-z]+"><\/mark>/g, "");
+    // an empty highlight, size or color (cursor placed, nothing typed) is dropped
+    return (out + escape_text(html.slice(last))).replace(/<(mark|span)( class="[a-z -]*")?><\/\1>/g, "");
 }
 
 // formatted only when it has tags and every tag is one we write; anything else shows as plain text

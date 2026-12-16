@@ -16,6 +16,9 @@ type Props = {
     onSort?: (sort: TimeSort) => void;
     importantOnly?: boolean;
     onImportantOnly?: (on: boolean) => void;
+    labels?: string[];
+    label?: string;
+    onLabel?: (label: string) => void;
 };
 
 export function note_count_label(count: number) {
@@ -26,19 +29,25 @@ export function navbar_is_compact(scrollY: number, hovered: boolean, focused: bo
     return scrollY > 80 && !hovered && !focused && !scrollingUp;
 }
 
-function DashboardNavbar({userName = "", searchQuery, onSearchChange, onNavigate, onLogout, sort, onSort, importantOnly = false, onImportantOnly}: Props) {
+function DashboardNavbar({userName = "", searchQuery, onSearchChange, onNavigate, onLogout, sort, onSort, importantOnly = false, onImportantOnly, labels = [], label = "", onLabel}: Props) {
     const [scrollY, setScrollY] = useState(0);
     const [scrollingUp, setScrollingUp] = useState(false);
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
+    const [phone, setPhone] = useState(false);
     const lastScrollY = useRef(0);
-    const compact = navbar_is_compact(scrollY, hovered, focused, scrollingUp);
+    // on phones the bar is two rows; collapsing would change its height, so it stays open there
+    const compact = !phone && navbar_is_compact(scrollY, hovered, focused, scrollingUp);
 
     useEffect(() => {
         const updateScroll = () => {
             const currentScrollY = window.scrollY;
             setScrollY(currentScrollY);
-            setScrollingUp(currentScrollY < lastScrollY.current);
+            setPhone(window.matchMedia("(max-width: 860px)").matches);
+            // trackpads wobble by a pixel or two; only a real move of 6px or more changes the direction
+            const moved = currentScrollY - lastScrollY.current;
+            if (Math.abs(moved) < 6) return;
+            setScrollingUp(moved < 0);
             lastScrollY.current = currentScrollY;
         };
         // one listener, at most one state update per animation frame
@@ -93,7 +102,13 @@ function DashboardNavbar({userName = "", searchQuery, onSearchChange, onNavigate
                 </div>
             </nav>
             {/* sort and filter sit on the right, the search stays in the middle */}
-            {(onSort || onImportantOnly) && <div className="topbar-tools">
+            {(onSort || onImportantOnly || onLabel) && <div className="topbar-tools">
+                {onLabel && <span className="sort-select">
+                    <select aria-label="Filter by label" value={label} onChange={(e) => onLabel(e.target.value)}>
+                        <option value="">All labels</option>
+                        {labels.map((l) => <option key={l} value={l}>{l}</option>)}
+                    </select>
+                </span>}
                 {onSort && sort && <span className="sort-select">
                     <select aria-label="Sort notes" value={sort} onChange={(e) => onSort(e.target.value as TimeSort)}>
                         {sort_options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

@@ -9,6 +9,7 @@ import {order_notes, toggle_flag, with_flags, type FlagKey, type FlagsView} from
 import FlagButtons from "./FlagButtons.tsx";
 import {color_class, with_colors, type CardColor, type ColorView} from "../note_colors";
 import {archive_filter, with_archived, type ArchiveView} from "../note_archive";
+import {all_labels, label_filter, with_labels, type LabelsView} from "../note_labels";
 import {is_rich, sanitize} from "../rich_text";
 import {group_by_day, sort_notes, sort_options, type TimeSort} from "../note_time";
 import NoteTimes from "./NoteTimes.tsx";
@@ -43,16 +44,17 @@ function Dashboard({onLogout}: Props) {
   const [view, setView] = useState<"grid" | "table" | "timeline">("grid");
   const [profile, setProfile] = useState(false);
   const [show_archived, setShowArchived] = useState(false);
+  const [label, setLabel] = useState("");
   const [collapsed, setCollapsed] = useState(() => read_collapsed());
   const deletingRef = useRef(false);
   const open_id = useRef(0);
 
   const load_notes = async() => {
-      const [list, flags, colors, archived] = await Promise.all([
+      const [list, flags, colors, archived, labels] = await Promise.all([
           api.get<Note[]>("/api/notes"), api.get<FlagsView[]>("/api/notes/flags"), api.get<ColorView[]>("/api/notes/colors"),
-          api.get<ArchiveView[]>("/api/notes/archived"),
+          api.get<ArchiveView[]>("/api/notes/archived"), api.get<LabelsView[]>("/api/notes/labels"),
       ]);
-      return with_archived(with_colors(with_flags(list.data, flags.data), colors.data), archived.data);
+      return with_labels(with_archived(with_colors(with_flags(list.data, flags.data), colors.data), archived.data), labels.data);
   };
 
   useEffect(() => {
@@ -108,6 +110,26 @@ function Dashboard({onLogout}: Props) {
   }, [onLogout]);
 
   // archives or restores a note; it then leaves the current list for the other one
+  // saves the note's labels, then shows the labels the server kept
+  async function tag(note: Note, next: string[]) {
+    if (flagging) return;
+    setFlagging(note.id);
+    setListMsg("");
+    const mine = localStorage.getItem("token");
+    try {
+      const saved = (await api.patch<LabelsView>(`/api/notes/${note.id}/labels`, {labels: next})).data;
+      const keep = (n: Note) => (n.id === saved.id ? {...n, labels: saved.labels} : n);
+      setNotes((list) => list && list.map(keep));
+      setViewing((v) => v && keep(v));
+    }
+    catch (err) {
+      setListMsg(read_error(error_status(err), error_message(err), mine, onLogout));
+    }
+    finally {
+      setFlagging("");
+    }
+  }
+
   async function shelve(note: Note) {
     if (flagging) return;
     setFlagging(note.id);
@@ -278,10 +300,14 @@ function Dashboard({onLogout}: Props) {
   };
 
   // archived notes only in Archive, then search, the chosen order and the Important only filter
+  const labels_in_use = all_labels(notes ?? []);
+  // a label that is no longer on any note stops filtering
+  const active_label = labels_in_use.find((l) => l.toLowerCase() === label.toLowerCase()) ?? "";
   const visibleNotes = notes === null ? null
-    : order_notes(sort_notes(search_notes(archive_filter(notes, show_archived), searchQuery, "newest"), sort), important_only);
-  const emptyText = empty_text(searchQuery, important_only) ?? (show_archived ? "No archived notes. Archive a note to keep it out of your list." : undefined);
-  const listProps = {msg, listMsg: list_msg, deleting, onOpen: open, onEdit: edit, onDelete: remove, onFlag: flag, onColor: paint, onArchive: shelve, flagging};
+    : order_notes(sort_notes(search_notes(label_filter(archive_filter(notes, show_archived), active_label), searchQuery, "newest"), sort), important_only);
+  const emptyText = empty_text(searchQuery, important_only)
+    ?? (active_label ? `No notes with the label "${active_label}".` : show_archived ? "No archived notes. Archive a note to keep it out of your list." : undefined);
+  const listProps = {msg, listMsg: list_msg, deleting, onOpen: open, onEdit: edit, onDelete: remove, onFlag: flag, onColor: paint, onArchive: shelve, onLabels: tag, allLabels: labels_in_use, flagging};
   const timeline = group_by_day(visibleNotes ?? [], sort);
   const active: SidebarItem = show_archived ? "archive" : view === "timeline" ? "timeline" : important_only ? "important" : "all";
   // a sidebar item always goes back to the notes, closing an open note or the editor
@@ -303,6 +329,9 @@ function Dashboard({onLogout}: Props) {
         onSort={setSort}
         importantOnly={important_only}
         onImportantOnly={setImportantOnly}
+        labels={labels_in_use}
+        label={active_label}
+        onLabel={setLabel}
       />
 
       <div className="dash-body">
@@ -321,7 +350,8 @@ function Dashboard({onLogout}: Props) {
             </div>
             <div className="view-head">
               <h1 className="display">{viewing.title || "Untitled"}</h1>
-              <FlagButtons note={viewing} busy={flagging === viewing.id} onFlag={flag} onColor={paint} onArchive={shelve} />
+              <FlagButtons note={viewing} busy={flagging === viewing.id} onFlag={flag} onColor={paint} onArchive={shelve}
+                onLabels={tag} allLabels={labels_in_use} />
             </div>
             <NoteTimes note={viewing} />
             {list_msg && <p className="error" role="alert">{list_msg}</p>}
