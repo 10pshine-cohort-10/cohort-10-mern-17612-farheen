@@ -376,7 +376,7 @@ function Dashboard({onLogout}: Props) {
               <div>
                 <div className="dashboard-heading">
                   <h1 className="display">{user ? `Welcome, ${user.name}` : "Welcome"}</h1>
-                  {user && <span className="note-count" aria-live="polite">{note_count_label(notes?.length ?? 0)}</span>}
+                  {user && <span className="note-count" aria-live="polite">{note_count_label(archive_filter(notes ?? [], show_archived).length)}</span>}
                 </div>
                   {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
                 {user && <p className="lead">Sorted by {sort_options.find((o) => o.value === sort)?.label.toLowerCase()}.</p>}
