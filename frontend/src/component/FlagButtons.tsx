@@ -3,6 +3,7 @@ import type {Note} from "../api";
 import type {FlagKey} from "../note_flags.ts";
 import {card_colors, type CardColor} from "../note_colors.ts";
 import {label_problem, toggle_label} from "../note_labels.ts";
+import {note_details} from "../note_stats.ts";
 
 type Props = {
     note: Note;
@@ -12,13 +13,14 @@ type Props = {
     onArchive?: (note: Note) => void;
     onLabels?: (note: Note, labels: string[]) => void;
     allLabels?: string[];
+    showDetails?: boolean;
 };
 
 type Popup = "" | "color" | "labels";
 
 // star (important) toggle, plus the color picker, archive and label picker when their handlers are given;
 // the labels stay the same and aria-pressed / aria-expanded say what is on
-function FlagButtons({note, busy = false, onFlag, onColor, onArchive, onLabels, allLabels = []}: Props) {
+function FlagButtons({note, busy = false, onFlag, onColor, onArchive, onLabels, allLabels = [], showDetails = false}: Props) {
     const name = note.title || "Untitled";
     const [open, setOpen] = useState<Popup>("");
     const [draft, setDraft] = useState("");
@@ -83,6 +85,18 @@ function FlagButtons({note, busy = false, onFlag, onColor, onArchive, onLabels, 
                 title="Labels" aria-expanded={open === "labels"} aria-haspopup="true" disabled={busy} onClick={() => flip("labels")}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z" /><circle cx="7.5" cy="8.5" r="1.3" /></svg>
             </button>}
+            {showDetails && <span className="details">
+                {/* the popup opens on hover or keyboard focus; Escape closes it */}
+                <button className="flag" type="button" aria-label={`Details: ${name}`} aria-describedby={`details-${note.id}`}
+                    onKeyDown={(e) => { if (e.key === "Escape") e.currentTarget.blur(); }}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></svg>
+                </button>
+                <span className="details-tip" role="tooltip" id={`details-${note.id}`}>
+                    <dl>
+                        {note_details(note).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+                    </dl>
+                </span>
+            </span>}
             {onArchive && <button className={note.archived ? "flag on" : "flag"} type="button" aria-pressed={!!note.archived}
                 aria-label={`Archive: ${name}`} title={note.archived ? "Unarchive" : "Archive"} disabled={busy} onClick={() => onArchive(note)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4" /></svg>

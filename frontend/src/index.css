@@ -14,7 +14,7 @@
   --serif: "Playfair Display", Georgia, serif;
   --card-line: #e4dacd;
   --cream: #f5f1e6; /* the sign in picture's own paper color */
-  --glass: rgba(255, 255, 255, 0.55); /* see-through navbar and sidebar profile */
+  --glass: rgba(245, 241, 230, 0.85); /* the sidebar's cream, slightly see-through: navbar, its controls, sidebar profile */
   --paper: #fffaf2;
 
   /* type scale: every font size in the app comes from here */
@@ -1292,6 +1292,55 @@ mark {
   background: rgba(248, 243, 235, 0.18);
 }
 
+/* Details: an info button whose popup shows on hover or keyboard focus (and stays while the popup is hovered) */
+.details {
+  position: relative;
+  display: inline-flex;
+}
+
+.details-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  right: 0;
+  z-index: 6;
+  width: 15rem;
+  padding: var(--sp-3);
+  border-radius: var(--sp-3);
+  background: #fff;
+  color: var(--fg);
+  box-shadow: 0 8px 20px rgba(28, 28, 28, 0.15);
+  font-size: var(--fs-label);
+  text-align: left;
+}
+
+.details:hover .details-tip,
+.details:focus-within .details-tip {
+  display: block;
+}
+
+.details-tip dl {
+  margin: 0;
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.details-tip dl > div {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: var(--sp-2);
+}
+
+.details-tip dt {
+  color: var(--mute);
+  font-weight: 600;
+}
+
+.details-tip dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 /* card color picker: a small row of swatches under the palette button */
 .color-pop {
   position: absolute;
@@ -1654,17 +1703,23 @@ section[aria-label="note view"] .times {
   overflow-wrap: anywhere;
 }
 
+/* same layout on every card: the dates as one block at the bottom, Edit and Remove under them on the right */
 .card .row {
   display: flex;
-  flex-wrap: wrap; /* a narrow card puts Edit and Remove under the dates, still on the right */
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--sp-2) var(--sp-3);
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2);
   margin-top: auto;
+  padding-top: var(--sp-3);
+  border-top: 1px solid rgba(28, 28, 28, 0.08);
+}
+
+.card.dark .row {
+  border-top-color: rgba(248, 243, 235, 0.2);
 }
 
 .card .row .card-links {
-  margin-left: auto;
+  justify-content: flex-end;
 }
 
 .meta {

@@ -63,7 +63,7 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFl
                 </span>
             </h2>
               {onFlag && <FlagButtons note={n} busy={flagging === n.id} onFlag={onFlag} onColor={onColor} onArchive={onArchive}
-                onLabels={onLabels} allLabels={allLabels} />}
+                onLabels={onLabels} allLabels={allLabels} showDetails />}
               {(n.labels ?? []).length > 0 && <ul className="label-chips" aria-label={`Labels of ${name}`}>
                 {(n.labels ?? []).map((l) => <li key={l}>{l}</li>)}
               </ul>}
