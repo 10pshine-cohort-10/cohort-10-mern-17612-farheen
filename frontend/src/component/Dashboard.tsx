@@ -9,7 +9,7 @@ import {order_notes, toggle_flag, with_flags, type FlagKey, type FlagsView} from
 import FlagButtons from "./FlagButtons.tsx";
 import {color_class, with_colors, type CardColor, type ColorView} from "../note_colors";
 import {archive_filter, with_archived, type ArchiveView} from "../note_archive";
-import {all_labels, label_filter, with_labels, type LabelsView} from "../note_labels";
+import {label_counts, label_filter, merge_labels, rename_in, with_labels, type LabelsView} from "../note_labels";
 import {title_class, with_title_styles, type TitleStyleView} from "../note_title_style";
 import {is_rich, sanitize} from "../rich_text";
 import {group_by_day, sort_notes, sort_options, type TimeSort} from "../note_time";
@@ -18,6 +18,7 @@ import DashboardNavbar, {note_count_label, type Destination} from "./DashboardNa
 import Profile from "./Profile.tsx";
 import NoteTable from "./NoteTable.tsx";
 import ConfirmDialog from "./ConfirmDialog.tsx";
+import LabelsPage from "./LabelsPage.tsx";
 import {empty_text, search_notes} from "../search_notes";
 import Sidebar, {type SidebarItem} from "./Sidebar.tsx";
 import {read_collapsed, save_collapsed} from "../sidebar_state";
@@ -47,12 +48,18 @@ function Dashboard({onLogout}: Props) {
   const [profile, setProfile] = useState(false);
   const [show_archived, setShowArchived] = useState(false);
   const [label, setLabel] = useState("");
+  const [labels_page, setLabelsPage] = useState(false);
+  const [user_labels, setUserLabels] = useState<string[]>([]);
+  const [labels_msg, setLabelsMsg] = useState("");
+  const [labels_busy, setLabelsBusy] = useState(false);
   const [confirming, setConfirming] = useState<Note | null>(null);
   const [collapsed, setCollapsed] = useState(() => read_collapsed());
   const deletingRef = useRef(false);
   const open_id = useRef(0);
 
   const load_notes = async() => {
+      // the Labels page's own list loads beside the notes; a failure there must not hide the notes
+      void api.get<{labels: string[]}>("/api/labels").then((res) => setUserLabels(res.data.labels)).catch(() => {});
       const [list, flags, colors, archived, labels, title_styles] = await Promise.all([
           api.get<Note[]>("/api/notes"), api.get<FlagsView[]>("/api/notes/flags"), api.get<ColorView[]>("/api/notes/colors"),
           api.get<ArchiveView[]>("/api/notes/archived"), api.get<LabelsView[]>("/api/notes/labels"),
@@ -272,6 +279,7 @@ function Dashboard({onLogout}: Props) {
     open_id.current++;
     setNotice("");
     setProfile(destination === "profile");
+    setLabelsPage(false);
     setViewing(null);
     setPicked(null);
     setWriting(destination === "new-note");
@@ -311,7 +319,7 @@ function Dashboard({onLogout}: Props) {
   };
 
   // archived notes only in Archive, then search, the chosen order and the Important only filter
-  const labels_in_use = all_labels(notes ?? []);
+  const labels_in_use = merge_labels(user_labels, notes ?? []);
   // a label that is no longer on any note stops filtering
   const active_label = labels_in_use.find((l) => l.toLowerCase() === label.toLowerCase()) ?? "";
   const visibleNotes = notes === null ? null
@@ -320,16 +328,64 @@ function Dashboard({onLogout}: Props) {
     ?? (active_label ? `No notes with the label "${active_label}".` : show_archived ? "No archived notes. Archive a note to keep it out of your list." : undefined);
   const listProps = {msg, listMsg: list_msg, deleting, onOpen: open, onEdit: edit, onDelete: remove, onFlag: flag, onColor: paint, onArchive: shelve, onLabels: tag, allLabels: labels_in_use, flagging};
   const timeline = group_by_day(visibleNotes ?? [], sort);
-  const active: SidebarItem = show_archived ? "archive" : view === "timeline" ? "timeline" : important_only ? "important" : "all";
+  const active: SidebarItem = labels_page ? "labels" : show_archived ? "archive" : view === "timeline" ? "timeline" : important_only ? "important" : "all";
   // a sidebar item always goes back to the notes, closing an open note or the editor
   const pick = (item: SidebarItem) => {
     close();
     setProfile(false);
+    setLabelsPage(item === "labels");
+    if (item === "labels") return;
     // All notes and Important keep the Table view if it is chosen; Timeline switches to it
     setView((v) => (item === "timeline" ? "timeline" : v === "timeline" ? "grid" : v));
     setImportantOnly(item === "important");
     setShowArchived(item === "archive");
   };
+
+  // the logo: back to All notes with nothing filtered
+  const home = () => {
+    pick("all");
+    setLabel("");
+    setSearchQuery("");
+  };
+
+  // Labels page: save the kept list, then change every note that has a renamed or deleted label
+  const save_user_labels = async(next: string[]) =>
+    setUserLabels((await api.put<{labels: string[]}>("/api/labels", {labels: next})).data.labels);
+
+  async function change_labels(work: () => Promise<void>) {
+    setLabelsBusy(true);
+    setLabelsMsg("");
+    const mine = localStorage.getItem("token");
+    try {
+      await work();
+    }
+    catch (err) {
+      setLabelsMsg(read_error(error_status(err), error_message(err), mine, onLogout));
+    }
+    finally {
+      setLabelsBusy(false);
+    }
+  }
+
+  const relabel_notes = async(old: string, next: string) => {
+    // shortcut: one request per note that has the label, fine for a personal list; a bulk route would scale better
+    for (const n of notes ?? []) {
+      if (!(n.labels ?? []).some((l) => l.toLowerCase() === old.toLowerCase())) continue;
+      const saved = (await api.patch<LabelsView>(`/api/notes/${n.id}/labels`, {labels: rename_in(n.labels ?? [], old, next)})).data;
+      setNotes((list) => list && list.map((x) => (x.id === saved.id ? {...x, labels: saved.labels} : x)));
+    }
+  };
+
+  const create_label = (name: string) => change_labels(() => save_user_labels([...labels_in_use, name]));
+  const rename_label = (old: string, next: string) => change_labels(async() => {
+    await save_user_labels(labels_in_use.map((l) => (l === old ? next : l)));
+    await relabel_notes(old, next);
+    if (label.toLowerCase() === old.toLowerCase()) setLabel(next);
+  });
+  const delete_label = (name: string) => change_labels(async() => {
+    await save_user_labels(labels_in_use.filter((l) => l !== name));
+    await relabel_notes(name, "");
+  });
 
   return (
     <div className="dash">
@@ -343,6 +399,7 @@ function Dashboard({onLogout}: Props) {
         labels={labels_in_use}
         label={active_label}
         onLabel={setLabel}
+        onHome={home}
       />
 
       <div className="dash-body">
@@ -371,6 +428,9 @@ function Dashboard({onLogout}: Props) {
               ? <div className="card-text rich-view" dangerouslySetInnerHTML={{__html: sanitize(viewing.content)}} />
               : <p className="card-text">{viewing.content}</p>}
           </section>
+        ) : labels_page && user ? (
+          <LabelsPage labels={labels_in_use} count={label_counts(notes ?? [])} busy={labels_busy} error={labels_msg}
+            onCreate={create_label} onRename={rename_label} onDelete={delete_label} onBack={() => pick("all")} />
         ) : profile && user ? (
           <Profile user={user} notes={notes ?? []} onBack={() => navigate("notes")} onLogout={() => { void logout(); }} />
         ) : (
@@ -393,7 +453,8 @@ function Dashboard({onLogout}: Props) {
                   <div className="view-switch" role="group" aria-label="View">
                     <button className="chip" type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")}>Grid</button>
                     <button className="chip" type="button" aria-pressed={view === "table"} onClick={() => setView("table")}>Table</button>
-                    <button className="chip" type="button" aria-pressed={view === "timeline"} onClick={() => setView("timeline")}>Timeline</button>
+                    <button className="chip" type="button" aria-pressed={view === "timeline"} onClick={() => setView("timeline")}
+                      title="Timeline: your notes grouped by day, Today and Yesterday first, then older dates">Timeline</button>
                   </div>
                 </div>
               )}
