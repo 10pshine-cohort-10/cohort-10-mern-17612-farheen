@@ -2,7 +2,7 @@ import type {Note} from "../api";
 import type {FlagKey} from "../note_flags.ts";
 import FlagButtons from "./FlagButtons.tsx";
 import {color_class, type CardColor} from "../note_colors.ts";
-import {to_plain} from "../rich_text.ts";
+import {is_rich, sanitize, to_plain} from "../rich_text.ts";
 import NoteTimes from "./NoteTimes.tsx";
 import {title_class} from "../note_title_style.ts";
 
@@ -56,7 +56,10 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFl
               {(n.labels ?? []).length > 0 && <ul className="label-chips" aria-label={`Labels of ${name}`}>
                 {(n.labels ?? []).map((l) => <li key={l}>{l}</li>)}
               </ul>}
-              {text && <p className="card-text">{short(text)}</p>}
+              {/* a formatted note shows its formatting, cut to a few lines; sanitize keeps only our own tags */}
+              {text && (is_rich(n.content)
+                ? <div className="card-text rich-view card-rich" dangerouslySetInnerHTML={{__html: sanitize(n.content)}} />
+                : <p className="card-text">{short(text)}</p>)}
             <div className="row">
                 <NoteTimes note={n} />
               <div className="card-links">

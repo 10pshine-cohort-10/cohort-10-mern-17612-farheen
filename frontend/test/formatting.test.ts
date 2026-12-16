@@ -114,13 +114,19 @@ describe("formatting: stored content", () => {
         expect(plain_to_html("a < b\nc & d")).to.equal("a &lt; b<br>c &amp; d");
     });
 
-    it("previews formatted notes as text on the card", () => {
+    it("shows a formatted note's formatting on the card, cleaned", () => {
         expect(to_plain("<h3>Plan</h3><ul><li>milk &amp; eggs</li></ul>")).to.equal("Plan\nmilk & eggs");
         const html = renderToStaticMarkup(createElement(NoteList, {
-            notes: [{id: "n1", title: "Plan", content: "<b>milk</b>", createdAt: "2026-11-26T10:00:00.000Z", updatedAt: "2026-11-26T10:00:00.000Z"}],
+            notes: [{id: "n1", title: "Plan", content: '<b onclick="x()">milk</b> and <i>eggs</i>', createdAt: "2026-11-26T10:00:00.000Z", updatedAt: "2026-11-26T10:00:00.000Z"}],
             onOpen: () => {},
         }));
-        expect(html).to.include('<p class="card-text">milk</p>');
-        expect(html).not.to.include("<b>");
+        expect(html).to.include('<div class="card-text rich-view card-rich"><b>milk</b> and <i>eggs</i></div>');
+        expect(html).not.to.include("onclick");
+        // a note with tags we never write (like a script) is shown as plain text, not as HTML
+        const plain = renderToStaticMarkup(createElement(NoteList, {
+            notes: [{id: "n2", title: "x", content: "<script>bad()</script>", createdAt: "2026-11-26T10:00:00.000Z", updatedAt: "2026-11-26T10:00:00.000Z"}],
+            onOpen: () => {},
+        }));
+        expect(plain).not.to.include("<script");
     });
 });

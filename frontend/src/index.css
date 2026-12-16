@@ -1926,3 +1926,37 @@ section[aria-label="note view"] .times {
   display: flex;
   gap: var(--sp-1);
 }
+
+/* formatted text on a card: same look as inside the note, cut to 8 lines */
+.card-rich {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  line-clamp: 8;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.card-rich > :first-child {
+  margin-top: 0;
+}
+
+/* on the dark brown cards, text colors and quotes switch to light tints so they stay readable */
+.card.dark .tc-red { color: #fecaca; }
+.card.dark .tc-blue { color: #bfdbfe; }
+.card.dark .tc-green { color: #bbf7d0; }
+.card.dark .tc-purple { color: #e9d5ff; }
+.card.dark .tc-brown { color: #f5d9b8; }
+
+.card.dark .rich-view blockquote {
+  color: inherit;
+  border-left-color: var(--bg);
+}
+
+.card.dark .rich-view pre {
+  background: rgba(248, 243, 235, 0.15);
+}
+
+.card.dark .rich-view hr {
+  border-top-color: rgba(248, 243, 235, 0.35);
+}

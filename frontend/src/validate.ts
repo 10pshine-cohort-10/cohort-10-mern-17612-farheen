@@ -62,6 +62,9 @@ export const title_count = (v: string) => {
     return {text: `${n}/${title_max}`, full: n >= title_max};
 };
 
+// a note needs text in its body, a title alone is not enough (same rule as body_problem in the backend)
+export const check_body = (text: string) => (text.replace(/\u200B/g, "").trim() ? "" : "Write something in the note body");
+
 export const check_note = (title: string, content: string) => {
     if (!title.trim() && !content.trim()) return "Write a title or some text first";
     if ([...title.trim()].length > title_max) return `Title is too long (${title_max} characters max)`;

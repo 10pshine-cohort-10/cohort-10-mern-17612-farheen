@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState, type FormEvent, type KeyboardEvent} from "react";
 import {api, error_message, error_status, type Note} from "../api";
-import {check_note, clip_title, title_count} from "../validate.ts";
+import {check_body, check_note, clip_title, title_count} from "../validate.ts";
 import {title_class, type TitleStyleView} from "../note_title_style.ts";
 import {submit_note} from "../note_submit.ts";
 import EditorActions, {EditorNotice} from "./EditorActions.tsx";
@@ -210,7 +210,8 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       }
   };
 
-  const error = check_note(title, to_plain(body)) || ([...body].length > 20000 ? "Note is too long (20000 characters max)" : "");
+  const error = check_note(title, to_plain(body)) || ([...body].length > 20000 ? "Note is too long (20000 characters max)" : "")
+      || check_body(to_plain(body));
     const shown = tried ? error : "";
 
   async function save(e: FormEvent) {

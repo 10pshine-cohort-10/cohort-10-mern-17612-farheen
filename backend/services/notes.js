@@ -17,13 +17,23 @@ export const note_problem = (title, content) => {
 };
 
 /**
+ * a note needs real text in its body; tags alone (an empty line from the editor) do not count
+ * @param {string | undefined} content
+ * @returns {string}
+ */
+export const body_problem = (content) => {
+    const text = (content ?? "").replace(/<[^>]*>/g, "").replace(/&nbsp;|\u200B/g, " ").trim();
+    return text ? "" : "Write something in the note body";
+};
+
+/**
  * @param {string} user_id
  * @param {string} title
  * @param {string} content
  * @returns {ReturnType<typeof notes.save_note>}
  */
 export const add_note = async(user_id, title, content) => {
-    const bad = note_problem(title, content);
+    const bad = note_problem(title, content) || body_problem(content);
     if (bad) {
         throw new HttpError(400, bad);
     }
@@ -58,7 +68,8 @@ export const edit_note = async(user_id, id, title, content) => {
     if (title === undefined && content === undefined) {
         throw new HttpError(400, "Send a title or some text to change");
     }
-    const bad = note_problem(title, content);
+    // the body may be left out of an edit (only the title changes), but it cannot be emptied
+    const bad = note_problem(title, content) || (content !== undefined ? body_problem(content) : "");
     if (bad) {
         throw new HttpError(400, bad);
     }
