@@ -16,6 +16,7 @@ import NoteTimes from "./NoteTimes.tsx";
 import DashboardNavbar, {note_count_label, type Destination} from "./DashboardNavbar.tsx";
 import Profile from "./Profile.tsx";
 import NoteTable from "./NoteTable.tsx";
+import ConfirmDialog from "./ConfirmDialog.tsx";
 import {empty_text, search_notes} from "../search_notes";
 import Sidebar, {type SidebarItem} from "./Sidebar.tsx";
 import {read_collapsed, save_collapsed} from "../sidebar_state";
@@ -45,6 +46,7 @@ function Dashboard({onLogout}: Props) {
   const [profile, setProfile] = useState(false);
   const [show_archived, setShowArchived] = useState(false);
   const [label, setLabel] = useState("");
+  const [confirming, setConfirming] = useState<Note | null>(null);
   const [collapsed, setCollapsed] = useState(() => read_collapsed());
   const deletingRef = useRef(false);
   const open_id = useRef(0);
@@ -202,8 +204,14 @@ function Dashboard({onLogout}: Props) {
 
   const drop = (id: string) => setNotes((list) => (list ?? []).filter((n) => n.id !== id));
 
-  async function remove(note: Note) {
-    if (deleting || !window.confirm(`Remove "${note.title || "Untitled"}"? This cannot be undone.`)) return;
+  // Remove asks first, in the app's own dialog
+  const remove = (note: Note) => {
+    if (!deleting) setConfirming(note);
+  };
+
+  async function remove_now(note: Note) {
+    setConfirming(null);
+    if (deleting) return;
     setMsg("");
     setListMsg("");
     const mine = localStorage.getItem("token");
@@ -405,6 +413,9 @@ function Dashboard({onLogout}: Props) {
         )}
       </main>
       </div>
+      <ConfirmDialog open={!!confirming} title="Remove this note?"
+        message={`"${confirming?.title || "Untitled"}" will be removed. This cannot be undone.`}
+        confirmLabel="Remove" onCancel={() => setConfirming(null)} onConfirm={() => { if (confirming) void remove_now(confirming); }} />
     </div>
   );
 }

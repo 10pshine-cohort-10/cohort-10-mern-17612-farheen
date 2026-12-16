@@ -1292,6 +1292,52 @@ mark {
   background: rgba(248, 243, 235, 0.18);
 }
 
+/* the app's confirm dialog, in the sidebar's cream */
+.confirm-dialog {
+  width: min(24rem, calc(100% - 32px));
+  padding: var(--sp-5);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--cream);
+  color: var(--fg);
+  box-shadow: 0 16px 40px rgba(28, 28, 28, 0.25);
+}
+
+.confirm-dialog::backdrop {
+  background: rgba(28, 28, 28, 0.35);
+}
+
+.confirm-title {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--serif);
+  font-size: var(--fs-heading);
+  color: var(--timber);
+}
+
+.confirm-message {
+  margin: 0 0 var(--sp-5);
+  font-size: var(--fs-body);
+  overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.btn.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.btn.danger:hover {
+  background: #912018;
+  border-color: #912018;
+}
+
 /* Details: an info button whose popup shows on hover or keyboard focus (and stays while the popup is hovered) */
 .details {
   position: relative;
