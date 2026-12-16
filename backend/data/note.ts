@@ -22,3 +22,7 @@ export const change_archived = async(user: string, id: string, archived: boolean
     {$set: {archived}},
     {returnDocument: "after", runValidators: true, timestamps: false});
 export const list_archived = async(user: string) => db.Note.find({user}, {archived: 1});
+export const change_labels = async(user: string, id: string, labels: string[]) => db.Note.findOneAndUpdate({_id: id, user},
+    {$set: {labels}},
+    {returnDocument: "after", runValidators: true, timestamps: false});
+export const list_labels = async(user: string) => db.Note.find({user}, {labels: 1});

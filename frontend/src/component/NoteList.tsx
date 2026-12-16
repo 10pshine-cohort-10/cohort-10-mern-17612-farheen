@@ -17,6 +17,8 @@ type Props = {
     onFlag?: (note: Note, key: FlagKey) => void;
     onColor?: (note: Note, color: CardColor) => void;
     onArchive?: (note: Note) => void;
+    onLabels?: (note: Note, labels: string[]) => void;
+    allLabels?: string[];
     flagging?: string;
     emptyText?: string;
 };
@@ -27,7 +29,7 @@ const short = (s: string) => {
   return c.length > 160 ? `${c.slice(0, 160).join("").trimEnd()}...` : s;
 };
 
-function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFlag, onColor, onArchive, flagging, emptyText = "Nothing here yet. Add your first note."}: Props) {
+function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFlag, onColor, onArchive, onLabels, allLabels, flagging, emptyText = "Nothing here yet. Add your first note."}: Props) {
   // cards whose full text is shown (Show more / Show less)
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const toggle = (id: string) => setExpanded((now) => {
@@ -60,7 +62,11 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFl
                   <button className="card-title link" type="button" onClick={() => onOpen(n)}>{name}</button>
                 </span>
             </h2>
-              {onFlag && <FlagButtons note={n} busy={flagging === n.id} onFlag={onFlag} onColor={onColor} onArchive={onArchive} />}
+              {onFlag && <FlagButtons note={n} busy={flagging === n.id} onFlag={onFlag} onColor={onColor} onArchive={onArchive}
+                onLabels={onLabels} allLabels={allLabels} />}
+              {(n.labels ?? []).length > 0 && <ul className="label-chips" aria-label={`Labels of ${name}`}>
+                {(n.labels ?? []).map((l) => <li key={l}>{l}</li>)}
+              </ul>}
               {text && <p className="card-text" id={long ? text_id : undefined}>{open ? text : short(text)}</p>}
               {long && <button className="link small more" type="button" aria-expanded={open} aria-controls={text_id}
                 onClick={() => toggle(n.id)}>{open ? "Show less" : "Show more"}</button>}
