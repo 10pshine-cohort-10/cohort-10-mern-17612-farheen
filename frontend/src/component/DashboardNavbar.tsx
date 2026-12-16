@@ -31,14 +31,20 @@ function DashboardNavbar({userName = "", searchQuery, onSearchChange, onNavigate
     const [scrollingUp, setScrollingUp] = useState(false);
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
+    const [phone, setPhone] = useState(false);
     const lastScrollY = useRef(0);
-    const compact = navbar_is_compact(scrollY, hovered, focused, scrollingUp);
+    // on phones the bar is two rows; collapsing would change its height, so it stays open there
+    const compact = !phone && navbar_is_compact(scrollY, hovered, focused, scrollingUp);
 
     useEffect(() => {
         const updateScroll = () => {
             const currentScrollY = window.scrollY;
             setScrollY(currentScrollY);
-            setScrollingUp(currentScrollY < lastScrollY.current);
+            setPhone(window.matchMedia("(max-width: 860px)").matches);
+            // trackpads wobble by a pixel or two; only a real move of 6px or more changes the direction
+            const moved = currentScrollY - lastScrollY.current;
+            if (Math.abs(moved) < 6) return;
+            setScrollingUp(moved < 0);
             lastScrollY.current = currentScrollY;
         };
         // one listener, at most one state update per animation frame
