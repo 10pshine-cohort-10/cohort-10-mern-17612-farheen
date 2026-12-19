@@ -17,11 +17,13 @@ function App() {
   // stable function, so Success does not re-run its /api/me request on every render.
   // old = the token the finished request was sent with. If a different token is stored, the user signed in
   // again since, so keep that session; if none is stored (e.g. another tab logged out), still clear this screen.
-  const logout = useCallback((old: string | null) => {
+  // Every failed request with an old token ends here too, so the message defaults to the expired one; Log out passes "".
+  const logout = useCallback((old: string | null, message = "Your session expired. Please sign in again.") => {
       const now = localStorage.getItem("token");
       if (now && now !== old) return;
       localStorage.removeItem("token");
       setToken("");
+      setNotice(message);
     setScreen("login");
   }, []);
 

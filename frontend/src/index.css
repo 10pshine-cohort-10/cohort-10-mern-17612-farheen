@@ -2028,3 +2028,11 @@ section[aria-label="note view"] .times {
 .label-rename .field-error {
   flex-basis: 100%;
 }
+
+/* shown instead of a blank page after a crash */
+.crash {
+  max-width: 32rem;
+  margin: 20vh auto 0;
+  padding: var(--sp-5);
+  text-align: center;
+}

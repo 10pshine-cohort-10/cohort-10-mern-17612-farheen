@@ -26,7 +26,7 @@ import {read_collapsed, save_collapsed} from "../sidebar_state";
 type User = {id: string; name: string; email: string};
 
 type Props = {
-    onLogout: (old: string | null) => void;
+    onLogout: (old: string | null, message?: string) => void;
 };
 
 function Dashboard({onLogout}: Props) {
@@ -209,7 +209,7 @@ function Dashboard({onLogout}: Props) {
       }
     catch {
     }
-      onLogout(mine);
+      onLogout(mine, "");
   }
 
   const drop = (id: string) => setNotes((list) => (list ?? []).filter((n) => n.id !== id));
@@ -349,8 +349,11 @@ function Dashboard({onLogout}: Props) {
   };
 
   // Labels page: save the kept list, then change every note that has a renamed or deleted label
-  const save_user_labels = async(next: string[]) =>
-    setUserLabels((await api.put<{labels: string[]}>("/api/labels", {labels: next})).data.labels);
+  // starts from the server's list, not ours: ours may have failed to load, and saving it would drop labels no note uses
+  const save_user_labels = async(edit: (all: string[]) => string[]) => {
+    const kept = (await api.get<{labels: string[]}>("/api/labels")).data.labels;
+    setUserLabels((await api.put<{labels: string[]}>("/api/labels", {labels: edit(merge_labels(kept, notes ?? []))})).data.labels);
+  };
 
   async function change_labels(work: () => Promise<void>) {
     setLabelsBusy(true);
@@ -376,14 +379,14 @@ function Dashboard({onLogout}: Props) {
     }
   };
 
-  const create_label = (name: string) => change_labels(() => save_user_labels([...labels_in_use, name]));
+  const create_label = (name: string) => change_labels(() => save_user_labels((all) => [...all, name]));
   const rename_label = (old: string, next: string) => change_labels(async() => {
-    await save_user_labels(labels_in_use.map((l) => (l === old ? next : l)));
+    await save_user_labels((all) => all.map((l) => (l === old ? next : l)));
     await relabel_notes(old, next);
     if (label.toLowerCase() === old.toLowerCase()) setLabel(next);
   });
   const delete_label = (name: string) => change_labels(async() => {
-    await save_user_labels(labels_in_use.filter((l) => l !== name));
+    await save_user_labels((all) => all.filter((l) => l !== name));
     await relabel_notes(name, "");
   });
 
