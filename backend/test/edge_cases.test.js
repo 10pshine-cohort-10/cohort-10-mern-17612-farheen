@@ -56,6 +56,17 @@ describe("edge cases: sign up", () => {
         expect((await fails(() => register(undefined, "ali@b.co", strong, strong)))?.status).to.equal(400);
     });
 
+    it("name and email: no emojis, scripts or only symbols", async () => {
+        for (const bad of ["😀😀", "<script>alert(1)</script>", "Ali 😀", "Ali2", "$$$"]) {
+            expect((await fails(() => register(bad, "ali@b.co", strong, strong)))?.message, bad).to.equal("Name can only have letters, spaces and ' . -");
+        }
+        expect((await fails(() => register("---", "ali@b.co", strong, strong)))?.message).to.equal("Name needs letters");
+        for (const bad of ["😀@b.co", "<script>@b.co", "$$$@b.co", "___@b.co", "ali@😀.com", "\"a\"@b.co"]) {
+            expect((await fails(() => register("Ali", bad, strong, strong)))?.message, bad).to.equal("Email is not valid");
+        }
+        expect(await fails(() => register("فرحین O'Neil-Khan", "first.last+notes@mail.example.co.uk", strong, strong))).to.equal(null);
+    });
+
     it("email: 5 characters fails, 6 is the minimum, 150 is the maximum, 151 fails", async () => {
         expect((await fails(() => register("Ali", "a@b.c", strong, strong)))?.message).to.equal("Email is not valid");
         expect(await fails(() => register("Ali", email_of(6), strong, strong))).to.equal(null);
@@ -130,7 +141,7 @@ describe("edge cases: note fields", () => {
     });
 
     it("title: an emoji counts as one character", () => {
-        expect(note_problem("😀".repeat(200), "")).to.equal("");
+        expect(note_problem("a" + "😀".repeat(199), "")).to.equal("");
         expect(note_problem("😀".repeat(201), "")).to.equal("Title is too long (200 characters max)");
     });
 

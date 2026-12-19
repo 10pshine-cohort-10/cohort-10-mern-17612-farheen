@@ -6,13 +6,14 @@ export const check_name = (v: string) => {
     if (t.length < 2 || t.length > 50) return "Name needs 2 to 50 characters";
     // letters from any language (Urdu, Arabic, ...), spaces, ' . -
     if (!/^[\p{L}\p{M}' .-]+$/u.test(t)) return "Name can only have letters, spaces and ' . -";
+    if (!/\p{L}/u.test(t)) return "Name needs letters";
     return "";
 };
 
 export const check_email = (v: string) => {
     const t = v.trim();
     if (!t) return "Email is required";
-    if (!/^(?=.{6,150}$)[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) return "Enter a valid email, like name@example.com";
+    if (!/^(?=.{6,150}$)[a-z0-9][a-z0-9._%+'-]*@[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i.test(t)) return "Enter a valid email, like name@example.com";
     return "";
 };
 
@@ -63,13 +64,20 @@ export const title_count = (v: string) => {
 };
 
 // a note needs text in its body, a title alone is not enough (same rule as body_problem in the backend)
-export const check_body = (text: string) => (text.replace(/\u200B/g, "").trim() ? "" : "Write something in the note body");
+export const check_body = (text: string) => {
+    if (!text.replace(/\u200B/g, "").trim()) return "Write something in the note body";
+    return /[\p{L}\p{N}]/u.test(text) ? "" : "Write some words in the note body, not only symbols or emojis";
+};
+
+// code that could run in a page; same rule as the backend (services/notes.js)
+const script_re = /<\s*\/?\s*(script|iframe|object|embed|svg|img|link|style|meta)\b|<[^<>]*(\son\w+\s*=|javascript:)/i;
 
 export const check_note = (title: string, content: string) => {
     if (!title.trim() && !content.trim()) return "Write a title or some text first";
     if ([...title.trim()].length > title_max) return `Title is too long (${title_max} characters max)`;
-    // numbers or symbols alone are not a title; it needs a letter (any language) or an emoji
-    if (title.trim() && !/[\p{L}\p{Extended_Pictographic}]/u.test(title)) return "Title needs some text, not only numbers or symbols";
+    // numbers, symbols or emojis alone are not a title; it needs a letter (any language)
+    if (title.trim() && !/\p{L}/u.test(title)) return "Title needs some text, not only numbers, symbols or emojis";
     if ([...content].length > 20000) return "Note is too long (20000 characters max)";
+    if (script_re.test(title) || script_re.test(content)) return "Scripts are not allowed in a note";
     return "";
 };

@@ -25,6 +25,12 @@ describe("edge cases: sign up fields", () => {
         for (const ok of ["Farheen Imam", "O'Neil", "Jean-Luc", "Dr. Ali", "فرحین", "José"]) expect(check_name(ok), ok).to.equal("");
         for (const bad of ["Ali2", "Ali_K", "Ali@"]) expect(check_name(bad), bad).to.equal("Name can only have letters, spaces and ' . -");
         expect(check_name("   ")).to.equal("Name is required");
+        expect(check_name("---")).to.equal("Name needs letters");
+    });
+
+    it("email: no emojis, scripts or only symbols", () => {
+        for (const bad of ["😀@b.co", "<script>@b.co", "$$$@b.co", "___@b.co", "ali@😀.com"]) expect(check_email(bad), bad).to.equal("Enter a valid email, like name@example.com");
+        expect(check_email("First.Last+notes@mail.example.co.uk")).to.equal("");
     });
 
     it("email: 5 fails, 6 is the minimum, 150 the maximum, 151 fails", () => {

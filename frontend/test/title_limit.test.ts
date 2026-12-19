@@ -29,7 +29,7 @@ describe("title limit", () => {
 
 describe("title needs text", () => {
     it("refuses only numbers or symbols, allows numbers beside text and an empty title", () => {
-        for (const bad of ["12345", " 12/12 ", "!!!"]) expect(check_note(bad, "milk"), bad).to.equal("Title needs some text, not only numbers or symbols");
-        for (const ok of ["Budget 2026", "اردو 1", "🎉", ""]) expect(check_note(ok, "milk"), ok).to.equal("");
+        for (const bad of ["12345", " 12/12 ", "!!!", "🎉"]) expect(check_note(bad, "milk"), bad).to.equal("Title needs some text, not only numbers, symbols or emojis");
+        for (const ok of ["Budget 2026", "اردو 1", "Party 🎉", ""]) expect(check_note(ok, "milk"), ok).to.equal("");
     });
 });

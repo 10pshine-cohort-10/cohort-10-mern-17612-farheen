@@ -25,6 +25,15 @@ describe("note body is required", () => {
         expect(problem("", "<b>milk</b>")).to.equal("");
     });
 
+    it("refuses only symbols or emojis, and scripts", () => {
+        for (const bad of ["🎉🎉", "!!!", "&amp;&amp;"]) expect(problem("Note", bad), bad).to.equal("Write some words in the note body, not only symbols or emojis");
+        for (const ok of ["5 &lt; 6", "done 🎉", "JavaScript: the good parts"]) expect(problem("Note", ok), ok).to.equal("");
+        for (const bad of ["<script>alert(1)</script>", "&lt;script&gt;x&lt;/script&gt;", "&lt;img src=x onerror=alert(1)&gt;"]) {
+            expect(problem("Note", bad), bad).to.equal("Scripts are not allowed in a note");
+        }
+        expect(problem("<script>x</script>", "milk")).to.equal("Scripts are not allowed in a note");
+    });
+
     it("checks the title length before the body", () => {
         expect(problem("a".repeat(201), "")).to.equal("Title is too long (200 characters max)");
     });

@@ -54,10 +54,10 @@ describe("update note: save validation", () => {
         expect(requests).to.equal(0);
     });
 
-    it("accepts 200 emoji and rejects 201 by the note length rule", async() => {
+    it("counts each emoji as one: accepts 200 characters, rejects 201 by the note length rule", async() => {
         let requests = 0;
         const send = async() => { requests++; return existingNote; };
-        const accepted = await submit_note(dependencies({title: "😀".repeat(200), content: "", request: send}));
+        const accepted = await submit_note(dependencies({title: "a" + "😀".repeat(199), content: "", request: send}));
         expect(accepted.kind).to.equal("saved");
         expect(requests).to.equal(1);
 

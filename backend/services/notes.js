@@ -1,6 +1,11 @@
 import * as notes from "../data/note.ts";
 import {HttpError} from "../utils/http_error.ts";
 
+// code that could run in a page. The screen already shows it as plain text; this keeps it from being saved at all
+const script_re = /<\s*\/?\s*(script|iframe|object|embed|svg|img|link|style|meta)\b|<[^<>]*(\son\w+\s*=|javascript:)/i;
+/** @param {string} s */
+const has_script = (s) => script_re.test(s.replace(/&lt;/g, "<").replace(/&gt;/g, ">"));
+
 /**
  * @param {string | undefined} title
  * @param {string | undefined} content
@@ -12,9 +17,10 @@ export const note_problem = (title, content) => {
     const t = (title ?? "").trim();
     if (!t && !(content ?? "").trim()) return "Write a title or some text first";
     if ([...t].length > 200) return "Title is too long (200 characters max)";
-    // numbers or symbols alone are not a title; it needs a letter (any language) or an emoji
-    if (t && !/[\p{L}\p{Extended_Pictographic}]/u.test(t)) return "Title needs some text, not only numbers or symbols";
+    // numbers, symbols or emojis alone are not a title; it needs a letter (any language)
+    if (t && !/\p{L}/u.test(t)) return "Title needs some text, not only numbers, symbols or emojis";
     if ([...(content ?? "")].length > 20000) return "Note is too long (20000 characters max)";
+    if (has_script(t) || has_script(content ?? "")) return "Scripts are not allowed in a note";
     return "";
 };
 
@@ -25,7 +31,9 @@ export const note_problem = (title, content) => {
  */
 export const body_problem = (content) => {
     const text = (content ?? "").replace(/<[^>]*>/g, "").replace(/&nbsp;|\u200B/g, " ").trim();
-    return text ? "" : "Write something in the note body";
+    if (!text) return "Write something in the note body";
+    // codes like &amp; are symbols, not letters
+    return /[\p{L}\p{N}]/u.test(text.replace(/&\w+;/g, "")) ? "" : "Write some words in the note body, not only symbols or emojis";
 };
 
 /**

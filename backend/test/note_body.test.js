@@ -47,12 +47,31 @@ describe("note body is required", () => {
     it("refuses a title of only numbers or symbols, on create and edit", async () => {
         const create = sinon.stub(db.Note, "create");
         const update = sinon.stub(db.Note, "findOneAndUpdate");
-        for (const title of ["12345", " 12/12 ", "٣٤", "!!!"]) {
-            expect((await fails(() => add_note("u1", title, "milk")))?.message, title).to.equal("Title needs some text, not only numbers or symbols");
+        for (const title of ["12345", " 12/12 ", "٣٤", "!!!", "🎉"]) {
+            expect((await fails(() => add_note("u1", title, "milk")))?.message, title).to.equal("Title needs some text, not only numbers, symbols or emojis");
             expect((await fails(() => edit_note("u1", "n1", title, undefined)))?.status, title).to.equal(400);
         }
         expect(create.called || update.called).to.equal(false);
-        for (const title of ["Budget 2026", "اردو 1", "🎉", ""]) expect(note_problem(title, "milk"), title).to.equal("");
+        for (const title of ["Budget 2026", "اردو 1", "Party 🎉", ""]) expect(note_problem(title, "milk"), title).to.equal("");
+    });
+
+    it("refuses a body of only symbols or emojis", () => {
+        for (const bad of ["🎉🎉", "!!!", "&amp;&amp;", "<b>***</b>"]) expect(body_problem(bad), bad).to.equal("Write some words in the note body, not only symbols or emojis");
+        for (const ok of ["5 &lt; 6", "0300 1234567", "سلام", "done 🎉"]) expect(body_problem(ok), ok).to.equal("");
+    });
+
+    it("refuses scripts in the title or body, typed or sent as HTML", () => {
+        for (const bad of ["<script>alert(1)</script>", "&lt;script&gt;alert(1)&lt;/script&gt;", "x < SCRIPT src=a>", "<img src=x onerror=alert(1)>",
+            "<b onclick=alert(1)>x</b>", "<a href=\"javascript:alert(1)\">x</a>", "<iframe src=x>"]) {
+            expect(note_problem("Note", bad), bad).to.equal("Scripts are not allowed in a note");
+            expect(note_problem(bad, "milk"), bad).to.equal("Scripts are not allowed in a note");
+        }
+        for (const ok of ["JavaScript: the good parts", "one = 1 and on time = yes", "5 &lt; 6 &amp; 7 &gt; 2", "<mark class=\"hl-pink\">my script</mark>"]) {
+            expect(note_problem("Note", ok), ok).to.equal("");
+        }
+        const start = Date.now();
+        note_problem("Note", "<on ".repeat(5000));
+        expect(Date.now() - start, "a long hostile body is checked quickly").to.be.below(500);
     });
 
     it("does not let an edit empty the body", async () => {

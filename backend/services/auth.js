@@ -10,7 +10,8 @@ import {HttpError} from "../utils/http_error.ts";
  */
 const normal_email = (e) => (typeof e === "string" ? e.trim().toLowerCase() : "");
 const name_re = /^.{2,50}$/;
-const email_re = /^(?=.{6,150}$)[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const name_chars = /^[\p{L}\p{M}' .-]+$/u; // same as check_name in the frontend
+const email_re = /^(?=.{6,150}$)[a-z0-9][a-z0-9._%+'-]*@[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i;
 // strong password: every rule must pass. \p{..} classes so letters and digits from any language count.
 /** @type {[(p: string) => boolean, string][]} */
 const pass_rules = [
@@ -97,6 +98,12 @@ export const sign_out = async(id) => users.bump_ver(id);
 export const register = async(name, email, password, confirm) => {
     if (typeof name !== "string" || !name_re.test(name.trim())) {
         throw new HttpError(400, "Name needs 2 to 50 characters");
+    }
+    if (!name_chars.test(name.trim())) {
+        throw new HttpError(400, "Name can only have letters, spaces and ' . -");
+    }
+    if (!/\p{L}/u.test(name)) {
+        throw new HttpError(400, "Name needs letters");
     }
     if (!email_re.test(normal_email(email))) {
         throw new HttpError(400, "Email is not valid");
