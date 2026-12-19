@@ -68,6 +68,8 @@ export const check_body = (text: string) => (text.replace(/\u200B/g, "").trim() 
 export const check_note = (title: string, content: string) => {
     if (!title.trim() && !content.trim()) return "Write a title or some text first";
     if ([...title.trim()].length > title_max) return `Title is too long (${title_max} characters max)`;
+    // numbers or symbols alone are not a title; it needs a letter (any language) or an emoji
+    if (title.trim() && !/[\p{L}\p{Extended_Pictographic}]/u.test(title)) return "Title needs some text, not only numbers or symbols";
     if ([...content].length > 20000) return "Note is too long (20000 characters max)";
     return "";
 };

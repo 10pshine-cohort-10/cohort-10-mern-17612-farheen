@@ -1,7 +1,7 @@
 import {expect} from "chai";
 import sinon from "sinon";
 import {db} from "../models/index.ts";
-import {add_note, edit_note, body_problem} from "../services/notes.js";
+import {add_note, edit_note, body_problem, note_problem} from "../services/notes.js";
 
 /**
  * what fn threw, or null
@@ -42,6 +42,17 @@ describe("note body is required", () => {
         sinon.stub(db.Note, "create").callsFake(async (/** @type {object} */ d) => /** @type {never} */ ({id: "n1", ...d}));
         expect(await fails(() => add_note("u1", "Groceries", "milk"))).to.equal(null);
         expect(await fails(() => add_note("u1", "", "milk"))).to.equal(null);
+    });
+
+    it("refuses a title of only numbers or symbols, on create and edit", async () => {
+        const create = sinon.stub(db.Note, "create");
+        const update = sinon.stub(db.Note, "findOneAndUpdate");
+        for (const title of ["12345", " 12/12 ", "٣٤", "!!!"]) {
+            expect((await fails(() => add_note("u1", title, "milk")))?.message, title).to.equal("Title needs some text, not only numbers or symbols");
+            expect((await fails(() => edit_note("u1", "n1", title, undefined)))?.status, title).to.equal(400);
+        }
+        expect(create.called || update.called).to.equal(false);
+        for (const title of ["Budget 2026", "اردو 1", "🎉", ""]) expect(note_problem(title, "milk"), title).to.equal("");
     });
 
     it("does not let an edit empty the body", async () => {

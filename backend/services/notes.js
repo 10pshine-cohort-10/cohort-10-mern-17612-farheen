@@ -12,6 +12,8 @@ export const note_problem = (title, content) => {
     const t = (title ?? "").trim();
     if (!t && !(content ?? "").trim()) return "Write a title or some text first";
     if ([...t].length > 200) return "Title is too long (200 characters max)";
+    // numbers or symbols alone are not a title; it needs a letter (any language) or an emoji
+    if (t && !/[\p{L}\p{Extended_Pictographic}]/u.test(t)) return "Title needs some text, not only numbers or symbols";
     if ([...(content ?? "")].length > 20000) return "Note is too long (20000 characters max)";
     return "";
 };
