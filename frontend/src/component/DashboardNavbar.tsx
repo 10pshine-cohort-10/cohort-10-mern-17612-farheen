@@ -73,7 +73,8 @@ function DashboardNavbar({userName = "", searchQuery, onSearchChange, onNavigate
             className={compact ? "topbar compact" : "topbar"}
             onPointerEnter={() => setHovered(true)}
             onPointerLeave={() => setHovered(false)}
-            onFocusCapture={() => setFocused(true)}
+            // a clicked button or list keeps focus; only keyboard focus or the search box may hold the bar open
+            onFocusCapture={(event) => setFocused(event.target.matches(":focus-visible"))}
             onBlurCapture={handleBlur}
         >
             <a className="topbar-brand" href="#notes" onClick={() => (onHome ? onHome() : onNavigate?.("notes"))} aria-label="Quick Notes, go to all notes">
