@@ -1,5 +1,5 @@
 import * as users from "../data/user.ts";
-import {label_max} from "./labels.js";
+import {check_letters, label_max} from "./labels.js";
 import {HttpError} from "../utils/http_error.ts";
 
 export const user_labels_max = 100; // labels one person can keep
@@ -30,13 +30,15 @@ export const clean_user_labels = (body) => {
 /**
  * @param {string} user_id
  * @param {unknown} body
+ * @param {string[]} kept
  * @returns {Promise<string[]>}
  */
-export const save_user_labels = async(user_id, body) => {
+export const save_user_labels = async(user_id, body, kept) => {
     const checked = clean_user_labels(body);
     if ("problem" in checked) {
         throw new HttpError(400, checked.problem);
     }
+    await check_letters(user_id, checked.labels, kept);
     const user = await users.set_labels(user_id, checked.labels);
     if (!user) {
         throw new HttpError(404, "User not found");

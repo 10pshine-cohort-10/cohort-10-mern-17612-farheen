@@ -39,6 +39,10 @@ describe("labels: helpers", () => {
         expect(label_problem("  ", [])).to.equal("Type a label name");
         expect(label_problem("a".repeat(30), [])).to.equal("");
         expect(label_problem("a".repeat(31), [])).to.equal("A label can have at most 30 characters");
+        for (const bad of ["Work 2", "#work", "a-b", "<script>alert(1)</script>"]) {
+            expect(label_problem(bad, []), bad).to.equal("Use only letters and spaces in a label");
+        }
+        expect(label_problem("اردو", [])).to.equal("");
         expect(label_problem("WORK", ["work"])).to.equal("This note already has that label");
         expect(label_problem("new", Array.from({length: 10}, (_, i) => `l${i}`))).to.equal("A note can have at most 10 labels");
     });

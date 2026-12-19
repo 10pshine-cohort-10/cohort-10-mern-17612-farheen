@@ -35,6 +35,9 @@ describe("labels page: helpers", () => {
         expect(page_label_problem("WORK", ["Work"])).to.equal("That label already exists");
         expect(page_label_problem("work", ["Work"], "Work")).to.equal("");
         expect(page_label_problem("Travel", ["Work"])).to.equal("");
+        expect(page_label_problem("<b>x</b>", [])).to.equal("Use only letters and spaces in a label");
+        expect(page_label_problem("2025", ["2025"], "2025")).to.equal("");
+        expect(page_label_problem("2026", ["2025"], "2025")).to.equal("Use only letters and spaces in a label");
     });
 });
 

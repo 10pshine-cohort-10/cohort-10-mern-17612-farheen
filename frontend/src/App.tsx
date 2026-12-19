@@ -1,4 +1,4 @@
-import {useCallback, useState} from "react";
+import {useCallback, useEffect, useState} from "react";
 import Login from "./component/Login.tsx";
 import Signup from "./component/Signup.tsx";
 import Forgot from "./component/Forgot.tsx";
@@ -26,6 +26,15 @@ function App() {
       setNotice(message);
     setScreen("login");
   }, []);
+
+  // tabs share one token. If another tab signs in, this one would save the old user's data under the new account, so start over
+  useEffect(() => {
+      const other_tab = (e: StorageEvent) => {
+          if (e.key === "token" && e.newValue && e.newValue !== token) window.location.reload();
+      };
+      window.addEventListener("storage", other_tab);
+      return () => window.removeEventListener("storage", other_tab);
+  }, [token]);
 
   if (token) {
       return <Dashboard onLogout={logout} />;

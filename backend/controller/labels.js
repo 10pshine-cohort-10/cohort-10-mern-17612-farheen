@@ -17,7 +17,7 @@ const show = (n) => ({id: n.id, labels: [...(n.labels ?? [])]});
  * @returns {Promise<void>}
  */
 export const set_labels = async(req, res) => {
-    const note = await labels.set_labels(req.user.id, req.params.id, req.body);
+    const note = await labels.set_labels(req.user.id, req.params.id, req.body, req.user.labels ?? []);
     log.info({userId: req.user.id, noteId: note.id}, "Note labels updated");
     res.json(show(note));
 };

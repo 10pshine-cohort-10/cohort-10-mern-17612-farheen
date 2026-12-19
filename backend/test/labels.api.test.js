@@ -75,7 +75,7 @@ describe("note labels API", () => {
 
     it("accepts 30 characters and 10 labels, the limits", async () => {
         stub_update();
-        const ten = Array.from({length: 10}, (_, i) => `l${i}`);
+        const ten = Array.from({length: 10}, (_, i) => "l".repeat(i + 1));
         expect((await call("PATCH", `/api/notes/${note_id}/labels`, {labels: ["a".repeat(30)]})).status).to.equal(200);
         expect((await call("PATCH", `/api/notes/${note_id}/labels`, {labels: ten})).status).to.equal(200);
     });
@@ -96,6 +96,16 @@ describe("note labels API", () => {
         for (const [body, message] of cases) {
             const res = await call("PATCH", `/api/notes/${note_id}/labels`, body);
             expect(res, JSON.stringify(body)).to.deep.equal({status: 400, body: {message}});
+        }
+        expect(update.called).to.equal(false);
+    });
+
+    it("refuses a new label with numbers, symbols or a script", async () => {
+        const update = stub_update();
+        sinon.stub(db.Note, "find").resolves(/** @type {never} */ ([]));
+        for (const label of ["Work2", "#work", "<script>alert(1)</script>"]) {
+            const res = await call("PATCH", `/api/notes/${note_id}/labels`, {labels: [label]});
+            expect(res, label).to.deep.equal({status: 400, body: {message: "Use only letters and spaces in a label"}});
         }
         expect(update.called).to.equal(false);
     });

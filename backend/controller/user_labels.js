@@ -20,7 +20,7 @@ export const get_user_labels = (req, res) => {
  * @returns {Promise<void>}
  */
 export const put_user_labels = async(req, res) => {
-    const labels = await user_labels.save_user_labels(req.user.id, req.body);
+    const labels = await user_labels.save_user_labels(req.user.id, req.body, req.user.labels ?? []);
     log.info({userId: req.user.id, count: labels.length}, "User labels updated");
     res.json({labels});
 };

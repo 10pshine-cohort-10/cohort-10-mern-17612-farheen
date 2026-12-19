@@ -4,6 +4,9 @@ import type {Note} from "./api";
 export const label_max = 30;
 export const labels_max = 10;
 
+const letters = /^[\p{L}\p{M} ]+$/u; // any language; no digits, symbols or tags
+const letters_msg = "Use only letters and spaces in a label";
+
 export type LabelsView = {id: string; labels: string[]};
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -33,6 +36,7 @@ export const label_problem = (label: string, current: string[]) => {
     const t = label.trim();
     if (!t) return "Type a label name";
     if ([...t].length > label_max) return `A label can have at most ${label_max} characters`;
+    if (!letters.test(t)) return letters_msg;
     if (current.some((l) => same(l, t))) return "This note already has that label";
     if (current.length >= labels_max) return `A note can have at most ${labels_max} labels`;
     return "";
@@ -65,6 +69,7 @@ export const page_label_problem = (name: string, existing: string[], except = ""
     const t = name.trim();
     if (!t) return "Type a label name";
     if ([...t].length > label_max) return `A label can have at most ${label_max} characters`;
+    if (!letters.test(t) && t !== except) return letters_msg; // an old label may keep its name
     if (existing.some((l) => same(l, t) && !same(l, except))) return "That label already exists";
     return "";
 };

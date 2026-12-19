@@ -28,16 +28,36 @@ export const clean_labels = (body) => {
     return {labels};
 };
 
+const letters = /^[\p{L}\p{M} ]+$/u; // any language, no digits, symbols or tags
+
+/**
+ * refuses new labels with anything but letters and spaces; ones this person already has keep working
+ * @param {string} user_id
+ * @param {string[]} labels
+ * @param {string[]} kept the person's own label list
+ * @returns {Promise<void>}
+ */
+export const check_letters = async(user_id, labels, kept) => {
+    const odd = labels.filter((l) => !letters.test(l) && !kept.includes(l));
+    if (!odd.length) return;
+    const used = (await notes.list_labels(user_id)).flatMap((n) => n.labels ?? []);
+    if (odd.some((l) => !used.includes(l))) {
+        throw new HttpError(400, "Use only letters and spaces in a label");
+    }
+};
+
 /**
  * @param {string} user_id
  * @param {string} id
  * @param {unknown} body
+ * @param {string[]} kept
  */
-export const set_labels = async(user_id, id, body) => {
+export const set_labels = async(user_id, id, body, kept) => {
     const checked = clean_labels(body);
     if ("problem" in checked) {
         throw new HttpError(400, checked.problem);
     }
+    await check_letters(user_id, checked.labels, kept);
     const note = await notes.change_labels(user_id, id, checked.labels);
     if (!note) {
         throw new HttpError(404, "Note not found");

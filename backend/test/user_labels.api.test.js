@@ -72,7 +72,7 @@ describe("user labels API (Labels page)", () => {
     it("accepts 30 characters and 100 labels, the limits", async () => {
         stub_save();
         expect((await call("PUT", "/api/labels", {labels: ["a".repeat(30)]})).status).to.equal(200);
-        expect((await call("PUT", "/api/labels", {labels: Array.from({length: 100}, (_, i) => `l${i}`)})).status).to.equal(200);
+        expect((await call("PUT", "/api/labels", {labels: Array.from({length: 100}, (_, i) => "a".repeat(i % 10 + 1) + "b".repeat(Math.floor(i / 10) + 1))})).status).to.equal(200);
     });
 
     it("rejects invalid lists with 400 and saves nothing", async () => {
@@ -91,6 +91,26 @@ describe("user labels API (Labels page)", () => {
             expect(res, JSON.stringify(body)).to.deep.equal({status: 400, body: {message}});
         }
         expect(save.called).to.equal(false);
+    });
+
+    it("takes only letters and spaces in a new label, and no scripts", async () => {
+        const save = stub_save();
+        sinon.stub(db.Note, "find").resolves(/** @type {never} */ ([]));
+        for (const label of ["Work 2", "123", "C++", "a_b", "a.b", "<script>alert(1)</script>", "😀"]) {
+            const res = await call("PUT", "/api/labels", {labels: ["Work", label]});
+            expect(res, label).to.deep.equal({status: 400, body: {message: "Use only letters and spaces in a label"}});
+        }
+        expect(save.called).to.equal(false);
+        expect((await call("PUT", "/api/labels", {labels: ["To do", "اردو", "Café"]})).status).to.equal(200);
+    });
+
+    it("keeps old labels that have numbers, from the list or from a note", async () => {
+        stub_save();
+        sinon.stub(db.Note, "find").resolves(/** @type {never} */ ([{id: "a", labels: ["2025"]}]));
+        owner.labels.push("Q4");
+        const res = await call("PUT", "/api/labels", {labels: ["Q4", "2025", "Travel"]});
+        owner.labels.pop();
+        expect(res).to.deep.equal({status: 200, body: {labels: ["Q4", "2025", "Travel"]}});
     });
 
     it("needs a login", async () => {

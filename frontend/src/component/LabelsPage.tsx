@@ -7,7 +7,7 @@ type Props = {
     count: (label: string) => number;
     busy?: boolean;
     error?: string;
-    onCreate: (name: string) => void;
+    onCreate: (name: string) => void | Promise<boolean>;
     onRename: (old: string, next: string) => void;
     onDelete: (name: string) => void;
     onBack: () => void;
@@ -22,13 +22,13 @@ function LabelsPage({labels, count, busy = false, error = "", onCreate, onRename
     const [rename_problem, setRenameProblem] = useState("");
     const [removing, setRemoving] = useState("");
 
-    const create = (e: FormEvent) => {
+    const create = async(e: FormEvent) => {
         e.preventDefault();
         const bad = page_label_problem(draft, labels);
         setProblem(bad);
         if (bad) return;
-        onCreate(draft.trim());
-        setDraft("");
+        // keep the typed name when saving failed, so it can be tried again
+        if (await onCreate(draft.trim()) !== false) setDraft("");
     };
 
     const save_rename = (e: FormEvent) => {

@@ -361,9 +361,11 @@ function Dashboard({onLogout}: Props) {
     const mine = localStorage.getItem("token");
     try {
       await work();
+      return true;
     }
     catch (err) {
       setLabelsMsg(read_error(error_status(err), error_message(err), mine, onLogout));
+      return false;
     }
     finally {
       setLabelsBusy(false);
