@@ -57,10 +57,11 @@ export function sanitize(input: string): string {
     return (out + escape_text(html.slice(last))).replace(/<(mark|span)( class="[a-z -]*")?><\/\1>/g, "");
 }
 
-// formatted only when it has tags and every tag is one we write; anything else shows as plain text
+// written by the editor when every tag is one we write; anything else shows as plain text.
+// The editor escapes & < > even in a note with no formatting ("a &amp; b"), so those codes count too.
 export function is_rich(content = ""): boolean {
     const tags = [...content.matchAll(tag_re)];
-    return tags.length > 0 && tags.every((m) => allowed.has(m[2].toLowerCase()));
+    return (tags.length > 0 || /&(amp|lt|gt|nbsp);/.test(content)) && tags.every((m) => allowed.has(m[2].toLowerCase()));
 }
 
 const decode = (s: string) => s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
