@@ -58,10 +58,10 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
         <EditorActions busy={busy} isEditing={!!note} onCancel={onCancel} />
 
         <input className="title-input" aria-label="Note title" placeholder="Untitled"
-            value={title} onChange={(e) => setTitle(e.target.value)} disabled={busy}
+            value={title} onChange={(e) => { setMsg(""); setTitle(e.target.value); }} readOnly={busy}
             aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
         <textarea className="body-input" aria-label="Note text" placeholder="Start writing..." rows={12}
-            value={body} onChange={(e) => setBody(e.target.value)} disabled={busy}
+            value={body} onChange={(e) => { setMsg(""); setBody(e.target.value); }} readOnly={busy}
             aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
         <p className="field-error" id="note-error">{shown}</p>
 

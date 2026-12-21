@@ -5,6 +5,7 @@ type Props = {
     msg: string;
     deleting: string;
     onOpen: (note: Note) => void;
+    onEdit: (note: Note) => void;
     onDelete: (note: Note) => void;
 };
 
@@ -15,7 +16,7 @@ const short = (s: string) => {
   return c.length > 160 ? `${c.slice(0, 160).join("").trimEnd()}...` : s;
 };
 
-function NoteList({notes, msg, deleting, onOpen, onDelete}: Props) {
+function NoteList({notes, msg, deleting, onOpen, onEdit, onDelete}: Props) {
   if (notes === null) {
     return msg ? <p className="error" role="alert">{msg}</p> : <p className="empty">Loading your notes...</p>;
   }
@@ -37,7 +38,7 @@ function NoteList({notes, msg, deleting, onOpen, onDelete}: Props) {
                 <div className="row">
                     <time className="meta" dateTime={n.updatedAt}>{when(n.updatedAt)}</time>
                   <div className="card-links">
-                      <button className="link small" type="button" onClick={() => onOpen(n)} aria-label={`Edit ${name}`}>Edit</button>
+                      <button className="link small" type="button" onClick={() => onEdit(n)} aria-label={`Edit ${name}`}>Edit</button>
                     <button className="link small" type="button" onClick={() => onDelete(n)} disabled={!!deleting}
                       aria-label={`Remove ${name}`}>{deleting === n.id ? "Removing..." : "Remove"}</button>
                   </div>
