@@ -1,6 +1,7 @@
 import {expect} from "chai";
 import sinon from "sinon";
 import express from "express";
+import jwt from "jsonwebtoken";
 import {io as connect} from "socket.io-client";
 import {db} from "../models/index.ts";
 import router from "../router/index.js";
@@ -75,9 +76,18 @@ describe("live updates (Socket.IO)", () => {
 
     it("log out closes the user's live connections", async () => {
         sinon.stub(db.User, "updateOne").resolves(/** @type {never} */ ({}));
-        const {s} = await page(make_token(ali));
-        const closed = new Promise((ok) => s.on("disconnect", ok));
-        await post("/logout", {});
-        expect(await closed).to.equal("io server disconnect");
+        for (const path of ["/logout", "/LogOut/"]) { // Express takes both
+            const {s} = await page(make_token(ali));
+            const closed = new Promise((ok) => s.on("disconnect", ok));
+            await post(path, {});
+            expect(await closed, path).to.equal("io server disconnect");
+        }
+    });
+
+    it("closes a page's connection when its token expires", async () => {
+        const token = jwt.sign({id: ali.id, ver: 0}, /** @type {string} */ (process.env.JWT_SECRET), {expiresIn: 1});
+        const {s, result} = await page(token);
+        expect(result).to.equal("connected");
+        expect(await new Promise((ok) => s.on("disconnect", ok))).to.equal("io server disconnect");
     });
 });

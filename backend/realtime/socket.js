@@ -1,6 +1,6 @@
 import {Server} from "socket.io";
 import log from "../config/log.js";
-import {read_user} from "../services/auth.js";
+import {read_token, read_user} from "../services/auth.js";
 
 /** @type {Server | null} */
 let io = null;
@@ -20,6 +20,7 @@ export const start_realtime = (server) => {
             // same check as the REST API, so a logged out or forged token gets no updates
             const user = await read_user(socket.handshake.auth.token);
             socket.data.user_id = user.id;
+            socket.data.ends = read_token(socket.handshake.auth.token).exp * 1000;
             next();
         }
         catch {
@@ -28,6 +29,9 @@ export const start_realtime = (server) => {
     });
     io.on("connection", (socket) => {
         void socket.join(room(socket.data.user_id));
+        // the updates stop when the token expires, like the REST API
+        const timer = setTimeout(() => socket.disconnect(true), socket.data.ends - Date.now());
+        socket.on("disconnect", () => clearTimeout(timer));
         log.info({userId: socket.data.user_id}, "Live updates connected");
     });
     return io;
@@ -45,7 +49,7 @@ export const tell_changes = (req, res, next) => {
         res.on("finish", () => {
             if (!io || !req.user || res.statusCode >= 400) return;
             const pages = io.in(room(req.user.id));
-            if (req.path === "/logout") pages.disconnectSockets(true); // the old tokens stopped working
+            if (/^\/logout\/?$/i.test(req.path)) pages.disconnectSockets(true); // the old tokens stopped working
             else pages.emit("notes:changed");
         });
     }
