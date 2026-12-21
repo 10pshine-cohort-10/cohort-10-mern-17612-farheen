@@ -21,7 +21,7 @@ describe("create note", () => {
         expect(note_problem(invalid_title, "x")).to.equal("Title must be text");
         expect(note_problem("x", invalid_content)).to.equal("Content must be text");
         expect(note_problem("a".repeat(201), "")).to.equal("Title is too long (200 characters max)");
-        expect(note_problem("\u{1F600}".repeat(200), "")).to.equal("");
+        expect(note_problem("a" + "\u{1F600}".repeat(199), "")).to.equal("");
         expect(note_problem("x", "a".repeat(20001))).to.equal("Note is too long (20000 characters max)");
     });
 
