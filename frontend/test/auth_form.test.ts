@@ -52,3 +52,10 @@ describe("auth forms: field messages", () => {
         expect(html).to.contain('<p class="field-error ok" id="email-error"></p>');
     });
 });
+
+describe("name length", () => {
+    it("counts a rare letter as one character, like the backend", () => {
+        expect(check_name("\u{10400}".repeat(20))).to.equal("");
+        expect(check_name("\u{10400}".repeat(21))).to.equal("Name needs 2 to 20 characters");
+    });
+});

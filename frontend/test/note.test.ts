@@ -24,6 +24,11 @@ describe("create note: check_note", () => {
         expect(check_note("x", "a".repeat(20001))).to.equal("Note is too long (20000 characters max)");
     });
 
+    it("allows < in plain text but refuses code in a real tag", () => {
+        expect(check_note("x", "a < b; oncall = 1")).to.equal("");
+        expect(check_note("x", '<a title="<" onclick=alert(1)>x</a>')).to.equal("Scripts are not allowed in a note");
+    });
+
     it("counts an emoji as one character, like the backend", () => {
         expect(check_note("a" + "\u{1F600}".repeat(199), "")).to.equal("");
         expect(check_note("\u{1F600}".repeat(201), "")).to.equal("Title is too long (200 characters max)");

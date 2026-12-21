@@ -3,12 +3,12 @@
 export const name_max = 20;
 export const email_max = 150;
 // too long is shown while typing, before the field is left
-export const too_long = (v: string, max: number) => v.trim().length > max;
+export const too_long = (v: string, max: number) => [...v.trim()].length > max;
 
 export const check_name = (v: string) => {
     const t = v.trim();
     if (!t) return "Name is required";
-    if (t.length < 2 || too_long(t, name_max)) return `Name needs 2 to ${name_max} characters`;
+    if ([...t].length < 2 || too_long(t, name_max)) return `Name needs 2 to ${name_max} characters`;
     // letters from any language (Urdu, Arabic, ...), spaces, ' . -
     if (!/^[\p{L}\p{M}' .-]+$/u.test(t)) return "Name can only have letters, spaces and ' . -";
     if (!/\p{L}/u.test(t)) return "Name needs letters";
@@ -78,7 +78,9 @@ export const check_body = (text: string) => {
 // code that could run in a page; same rule as the backend (services/notes.js)
 const code_tags = /^<[\s/]*(script|iframe|object|embed|svg|img|link|style|meta)\b/i;
 const code_attrs = /\son\w+\s*=|javascript:/i;
-const has_script = (s: string) => (s.match(/<[^<>]*/g) ?? []).some((tag) => code_tags.test(tag) || code_attrs.test(tag));
+const real_tags = /<\/?[a-z][^>]*/gi; // a letter right after <, so "a < b; once = 1" is just text
+const has_script = (s: string) => (s.match(/<[^<>]*/g) ?? []).some((tag) => code_tags.test(tag))
+    || (s.match(real_tags) ?? []).some((tag) => code_attrs.test(tag));
 
 export const check_note = (title: string, content: string) => {
     if (!title.trim() && !content.trim()) return "Write a title or some text first";
