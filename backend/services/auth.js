@@ -9,7 +9,7 @@ import {HttpError} from "../utils/http_error.ts";
  * @returns {string}
  */
 const normal_email = (e) => (typeof e === "string" ? e.trim().toLowerCase() : "");
-const name_re = /^.{2,20}$/;
+const name_re = /^.{2,20}$/u;
 const name_chars = /^[\p{L}\p{M}' .-]+$/u; // same as check_name in the frontend
 const email_max = 150;
 /** @param {unknown} email */

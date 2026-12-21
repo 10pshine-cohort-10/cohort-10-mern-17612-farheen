@@ -23,8 +23,8 @@ export const clean_labels = (body) => {
         if (!label) return {problem: "A label cannot be empty"};
         if ([...label].length > label_max) return {problem: `A label can have at most ${label_max} characters`};
         if (!labels.some((l) => l.toLowerCase() === label.toLowerCase())) labels.push(label);
+        if (labels.length > labels_max) return {problem: `A note can have at most ${labels_max} labels`}; // here, so a huge list stops early
     }
-    if (labels.length > labels_max) return {problem: `A note can have at most ${labels_max} labels`};
     return {labels};
 };
 

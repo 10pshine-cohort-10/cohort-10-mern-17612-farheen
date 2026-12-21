@@ -4,6 +4,8 @@ import {db} from "../models/index.ts";
 import {register, sign_in, password_problem} from "../services/auth.js";
 import {note_problem, edit_note, one_note, delete_note} from "../services/notes.js";
 import {flags_problem} from "../services/flags.js";
+import {clean_labels} from "../services/labels.js";
+import {clean_user_labels} from "../services/user_labels.js";
 import {check_token} from "../middleware/auth.js";
 import {limit} from "../middleware/limit.js";
 import handle_err from "../middleware/err.js";
@@ -47,6 +49,9 @@ describe("edge cases: sign up", () => {
         expect(await fails(() => register("Al", "ali@b.co", strong, strong))).to.equal(null);
         expect(await fails(() => register("a".repeat(20), "ali@b.co", strong, strong))).to.equal(null);
         expect((await fails(() => register("a".repeat(21), "ali@b.co", strong, strong)))?.status).to.equal(400);
+        // a rare letter takes two units in JavaScript but counts as one character
+        expect(await fails(() => register("\u{10400}".repeat(20), "ali@b.co", strong, strong))).to.equal(null);
+        expect((await fails(() => register("\u{10400}".repeat(21), "ali@b.co", strong, strong)))?.status).to.equal(400);
     });
 
     it("name: outer spaces do not count, blank and non-text names fail", async () => {
@@ -243,6 +248,17 @@ describe("edge cases: rate limit", () => {
         expect(await run(mw, {ip: "2.2.2.2", path: "/login"})).to.equal(undefined);
         expect(await run(mw, {ip: "3.3.3.3", path: "/login"})).to.equal(undefined);
         expect((await run(mw, {ip: "2.2.2.2", path: "/login"}))?.status).to.equal(429);
+    });
+});
+
+describe("edge cases: long lists", () => {
+    it("stops early on a huge list of labels", () => {
+        const labels = Array.from({length: 20000}, (_, i) => `label ${i}`);
+        const start = Date.now();
+        expect(clean_user_labels({labels})).to.deep.equal({problem: "You can keep at most 100 labels"});
+        expect(clean_labels({labels})).to.deep.equal({problem: "A note can have at most 10 labels"});
+        expect(Date.now() - start).to.be.below(500);
+        expect(clean_labels({labels: Array.from({length: 50}, () => "Work")})).to.deep.equal({labels: ["Work"]});
     });
 });
 
