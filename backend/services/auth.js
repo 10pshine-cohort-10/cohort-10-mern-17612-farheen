@@ -11,6 +11,11 @@ import {HttpError} from "../utils/http_error.ts";
 const normal_email = (e) => (typeof e === "string" ? e.trim().toLowerCase() : "");
 const name_re = /^.{2,50}$/;
 const name_chars = /^[\p{L}\p{M}' .-]+$/u; // same as check_name in the frontend
+const email_max = 150;
+/** @param {unknown} email */
+const check_email_length = (email) => {
+    if (normal_email(email).length > email_max) throw new HttpError(400, `Email is too long (${email_max} characters max)`);
+};
 const email_re = /^(?=.{6,150}$)[a-z0-9][a-z0-9._%+'-]*@[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i;
 // strong password: every rule must pass. \p{..} classes so letters and digits from any language count.
 /** @type {[(p: string) => boolean, string][]} */
@@ -105,6 +110,7 @@ export const register = async(name, email, password, confirm) => {
     if (!/\p{L}/u.test(name)) {
         throw new HttpError(400, "Name needs letters");
     }
+    check_email_length(email);
     if (!email_re.test(normal_email(email))) {
         throw new HttpError(400, "Email is not valid");
     }
@@ -135,6 +141,7 @@ export const sign_in = async(email, password) => {
     if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
         throw new HttpError(400, "Email and password are needed");
     }
+    check_email_length(email);
 
     const user = await users.find_by_email(normal_email(email));
     const good = user && await bcrypt.compare(password, user.password);

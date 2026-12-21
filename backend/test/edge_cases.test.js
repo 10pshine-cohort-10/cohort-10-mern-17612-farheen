@@ -71,7 +71,9 @@ describe("edge cases: sign up", () => {
         expect((await fails(() => register("Ali", "a@b.c", strong, strong)))?.message).to.equal("Email is not valid");
         expect(await fails(() => register("Ali", email_of(6), strong, strong))).to.equal(null);
         expect(await fails(() => register("Ali", email_of(150), strong, strong))).to.equal(null);
-        expect((await fails(() => register("Ali", email_of(151), strong, strong)))?.message).to.equal("Email is not valid");
+        expect((await fails(() => register("Ali", email_of(151), strong, strong)))?.message).to.equal("Email is too long (150 characters max)");
+        expect((await fails(() => sign_in(email_of(151), strong)))?.message).to.equal("Email is too long (150 characters max)");
+        expect((await fails(() => sign_in(email_of(150), strong)))?.message).to.equal("Wrong email or password");
     });
 
     it("email: bad formats fail, spaces and capitals are cleaned before saving", async () => {

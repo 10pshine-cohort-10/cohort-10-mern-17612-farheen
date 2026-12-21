@@ -1,6 +1,6 @@
 import {expect} from "chai";
 import type {Note} from "../src/api";
-import {check_name, check_email, check_pass, check_confirm, check_filled, check_note, clip_title, title_count, title_max, pass_strength} from "../src/validate.ts";
+import {check_name, check_email, check_pass, check_confirm, check_filled, check_note, clip_title, email_max, too_long, title_count, title_max, pass_strength} from "../src/validate.ts";
 import {sanitize, to_plain, is_rich, plain_to_html} from "../src/rich_text.ts";
 import {sort_notes, group_by_day, day_label, sort_options} from "../src/note_time.ts";
 import {order_notes, with_flags} from "../src/note_flags.ts";
@@ -37,7 +37,9 @@ describe("edge cases: sign up fields", () => {
         expect(check_email("a@b.c")).to.equal("Enter a valid email, like name@example.com");
         expect(check_email(email_of(6))).to.equal("");
         expect(check_email(email_of(150))).to.equal("");
-        expect(check_email(email_of(151))).to.equal("Enter a valid email, like name@example.com");
+        expect(check_email(email_of(151))).to.equal("Email is too long (150 characters max)");
+        expect(too_long(email_of(150), email_max)).to.equal(false);
+        expect(too_long(email_of(151), email_max)).to.equal(true);
         expect(check_email("  ali@b.co  ")).to.equal("");
         expect(check_email("")).to.equal("Email is required");
     });

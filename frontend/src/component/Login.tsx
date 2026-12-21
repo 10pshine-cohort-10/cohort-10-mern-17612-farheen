@@ -2,7 +2,7 @@ import {useState, type FormEvent} from "react";
 import {api, error_message} from "../api";
 import AuthLayout from "./AuthLayout.tsx";
 import Field from "./Field.tsx";
-import {check_email, check_filled} from "../validate.ts";
+import {check_email, check_filled, email_max, too_long} from "../validate.ts";
 
 type Props = {
   notice: string;
@@ -21,7 +21,7 @@ function Login({notice, onLogin, goSignup, goForgot}: Props) {
 
   const errors = {email: check_email(form.email), pass: check_login_pass(form.pass)};
   // a field shows its error once the user has left it, then updates live while they type
-  const shown = (k: keyof typeof errors) => (touched[k] ? errors[k] : "");
+  const shown = (k: keyof typeof errors) => (touched[k] || (k === "email" && too_long(form.email, email_max)) ? errors[k] : "");
     const set = (k: keyof typeof form) => (v: string) => setForm({...form, [k]: v});
   const leave = (k: keyof typeof touched) => () => setTouched({...touched, [k]: true});
 

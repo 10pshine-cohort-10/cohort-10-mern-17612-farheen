@@ -1,9 +1,14 @@
 // each check returns an error message, or "" when the value is fine. Same limits as the backend.
 
+export const name_max = 50;
+export const email_max = 150;
+// too long is shown while typing, before the field is left
+export const too_long = (v: string, max: number) => v.trim().length > max;
+
 export const check_name = (v: string) => {
     const t = v.trim();
     if (!t) return "Name is required";
-    if (t.length < 2 || t.length > 50) return "Name needs 2 to 50 characters";
+    if (t.length < 2 || too_long(t, name_max)) return "Name needs 2 to 50 characters";
     // letters from any language (Urdu, Arabic, ...), spaces, ' . -
     if (!/^[\p{L}\p{M}' .-]+$/u.test(t)) return "Name can only have letters, spaces and ' . -";
     if (!/\p{L}/u.test(t)) return "Name needs letters";
@@ -13,6 +18,7 @@ export const check_name = (v: string) => {
 export const check_email = (v: string) => {
     const t = v.trim();
     if (!t) return "Email is required";
+    if (too_long(t, email_max)) return `Email is too long (${email_max} characters max)`;
     if (!/^(?=.{6,150}$)[a-z0-9][a-z0-9._%+'-]*@[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i.test(t)) return "Enter a valid email, like name@example.com";
     return "";
 };
