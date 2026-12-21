@@ -19,7 +19,7 @@ Cohort 10 MERN (NodeJS + ReactJS) assignment by Farheen Imam.
 | ✅ | **Database** | Users, notes and labels are stored in **MongoDB** with Mongoose. The description asks for MySQL or PostgreSQL; MongoDB is used because this is the MERN version. |
 | ✅ | **Exception handling** | One global error middleware gives clear messages to the user and logs the error with Pino |
 | ✅ | **Unit testing** | Mocha and Chai on the backend, Jest on the frontend. Controllers, services and the data layer are tested. |
-| ✅ | **SonarQube integration** | SonarQube Cloud analysis, with the JavaScript/TypeScript rules also running locally in ESLint |
+| ✅ | **SonarQube integration** | SonarQube Cloud analysis, with the JavaScript/TypeScript rules also running locally in ESLint. [See the report](https://sonarcloud.io/project/overview?id=quick-note_quick-note) |
 | ✅ | **React.js frontend** | A responsive dashboard with the notes, user profile and note details |
 | ✅ | **Git version control** | Feature branches, pull requests and merges |
 | ✅ | **Node.js backend** | Create, read, update and delete APIs with Express |
@@ -174,4 +174,4 @@ $env:SONAR_TOKEN = "<your token>"
 pnpm sonar
 ```
 
-The report: https://sonarcloud.io/project/overview?id=quick-note_quick-note
+**[See the SonarQube report](https://sonarcloud.io/project/overview?id=quick-note_quick-note)**. It is public, so no account is needed.
