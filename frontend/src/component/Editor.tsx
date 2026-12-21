@@ -5,7 +5,7 @@ import {title_class, type TitleStyleView} from "../note_title_style.ts";
 import {submit_note} from "../note_submit.ts";
 import EditorActions, {EditorNotice} from "./EditorActions.tsx";
 import FormatToolbar from "./FormatToolbar.tsx";
-import {active_formats, is_rich, plain_to_html, run_action, sanitize, to_plain,
+import {active_formats, drop_spare_line, is_rich, plain_to_html, run_action, sanitize, to_plain,
     type FormatAction, type FormatContext, type HighlightColor, type FontSize, type TextColor} from "../rich_text.ts";
 
 type Props = {
@@ -16,6 +16,17 @@ type Props = {
 };
 
 const start_html = (content = "") => (is_rich(content) ? sanitize(content) : plain_to_html(content));
+
+const empty_line = () => {
+    const line = document.createElement("div");
+    line.appendChild(document.createElement("br"));
+    return line;
+};
+
+// a code block at the very end leaves nowhere to click for normal text, so keep a line under it
+const keep_line_after_code = (box: HTMLElement | null) => {
+    if (box?.lastElementChild?.tagName === "PRE" && box.lastElementChild === box.lastChild) box.append(empty_line());
+};
 
 function Editor({note, onSave, onCancel, onExpired}: Props) {
     const [title, setTitle] = useState(note?.title ?? "");
@@ -35,6 +46,7 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
   // the editable box is filled once; after that the browser owns its content and onInput copies it out
   useEffect(() => {
       if (box.current) box.current.innerHTML = start_html(note?.content);
+      keep_line_after_code(box.current);
   }, [note]);
 
   // tags from the selection up to the editable box, innermost first
@@ -72,7 +84,8 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
 
   const read_box = () => {
       setMsg("");
-      setBody(sanitize(box.current?.innerHTML ?? ""));
+      keep_line_after_code(box.current);
+      setBody(drop_spare_line(sanitize(box.current?.innerHTML ?? "")));
       refresh();
   };
 
@@ -158,9 +171,10 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
           else if (block.lastChild?.nodeType === Node.TEXT_NODE) block.lastChild.textContent = (block.lastChild.textContent ?? "").replace(/\n$/, "");
       }
       e.preventDefault();
-      const line = document.createElement("div");
-      line.appendChild(document.createElement("br"));
-      block.after(line);
+      // use the empty line already under the block, if there is one
+      const next = block.nextElementSibling;
+      const line = next?.tagName === "DIV" && !next.textContent ? next : empty_line();
+      if (line !== next) block.after(line);
       sel.collapse(line, 0);
       read_box();
   };

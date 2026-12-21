@@ -79,6 +79,9 @@ export function to_plain(content = ""): string {
     return decode(text).replace(/\n{3,}/g, "\n\n").trim();
 }
 
+// the editor keeps an empty line under a last code block to type on; unused, it is not part of the note
+export const drop_spare_line = (html: string) => html.replace(/<\/pre>(<div><br><\/div>)+$/, "</pre>");
+
 // an old plain note opened in the editor: keep its text and line breaks
 export function plain_to_html(text: string): string {
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
