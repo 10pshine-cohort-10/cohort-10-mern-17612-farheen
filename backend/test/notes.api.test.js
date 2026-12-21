@@ -84,7 +84,7 @@ describe("notes API: create", () => {
     it("saves the note for the signed in user, not a user sent in the body", async () => {
         const create = /** @type {import("sinon").SinonStub<[NewNote], Promise<NoteFixture>>} */ (/** @type {unknown} */ (sinon.stub(db.Note, "create")));
         create.callsFake(async (data) => doc(data));
-        await ctrl.new_note(as_req(user_req({body: {title: "x", user: "someone_else"}})), as_res(fake_res()));
+        await ctrl.new_note(as_req(user_req({body: {title: "x", content: "text", user: "someone_else"}})), as_res(fake_res()));
         expect(create.firstCall.args[0].user).to.equal("u1");
     });
 
