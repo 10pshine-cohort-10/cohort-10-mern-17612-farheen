@@ -61,9 +61,9 @@ export const make_token = (user) => jwt.sign({id: user.id, ver: user.ver}, /** @
 
 /**
  * @param {string} token
- * @returns {{id: string, ver: number}}
+ * @returns {{id: string, ver: number, exp: number}}
  */
-export const read_token = (token) => /** @type {{id: string, ver: number}} */ (jwt.verify(token, /** @type {string} */ (process.env.JWT_SECRET), {algorithms: ["HS256"]}));
+export const read_token = (token) => /** @type {{id: string, ver: number, exp: number}} */ (jwt.verify(token, /** @type {string} */ (process.env.JWT_SECRET), {algorithms: ["HS256"]}));
 
 // token must be valid and still current: the user exists and has not logged out since it was made
 /**
