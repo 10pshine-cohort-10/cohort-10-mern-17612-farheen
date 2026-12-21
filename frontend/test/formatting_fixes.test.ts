@@ -1,6 +1,15 @@
 import {expect} from "chai";
 import {sanitize, to_plain} from "../src/rich_text.ts";
 
+describe("plain text of number codes and styled text", () => {
+    it("reads number codes once, and keeps a line after colored text", () => {
+        expect(to_plain("<p>one&#32;two&#x21;</p>")).to.equal("one two!");
+        expect(to_plain("<p>&amp;#32;</p>")).to.equal("&#32;");
+        expect(to_plain("<p>&#9999999;</p>")).to.equal("&#9999999;");
+        expect(to_plain('<span class="tc-red">one</span><blockquote>two</blockquote>')).to.equal("one\ntwo");
+    });
+});
+
 // the editor puts zero-width spaces in to hold the cursor in an empty highlight; they must never be saved
 
 describe("formatting fixes: cursor markers", () => {

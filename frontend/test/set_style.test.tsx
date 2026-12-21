@@ -2,6 +2,8 @@
 // colors on a real (simulated) selection, and the toolbar's color menus
 import {act, fireEvent, render, screen} from "@testing-library/react";
 import FormatToolbar from "../src/component/FormatToolbar.tsx";
+import FlagButtons from "../src/component/FlagButtons.tsx";
+import LabelPicker from "../src/component/LabelPicker.tsx";
 import {sanitize} from "../src/rich_text.ts";
 import {set_style, type StylePrefix} from "../src/text_style.ts";
 
@@ -81,6 +83,19 @@ describe("highlight and color on the selection", () => {
         expect(after('<span class="fs-24">b[]ig</span>', "fs-", "")).toBe("big");
     });
 
+    it("going back to normal leaves every wrapper of that kind, and keeps the other styles", () => {
+        const type_on = (html: string, prefix: StylePrefix) => {
+            select(html);
+            set_style(box, prefix, "");
+            (window.getSelection()?.anchorNode as Text).appendData("new");
+            return sanitize(box.innerHTML);
+        };
+        expect(type_on('<span class="tc-red">r<span class="tc-blue">b[]</span></span>', "tc-")).toBe('<span class="tc-red">r<span class="tc-blue">b</span></span>new');
+        expect(type_on('<span class="fs-24"><span class="ff-georgia">big[]</span></span>', "fs-"))
+            .toBe('<span class="fs-24"><span class="ff-georgia">big</span></span><span class="ff-georgia">new</span>');
+        expect(after('<span class="tc-red">a<span class="tc-blue">b[]c</span></span>', "tc-", "")).toBe("abc");
+    });
+
     it("takes any color, and replaces or removes it like the others", () => {
         const any = '<span class="tc-x1a2b3c" style="--tc:#1a2b3c">b</span>';
         expect(after("a[b]c", "tc-", "x1a2b3c")).toBe(`a${any}c`);
@@ -101,6 +116,24 @@ describe("highlight and color on the selection", () => {
         window.getSelection()?.collapse(document.body, 0);
         set_style(box, "hl-", "pink");
         expect(box.innerHTML).toBe("a");
+    });
+});
+
+describe("while a save is going on", () => {
+    it("an open color or label popup does nothing", () => {
+        const note = {id: "n1", title: "T", content: "x", createdAt: "", updatedAt: ""};
+        const on_color = jest.fn(), on_labels = jest.fn();
+        const {rerender} = render(<FlagButtons note={note} onFlag={jest.fn()} onColor={on_color} />);
+        fireEvent.click(screen.getByLabelText("Color: T"));
+        rerender(<FlagButtons note={note} busy onFlag={jest.fn()} onColor={on_color} />);
+        fireEvent.click(screen.getByLabelText("Coral color"));
+        expect(on_color).not.toHaveBeenCalled();
+        render(<LabelPicker id="n1" name="T" labels={[]} allLabels={[]} busy onChange={on_labels} />);
+        const input = screen.getByLabelText("New label");
+        fireEvent.change(input, {target: {value: "Work"}});
+        fireEvent.keyDown(input, {key: "Enter"});
+        expect(input).toHaveProperty("disabled", true);
+        expect(on_labels).not.toHaveBeenCalled();
     });
 });
 

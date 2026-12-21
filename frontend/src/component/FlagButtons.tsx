@@ -75,7 +75,7 @@ function FlagButtons({note, busy = false, onFlag, onColor, onArchive, onLabels, 
             </button>}
             {onColor && open === "color" && <div className="color-pop" role="group" aria-label={`Card color: ${name}`}>
                 {card_colors.map((c) => (
-                    <button key={c.name} type="button" className={`swatch-btn sw-${c.name}`} aria-label={`${c.label} color`} title={c.label}
+                    <button key={c.name} type="button" className={`swatch-btn sw-${c.name}`} aria-label={`${c.label} color`} title={c.label} disabled={busy}
                         aria-pressed={current === c.name} onClick={() => { setOpen(""); onColor(note, c.name); }} />
                 ))}
             </div>}

@@ -78,6 +78,35 @@ function at_end(el: HTMLElement, sel: Selection) {
     return rest.toString().replace(/\u200B/g, "") === "";
 }
 
+// takes one kind of style off at the cursor, from every wrapper of that kind around it
+function clear_at_cursor(box: HTMLElement, sel: Selection, prefix: StylePrefix) {
+    const all: HTMLElement[] = [];
+    for (let el = styled_by(box, sel.anchorNode, prefix); el; el = styled_by(box, el.parentNode, prefix)) all.push(el);
+    const outer = all.at(-1);
+    if (outer && prefix !== "hl-" && at_end(outer, sel)) {
+        // just after big or colored text: keep it, and type on after it in the normal style,
+        // with the other styles around the cursor (a font inside a size stays)
+        const holder = document.createTextNode("\u200B");
+        let held: Node = holder;
+        const start = sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode?.parentElement;
+        for (let n = start; n && n !== outer.parentElement; n = n.parentElement) {
+            const copy = n.cloneNode(false) as HTMLElement;
+            const own = class_of(copy, prefix);
+            if (own) copy.classList.remove(own);
+            copy.style.removeProperty(`--${prefix.slice(0, 2)}`);
+            if (/^(SPAN|MARK)$/.test(copy.tagName) && !copy.classList.length) continue;
+            copy.append(held);
+            held = copy;
+        }
+        outer.after(held);
+        sel.collapse(holder, 1);
+        return;
+    }
+    const {anchorNode, anchorOffset} = sel;
+    all.forEach((el) => unstyle(el, prefix));
+    sel.collapse(anchorNode, anchorOffset);
+}
+
 // styles exactly the selected text, or takes the style off when value is "".
 // Each piece of text is wrapped by itself, so lines, lists and headings are never split.
 export function set_style(box: HTMLElement | null, prefix: StylePrefix, value: string) {
@@ -87,17 +116,7 @@ export function set_style(box: HTMLElement | null, prefix: StylePrefix, value: s
 
     if (sel.isCollapsed) {
         const around = styled_by(box, sel.anchorNode, prefix);
-        if (!value && around && prefix !== "hl-" && at_end(around, sel)) {
-            // just after big or colored text: keep it, and type on after it in the normal style
-            const holder = document.createTextNode("\u200B");
-            around.after(holder);
-            sel.collapse(holder, 1);
-        }
-        else if (!value) {
-            const {anchorNode, anchorOffset} = sel;
-            if (around) unstyle(around, prefix);
-            sel.collapse(anchorNode, anchorOffset);
-        }
+        if (!value) clear_at_cursor(box, sel, prefix);
         else if (around && prefix === "hl-") {
             put_style(around, prefix, value);
         }

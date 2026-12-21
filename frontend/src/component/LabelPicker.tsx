@@ -19,6 +19,7 @@ function LabelPicker({id, name, labels, allLabels, busy = false, onChange}: Prop
     const full = labels.length >= labels_max;
 
     const add = () => {
+        if (busy) return; // Enter still works in the box while a save is going on
         const bad = label_problem(draft, labels);
         setProblem(bad);
         if (bad) return;
@@ -42,7 +43,7 @@ function LabelPicker({id, name, labels, allLabels, busy = false, onChange}: Prop
             </ul>}
             {/* not a form: in the editor it would be a form inside a form, and Enter would save the note */}
             <div className="label-new">
-                <input aria-label="New label" placeholder="Create label" value={draft} maxLength={60}
+                <input aria-label="New label" placeholder="Create label" value={draft} maxLength={60} disabled={busy}
                     onChange={(e) => { setDraft(e.target.value); setProblem(""); }}
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
                     aria-invalid={problem ? true : undefined} aria-describedby={problem ? `label-error-${id}` : undefined} />

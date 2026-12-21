@@ -81,7 +81,11 @@ export function is_rich(content = ""): boolean {
     return (tags.length > 0 || /&(amp|lt|gt|nbsp);/.test(content)) && tags.every((m) => allowed.has(m[2].toLowerCase()));
 }
 
-const decode = (s: string) => s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+// number codes first, so "&amp;#32;" stays the text "&#32;"
+const decode = (s: string) => s.replace(/&#(?:(\d+)|x([0-9a-f]+));/gi, (m, dec?: string, hex?: string) => {
+    const code = dec ? Number(dec) : Number.parseInt(hex ?? "", 16);
+    return code <= 0x10FFFF ? String.fromCodePoint(code) : m;
+}).replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 
 // text for card previews and the empty check
@@ -89,7 +93,7 @@ export function to_plain(content = ""): string {
     if (!is_rich(content)) return content;
     const text = content
         // text followed straight by a new block ("line<div>next") is still two lines
-        .replace(/(<\/(?:b|strong|i|em|u|s|strike|mark|code)>|[^>\n])<(div|p|h3|blockquote|pre|ul|ol)\b/gi, "$1\n<$2")
+        .replace(/(<\/(?:b|strong|i|em|u|s|strike|mark|span|code)>|[^>\n])<(div|p|h3|blockquote|pre|ul|ol)\b/gi, "$1\n<$2")
         .replace(/<(br|hr)\s*\/?>/gi, "\n")
         .replace(/<\/(p|div|li|h3|blockquote|pre)>/gi, "\n")
         .replace(tag_re, "");
