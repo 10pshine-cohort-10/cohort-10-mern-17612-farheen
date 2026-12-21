@@ -9,7 +9,7 @@ import {HttpError} from "../utils/http_error.ts";
  * @returns {string}
  */
 const normal_email = (e) => (typeof e === "string" ? e.trim().toLowerCase() : "");
-const name_re = /^.{2,50}$/;
+const name_re = /^.{2,20}$/;
 const name_chars = /^[\p{L}\p{M}' .-]+$/u; // same as check_name in the frontend
 const email_max = 150;
 /** @param {unknown} email */
@@ -102,7 +102,7 @@ export const sign_out = async(id) => users.bump_ver(id);
  */
 export const register = async(name, email, password, confirm) => {
     if (typeof name !== "string" || !name_re.test(name.trim())) {
-        throw new HttpError(400, "Name needs 2 to 50 characters");
+        throw new HttpError(400, "Name needs 2 to 20 characters");
     }
     if (!name_chars.test(name.trim())) {
         throw new HttpError(400, "Name can only have letters, spaces and ' . -");

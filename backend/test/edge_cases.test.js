@@ -42,11 +42,11 @@ describe("edge cases: sign up", () => {
     });
     afterEach(() => sinon.restore());
 
-    it("name: 1 character fails, 2 is the minimum, 50 is the maximum, 51 fails", async () => {
-        expect((await fails(() => register("A", "ali@b.co", strong, strong)))?.message).to.equal("Name needs 2 to 50 characters");
+    it("name: 1 character fails, 2 is the minimum, 20 is the maximum, 21 fails", async () => {
+        expect((await fails(() => register("A", "ali@b.co", strong, strong)))?.message).to.equal("Name needs 2 to 20 characters");
         expect(await fails(() => register("Al", "ali@b.co", strong, strong))).to.equal(null);
-        expect(await fails(() => register("a".repeat(50), "ali@b.co", strong, strong))).to.equal(null);
-        expect((await fails(() => register("a".repeat(51), "ali@b.co", strong, strong)))?.status).to.equal(400);
+        expect(await fails(() => register("a".repeat(20), "ali@b.co", strong, strong))).to.equal(null);
+        expect((await fails(() => register("a".repeat(21), "ali@b.co", strong, strong)))?.status).to.equal(400);
     });
 
     it("name: outer spaces do not count, blank and non-text names fail", async () => {
@@ -57,7 +57,7 @@ describe("edge cases: sign up", () => {
     });
 
     it("name and email: no emojis, scripts or only symbols", async () => {
-        for (const bad of ["😀😀", "<script>alert(1)</script>", "Ali 😀", "Ali2", "$$$"]) {
+        for (const bad of ["😀😀", "<script>x</script>", "Ali 😀", "Ali2", "$$$"]) {
             expect((await fails(() => register(bad, "ali@b.co", strong, strong)))?.message, bad).to.equal("Name can only have letters, spaces and ' . -");
         }
         expect((await fails(() => register("---", "ali@b.co", strong, strong)))?.message).to.equal("Name needs letters");

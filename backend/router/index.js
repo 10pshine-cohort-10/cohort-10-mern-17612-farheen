@@ -8,6 +8,8 @@ import {set_color, list_colors} from "../controller/colors.js";
 import {set_archived, list_archived} from "../controller/archive.js";
 import {set_labels, list_labels} from "../controller/labels.js";
 import {set_title_style, list_title_styles} from "../controller/title_style.js";
+import {import_notes} from "../controller/import_notes.js";
+import {tell_changes} from "../realtime/socket.js";
 import {get_user_labels, put_user_labels} from "../controller/user_labels.js";
 
 /** @typedef {import("../types/index.ts").auth_req<import("../types/index.ts").note_body>} AuthRequest */
@@ -19,6 +21,7 @@ const router = express.Router();
 const auth_limit = limit(10, 15 * 60 * 1000); // 10 tries per IP every 15 minutes
 /** @typedef {import("express").RequestHandler} RequestHandler */
 
+router.use(tell_changes);
 router.post("/signup", auth_limit, signup);
 router.post("/login", auth_limit, login);
 router.post("/logout", check_token, /** @type {RequestHandler & AuthenticatedHandler} */ (logout));
@@ -27,6 +30,7 @@ router.get("/labels", check_token, /** @type {RequestHandler & AuthenticatedHand
 router.put("/labels", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof put_user_labels} */ (put_user_labels));
 
 router.post("/notes", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof new_note} */ (new_note));
+router.post("/notes/import", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof import_notes} */ (import_notes));
 router.get("/notes", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof list_notes} */ (list_notes));
 router.get("/notes/flags", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof list_flags} */ (list_flags));
 router.patch("/notes/:id/flags", check_token, /** @type {RequestHandler & AuthenticatedHandler & typeof set_flags} */ (set_flags));

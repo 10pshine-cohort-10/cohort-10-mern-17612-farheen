@@ -106,7 +106,7 @@ describe("auth API over http", () => {
 
         it("sign up with missing fields: 400", async () => {
             const res = await call("/api/signup", {body: {}});
-            expect(res).to.deep.equal({status: 400, body: {message: "Name needs 2 to 50 characters"}});
+            expect(res).to.deep.equal({status: 400, body: {message: "Name needs 2 to 20 characters"}});
         });
 
         it("sign up with an invalid email: 400", async () => {
