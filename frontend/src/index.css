@@ -863,6 +863,32 @@ button:focus-visible {
   margin-bottom: var(--sp-5);
 }
 
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+/* on its own line under the two buttons */
+.import-types {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-label);
+  text-align: right;
+  color: var(--mute);
+}
+
+@media (max-width: 860px) {
+  .toolbar-actions {
+    justify-content: flex-start;
+  }
+
+  .import-types {
+    text-align: left;
+  }
+}
+
 .toolbar-row .lead {
   margin-bottom: 0;
 }
@@ -947,10 +973,148 @@ button:focus-visible {
 .fmt-underline span { text-decoration: underline; }
 .fmt-strike span { text-decoration: line-through; }
 
-.fmt-colors {
+/* a button with an arrow beside it that opens its colors */
+.format-bar {
+  position: relative;
+}
+
+.fmt-split {
+  position: relative;
   display: inline-flex;
-  gap: var(--sp-1);
-  margin-left: var(--sp-2);
+}
+
+.fmt-split > .fmt:first-child {
+  border-radius: var(--sp-2) 0 0 var(--sp-2);
+}
+
+.fmt-arrow {
+  min-width: 22px;
+  padding: 0;
+  border-left: 0;
+  border-radius: 0 var(--sp-2) var(--sp-2) 0;
+}
+
+.fmt-arrow[aria-expanded="true"] {
+  background: var(--timber-soft);
+}
+
+.fmt-colors {
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  left: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(5, 28px);
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--card-line);
+  border-radius: var(--sp-3);
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(28, 28, 28, 0.12);
+}
+
+.fmt-colors[hidden] {
+  display: none;
+}
+
+/* text color circles are filled with their own color */
+.fmt-color:not([class*="hl-"], .fmt-none) {
+  background: currentColor;
+}
+
+.fmt-more {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fmt-more input {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.fmt-none {
+  background: linear-gradient(135deg, #fff 46%, var(--danger) 46% 54%, #fff 54%);
+}
+
+.text-mark {
+  display: inline-block;
+  line-height: 1;
+}
+
+.text-bar {
+  display: block;
+  width: 16px;
+  height: 4px;
+  margin-top: 2px;
+  background: currentColor;
+}
+
+/* what a button does, in a word or two, as soon as the mouse is on it */
+.format-bar button,
+.fmt-pick {
+  position: relative;
+}
+
+.fmt-font {
+  width: 9rem;
+}
+
+.format-bar button:focus-visible::after {
+  content: attr(aria-label);
+}
+
+@media (hover: hover) {
+  .format-bar button:hover::after {
+    content: attr(aria-label);
+  }
+
+  .fmt-pick:hover::after {
+    content: attr(data-tip);
+  }
+}
+
+.format-bar button::after,
+.fmt-pick::after {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 7;
+  transform: translateX(-50%);
+  padding: 3px var(--sp-2);
+  border-radius: 6px;
+  background: var(--fg);
+  color: #fff;
+  font-family: inherit;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* on a phone the colors open under the whole toolbar, so they never leave the screen */
+@media (max-width: 860px) {
+  .fmt-split,
+  .fmt-pick,
+  .format-bar button {
+    position: static;
+  }
+
+  /* and the tip shows above the toolbar's left end */
+  .format-bar button::after,
+  .fmt-pick::after {
+    left: 0;
+    transform: none;
+  }
 }
 
 .fmt-color {
@@ -974,10 +1138,24 @@ button:focus-visible {
   border: 1px solid var(--line);
 }
 
-/* three highlight colors, dark text on each stays above 4.5:1 */
+/* highlight colors, dark text on each stays above 4.5:1 */
 .hl-yellow { background: #fde68a; }
-.hl-green { background: #bbf7d0; }
+.hl-orange { background: #fed7aa; }
 .hl-pink { background: #fbcfe8; }
+.hl-purple { background: #e9d5ff; }
+.hl-blue { background: #cbdffe; }
+.hl-teal { background: #99f6e4; }
+.hl-green { background: #bbf7d0; }
+.hl-gray { background: #e5e7eb; }
+
+/* any color, from the color picker; the text on it turns black or white, whichever is easier to read */
+[class*="hl-x"] {
+  background: var(--hl);
+}
+
+mark[class*="hl-x"] {
+  color: oklch(from var(--hl) calc((0.65 - l) * 1000) 0 0);
+}
 
 mark {
   color: var(--fg);
@@ -1022,31 +1200,79 @@ mark {
 }
 
 /* text sizes and colors from the toolbar (stored as span classes) */
-.fs-small { font-size: var(--fs-small); }
-.fs-large { font-size: var(--fs-heading); }
-.fs-huge { font-size: var(--fs-title); line-height: 1.25; }
-.tc-red { color: var(--danger); }
-.tc-blue { color: #1d4ed8; }
-.tc-green { color: var(--ok); }
-.tc-purple { color: #6b21a8; }
-.tc-brown { color: var(--timber); }
+.fs-10 { font-size: 0.625rem; }
+.fs-11 { font-size: 0.6875rem; }
+.fs-12 { font-size: 0.75rem; }
+.fs-small { font-size: 0.8125rem; }
+.fs-16 { font-size: 1rem; }
+.fs-large { font-size: 1.125rem; }
+.fs-20 { font-size: 1.25rem; line-height: 1.25; }
+.fs-24 { font-size: 1.5rem; line-height: 1.25; }
+.fs-huge { font-size: 1.75rem; line-height: 1.25; }
+.fs-32 { font-size: 2rem; line-height: 1.25; }
+.fs-36 { font-size: 2.25rem; line-height: 1.25; }
+.fs-48 { font-size: 3rem; line-height: 1.25; }
 
-.fmt-group {
-  display: inline-flex;
-  gap: var(--sp-1);
-  margin-left: var(--sp-2);
+/* fonts that come with Windows and Mac; a device without one uses the closest kind it has */
+.ff-arial { font-family: Arial, Helvetica, sans-serif; }
+.ff-calibri { font-family: Calibri, Carlito, sans-serif; }
+.ff-cambria { font-family: Cambria, Caladea, serif; }
+.ff-comic { font-family: "Comic Sans MS", "Comic Neue", cursive; }
+.ff-courier { font-family: "Courier New", Courier, monospace; }
+.ff-georgia { font-family: Georgia, serif; }
+.ff-tahoma { font-family: Tahoma, Geneva, sans-serif; }
+.ff-times { font-family: "Times New Roman", Times, serif; }
+.ff-trebuchet { font-family: "Trebuchet MS", sans-serif; }
+.ff-verdana { font-family: Verdana, Geneva, sans-serif; }
+
+/* text colors: dark on light notes and on highlights, light on the dark brown cards */
+:root,
+.card.dark mark {
+  --tc-red: #b42318;
+  --tc-orange: #9a3412;
+  --tc-brown: #7a4e2d;
+  --tc-green: #2f6b3a;
+  --tc-teal: #115e59;
+  --tc-blue: #1d4ed8;
+  --tc-navy: #1e3a8a;
+  --tc-purple: #6b21a8;
+  --tc-pink: #9d174d;
+  --tc-gray: #4b5563;
 }
 
-.fmt-size-small span { font-size: var(--fs-label); }
-.fmt-size-large span { font-size: var(--fs-heading); }
-.fmt-size-huge span { font-size: 1.25rem; }
+.card.dark {
+  --tc-red: #fecaca;
+  --tc-orange: #fed7aa;
+  --tc-brown: #f5d9b8;
+  --tc-green: #bbf7d0;
+  --tc-teal: #99f6e4;
+  --tc-blue: #bfdbfe;
+  --tc-navy: #c7d2fe;
+  --tc-purple: #e9d5ff;
+  --tc-pink: #fbcfe8;
+  --tc-gray: #e5e7eb;
+}
 
-/* a pressed color button keeps its color as an underline, since the pressed background hides the text color */
-.fmt.tc-red[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--danger); }
-.fmt.tc-blue[aria-pressed="true"] { box-shadow: inset 0 -3px 0 #1d4ed8; }
-.fmt.tc-green[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--ok); }
-.fmt.tc-purple[aria-pressed="true"] { box-shadow: inset 0 -3px 0 #6b21a8; }
-.fmt.tc-brown[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--bg); }
+.tc-red { color: var(--tc-red); }
+.tc-orange { color: var(--tc-orange); }
+.tc-brown { color: var(--tc-brown); }
+.tc-green { color: var(--tc-green); }
+.tc-teal { color: var(--tc-teal); }
+.tc-blue { color: var(--tc-blue); }
+.tc-navy { color: var(--tc-navy); }
+.tc-purple { color: var(--tc-purple); }
+.tc-pink { color: var(--tc-pink); }
+.tc-gray { color: var(--tc-gray); }
+
+[class*="tc-x"],
+.card.dark mark [class*="tc-x"] {
+  color: var(--tc);
+}
+
+/* a dark picked color is lightened on the dark brown cards, or it could not be read there */
+.card.dark [class*="tc-x"] {
+  color: oklch(from var(--tc) max(l, 0.9) min(c, 0.08) h);
+}
 
 /* quote, code block and divider in the editor and the note view */
 .rich blockquote,
@@ -1323,6 +1549,17 @@ mark {
   margin: 0 0 var(--sp-5);
   font-size: var(--fs-body);
   overflow-wrap: anywhere;
+}
+
+.export-choices {
+  display: grid;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+}
+
+.export-choice small {
+  display: block;
+  font-weight: 400;
 }
 
 .confirm-actions {
@@ -1942,11 +2179,6 @@ section[aria-label="note view"] .times {
 }
 
 /* on the dark brown cards, text colors and quotes switch to light tints so they stay readable */
-.card.dark .tc-red { color: #fecaca; }
-.card.dark .tc-blue { color: #bfdbfe; }
-.card.dark .tc-green { color: #bbf7d0; }
-.card.dark .tc-purple { color: #e9d5ff; }
-.card.dark .tc-brown { color: #f5d9b8; }
 
 .card.dark .rich-view blockquote {
   color: inherit;
@@ -2035,4 +2267,27 @@ section[aria-label="note view"] .times {
   margin: 20vh auto 0;
   padding: var(--sp-5);
   text-align: center;
+}
+
+/* export of all notes on the profile page */
+.backup {
+  margin-bottom: var(--sp-5);
+}
+
+/* the real file input covers the button, so mouse, keyboard and screen readers all use it */
+.import-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.import-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.import-btn:focus-within {
+  outline: 2px solid var(--timber);
+  outline-offset: 2px;
 }

@@ -2,7 +2,7 @@ import {expect} from "chai";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import FormatToolbar from "../src/component/FormatToolbar.tsx";
-import {font_sizes, is_rich, sanitize, text_colors, to_plain} from "../src/rich_text.ts";
+import {font_sizes, is_rich, sanitize, text_colors, text_fonts, to_plain} from "../src/rich_text.ts";
 
 describe("text size and color: stored content", () => {
     it("keeps our size and color classes on a span", () => {
@@ -29,28 +29,37 @@ describe("text size and color: stored content", () => {
 });
 
 describe("text size and color: toolbar", () => {
-    const render = (size: "" | "large" = "", textColor: "" | "blue" = "") => renderToStaticMarkup(createElement(FormatToolbar, {
+    const render = (size: "" | "large" = "", textColor: "" | "blue" = "", font: "" | "georgia" = "") => renderToStaticMarkup(createElement(FormatToolbar, {
         active: new Set(), color: "yellow", onAction: () => {}, onColor: () => {},
-        size, onSize: () => {}, textColor, onTextColor: () => {},
+        size, onSize: () => {}, font, onFont: () => {}, textColor, onTextColor: () => {},
     }));
 
-    it("has the four sizes, Normal pressed by default", () => {
-        const html = render();
-        for (const s of font_sizes) expect(html).to.include(`aria-label="${s.label} text"`);
-        expect(html).to.include('aria-label="Normal text" title="Normal text" aria-pressed="true"');
-        expect(render("large")).to.include('aria-label="Large text" title="Large text" aria-pressed="true"');
+    it("has a font and a size list with the current ones chosen", () => {
+        const html = render("large", "", "georgia");
+        for (const s of font_sizes) expect(html).to.include(`>${s.px}</option>`);
+        for (const f of text_fonts) expect(html).to.include(`>${f.label}</option>`);
+        expect(html).to.match(/<option value="large" selected="">18</);
+        expect(html).to.match(/<option value="georgia"[^>]* selected="">Georgia</);
+        expect(render()).to.match(/<option value="" selected="">14</);
+    });
+
+    it("keeps every size and font we offer, and no others", () => {
+        for (const c of [...font_sizes.map((s) => `fs-${s.value}`), ...text_fonts.map((f) => `ff-${f.value}`)].filter((c) => c.length > 3)) {
+            expect(sanitize(`<span class="${c}">a</span>`)).to.equal(`<span class="${c}">a</span>`);
+        }
+        expect(sanitize('<span class="fs-13 ff-evil">a</span>')).to.equal("<span>a</span>");
     });
 
     it("has a default and five text colors, the chosen one pressed", () => {
         const html = render("", "blue");
         expect(html).to.include('aria-label="Default text color"');
         for (const c of ["Red", "Blue", "Green", "Purple", "Brown"]) expect(html).to.include(`aria-label="${c} text"`);
-        expect(html).to.include('aria-label="Blue text" title="Blue text" aria-pressed="true"');
+        expect(html).to.include('aria-label="Blue text" aria-pressed="true"');
     });
 
     it("leaves the size and color controls out when no handler is given", () => {
         const html = renderToStaticMarkup(createElement(FormatToolbar, {active: new Set(), color: "yellow", onAction: () => {}, onColor: () => {}}));
-        expect(html).not.to.include("Text size");
+        expect(html).not.to.include("<select");
         expect(html).not.to.include("Text color");
     });
 });

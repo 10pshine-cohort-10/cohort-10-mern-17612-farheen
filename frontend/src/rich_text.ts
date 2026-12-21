@@ -1,20 +1,36 @@
 // Notes are stored as plain text (old notes) or as a small allowlisted HTML (formatted notes).
 // String based on purpose, so it runs the same in the browser and in the node tests.
 
-export const highlight_colors = ["yellow", "green", "pink"] as const;
-export type HighlightColor = typeof highlight_colors[number];
+// a color from the color picker, kept in the class like the named ones: "x1a2b3c" is #1a2b3c
+export type AnyColor = `x${string}`;
+const any_color = "x[0-9a-f]{6}";
+export const color_hex = (value: string) => (new RegExp(`^${any_color}$`).test(value) ? `#${value.slice(1)}` : "");
 
-// text sizes and colors are stored as classes on a span ("fs-large", "tc-blue"), never as inline styles
+export const highlight_colors = ["yellow", "orange", "pink", "purple", "blue", "teal", "green", "gray"] as const;
+export type HighlightColor = typeof highlight_colors[number] | AnyColor;
+
+// text sizes, fonts and colors are stored as classes on a span ("fs-large", "ff-arial", "tc-blue"), never as inline styles;
+// small, large and huge are the names older notes use for 13, 18 and 28
 export const font_sizes = [
-    {value: "small", label: "Small"},
-    {value: "", label: "Normal"},
-    {value: "large", label: "Large"},
-    {value: "huge", label: "Huge"},
+    {value: "10", px: 10}, {value: "11", px: 11}, {value: "12", px: 12}, {value: "small", px: 13}, {value: "", px: 14},
+    {value: "16", px: 16}, {value: "large", px: 18}, {value: "20", px: 20}, {value: "24", px: 24}, {value: "huge", px: 28},
+    {value: "32", px: 32}, {value: "36", px: 36}, {value: "48", px: 48},
 ] as const;
 export type FontSize = typeof font_sizes[number]["value"];
-export const text_colors = ["red", "blue", "green", "purple", "brown"] as const;
-export type TextColor = typeof text_colors[number];
-const span_class = new RegExp(`^(fs-(${font_sizes.map((s) => s.value).filter(Boolean).join("|")})|tc-(${text_colors.join("|")}))$`);
+export const text_fonts = [
+    {value: "", label: "Default font"}, {value: "arial", label: "Arial"}, {value: "calibri", label: "Calibri"},
+    {value: "cambria", label: "Cambria"}, {value: "comic", label: "Comic Sans MS"}, {value: "courier", label: "Courier New"},
+    {value: "georgia", label: "Georgia"}, {value: "tahoma", label: "Tahoma"}, {value: "times", label: "Times New Roman"},
+    {value: "trebuchet", label: "Trebuchet MS"}, {value: "verdana", label: "Verdana"},
+] as const;
+export type TextFont = typeof text_fonts[number]["value"];
+export const text_colors = ["red", "orange", "brown", "green", "teal", "blue", "navy", "purple", "pink", "gray"] as const;
+export type TextColor = typeof text_colors[number] | AnyColor;
+const span_class = new RegExp(`^(fs-(${font_sizes.map((s) => s.value).filter(Boolean).join("|")})|ff-(${text_fonts.map((f) => f.value).filter(Boolean).join("|")})|tc-(${text_colors.join("|")}|${any_color}))$`);
+
+const mark_class = new RegExp(`class\\s*=\\s*["']?hl-(${highlight_colors.join("|")}|${any_color})\\b`);
+// the only inline style we write; it is made from the checked class, never copied from the input
+const style_of = (prefix: "hl" | "tc", value = "") => (color_hex(value) ? ` style="--${prefix}:${color_hex(value)}"` : "");
 
 const allowed = new Set(["b", "strong", "i", "em", "u", "s", "strike", "ul", "ol", "li", "h3", "mark", "p", "div", "br",
     "blockquote", "pre", "code", "hr", "span"]);
@@ -24,7 +40,7 @@ const entity_re = /&(?!(?:amp|lt|gt|quot|#39|nbsp|#\d+|#x[0-9a-fA-F]+);)/g;
 
 const escape_text = (s: string) => s.replace(entity_re, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-// keeps only allowlisted tags with no attributes (mark keeps one of the 3 highlight classes), escapes the rest
+// keeps only allowlisted tags with no attributes (mark keeps one of our highlight classes), escapes the rest
 export function sanitize(input: string): string {
     // the editor uses zero-width spaces to hold the cursor in an empty highlight; they are not content
     const html = input.replace(/\u200B/g, "");
@@ -41,20 +57,21 @@ export function sanitize(input: string): string {
             continue;
         }
         if (name === "mark") {
-            const color = /class\s*=\s*["']?hl-(yellow|green|pink)\b/.exec(attrs)?.[1] ?? "yellow";
-            out += `<mark class="hl-${color}">`;
+            const color = mark_class.exec(attrs)?.[1] ?? "yellow";
+            out += `<mark class="hl-${color}"${style_of("hl", color)}>`;
         }
         else if (name === "span") {
             // only our own size and color classes survive
             const classes = (/class\s*=\s*["']([^"']*)["']/.exec(attrs)?.[1] ?? "").split(/\s+/).filter((c) => span_class.test(c));
-            out += classes.length ? `<span class="${classes.join(" ")}">` : "<span>";
+            const picked = classes.find((c) => c.startsWith("tc-x"))?.slice(3);
+            out += classes.length ? `<span class="${classes.join(" ")}"${style_of("tc", picked)}>` : "<span>";
         }
         else {
             out += `<${name}>`;
         }
     }
     // an empty highlight, size or color (cursor placed, nothing typed) is dropped
-    return (out + escape_text(html.slice(last))).replace(/<(mark|span)( class="[a-z -]*")?><\/\1>/g, "");
+    return (out + escape_text(html.slice(last))).replace(/<(mark|span)( class="[a-z0-9 -]*")?( style="[^"]*")?><\/\1>/g, "");
 }
 
 // written by the editor when every tag is one we write; anything else shows as plain text.
@@ -79,6 +96,8 @@ export function to_plain(content = ""): string {
     return decode(text).replace(/\n{3,}/g, "\n\n").trim();
 }
 
+export const has_words = (content: string) => /[\p{L}\p{N}]/u.test(content.replace(/<[^<>]*>|&(amp|lt|gt);/g, ""));
+
 // the editor keeps an empty line under a last code block to type on; unused, it is not part of the note
 export const drop_spare_line = (html: string) => html.replace(/<\/pre>(<div><br><\/div>)+$/, "</pre>");
 
@@ -86,6 +105,10 @@ export const drop_spare_line = (html: string) => html.replace(/<\/pre>(<div><br>
 export function plain_to_html(text: string): string {
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
 }
+
+// a note's text as HTML that is safe to show or edit
+export const to_html = (content = "") => (is_rich(content) ? sanitize(content) : plain_to_html(content));
+export const note_body = (content = "") => new DOMParser().parseFromString(to_html(content), "text/html").body;
 
 export type FormatAction =
     | "bold" | "italic" | "underline" | "strike" | "bullet" | "numbered" | "heading" | "highlight" | "clear"

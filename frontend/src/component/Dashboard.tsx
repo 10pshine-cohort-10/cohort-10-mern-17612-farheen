@@ -18,10 +18,14 @@ import DashboardNavbar, {note_count_label, type Destination} from "./DashboardNa
 import Profile from "./Profile.tsx";
 import NoteTable from "./NoteTable.tsx";
 import ConfirmDialog from "./ConfirmDialog.tsx";
+import ExportDialog from "./ExportDialog.tsx";
 import LabelsPage from "./LabelsPage.tsx";
+import ImportButton from "./ImportButton.tsx";
 import {empty_text, search_notes} from "../search_notes";
 import Sidebar, {type SidebarItem} from "./Sidebar.tsx";
 import {read_collapsed, save_collapsed} from "../sidebar_state";
+import {watch_notes} from "../realtime";
+import {all_notes_name, import_message, note_file_name, read_notes_file, type ImportResult} from "../note_file";
 
 type User = {id: string; name: string; email: string};
 
@@ -53,6 +57,8 @@ function Dashboard({onLogout}: Props) {
   const [labels_msg, setLabelsMsg] = useState("");
   const [labels_busy, setLabelsBusy] = useState(false);
   const [confirming, setConfirming] = useState<Note | null>(null);
+  const [exporting, setExporting] = useState<{what: string; notes: Note[]; fileName: string} | null>(null);
+  const export_note = (n: Note) => setExporting({what: n.title || "Untitled", notes: [n], fileName: note_file_name(n.title)});
   const [collapsed, setCollapsed] = useState(() => read_collapsed());
   const deletingRef = useRef(false);
   const open_id = useRef(0);
@@ -120,6 +126,35 @@ function Dashboard({onLogout}: Props) {
       });
       return () => { live = false; };
   }, [onLogout]);
+
+  // live updates: a change in another tab or device shows here without a reload
+  useEffect(() => watch_notes(() => {
+      const mine = localStorage.getItem("token");
+      load_notes()
+          .then((list) => {
+              setNotes(list);
+              setViewing((v) => v && (list.find((n) => n.id === v.id) ?? null));
+          })
+          // the notes on screen are still good; only an ended session matters here
+          .catch((err) => { read_error(error_status(err), error_message(err), mine, onLogout); });
+  }), [onLogout]);
+
+  async function import_file(file: File) {
+    setNotice("");
+    setListMsg("");
+    const mine = localStorage.getItem("token");
+    try {
+      const read = await read_notes_file(file);
+      if ("problem" in read) return setListMsg(read.problem);
+      // many notes take longer to save than one
+      const result = (await api.post<ImportResult>("/api/notes/import", read, {timeout: 60000})).data;
+      setNotes(await load_notes());
+      (result.imported ? setNotice : setListMsg)(import_message(result));
+    }
+    catch (err) {
+      setListMsg(read_error(error_status(err), error_message(err), mine, onLogout));
+    }
+  }
 
   // archives or restores a note; it then leaves the current list for the other one
   // saves the note's labels, then shows the labels the server kept
@@ -326,7 +361,7 @@ function Dashboard({onLogout}: Props) {
     : order_notes(sort_notes(search_notes(label_filter(archive_filter(notes, show_archived), active_label), searchQuery, "newest"), sort), important_only);
   const emptyText = empty_text(searchQuery, important_only)
     ?? (active_label ? `No notes with the label "${active_label}".` : show_archived ? "No archived notes. Archive a note to keep it out of your list." : undefined);
-  const listProps = {msg, listMsg: list_msg, deleting, onOpen: open, onEdit: edit, onDelete: remove, onFlag: flag, onColor: paint, onArchive: shelve, onLabels: tag, allLabels: labels_in_use, flagging};
+  const listProps = {msg, listMsg: list_msg, deleting, onOpen: open, onEdit: edit, onDelete: remove, onFlag: flag, onColor: paint, onArchive: shelve, onLabels: tag, onExport: export_note, allLabels: labels_in_use, flagging};
   const timeline = group_by_day(visibleNotes ?? [], sort);
   const active: SidebarItem = labels_page ? "labels" : show_archived ? "archive" : view === "timeline" ? "timeline" : important_only ? "important" : "all";
   // a sidebar item always goes back to the notes, closing an open note or the editor
@@ -424,7 +459,7 @@ function Dashboard({onLogout}: Props) {
             <div className="view-head">
               <h1 className={`display ${title_class(viewing)}`}>{viewing.title || "Untitled"}</h1>
               <FlagButtons note={viewing} busy={flagging === viewing.id} onFlag={flag} onColor={paint} onArchive={shelve}
-                onLabels={tag} allLabels={labels_in_use} />
+                onLabels={tag} onExport={export_note} allLabels={labels_in_use} />
             </div>
             <NoteTimes note={viewing} />
             {list_msg && <p className="error" role="alert">{list_msg}</p>}
@@ -437,7 +472,8 @@ function Dashboard({onLogout}: Props) {
           <LabelsPage labels={labels_in_use} count={label_counts(notes ?? [])} busy={labels_busy} error={labels_msg}
             onCreate={create_label} onRename={rename_label} onDelete={delete_label} onBack={() => pick("all")} />
         ) : profile && user ? (
-          <Profile user={user} notes={notes ?? []} onBack={() => navigate("notes")} onLogout={() => { void logout(); }} />
+          <Profile user={user} notes={notes ?? []} onBack={() => navigate("notes")} onLogout={() => { void logout(); }}
+            onExport={() => setExporting({what: `All notes (${notes?.length ?? 0})`, notes: notes ?? [], fileName: all_notes_name()})} />
         ) : (
           <>
             <div className="toolbar-row">
@@ -449,7 +485,11 @@ function Dashboard({onLogout}: Props) {
                   {!user && !msg && <p className="lead" role="status">Checking your session...</p>}
                 {user && <p className="lead">Sorted by {sort_options.find((o) => o.value === sort)?.label.toLowerCase()}.</p>}
               </div>
-                {user && <button className="btn solid" type="button" disabled={!notesLoaded} onClick={add}>Add Note</button>}
+                {user && <div className="toolbar-actions">
+                  {notesLoaded && <ImportButton onImport={import_file} />}
+                  <button className="btn solid" type="button" disabled={!notesLoaded} onClick={add}>Add Note</button>
+                  {notesLoaded && <p className="import-types" id="import-types">You can import Word (.docx), text (.txt) and JSON (.json) files.</p>}
+                </div>}
             </div>
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
@@ -468,7 +508,7 @@ function Dashboard({onLogout}: Props) {
                 <>
                   {msg && <p className="error" role="alert">{msg}</p>}
                   {list_msg && <p className="error" role="alert">{list_msg}</p>}
-                  <NoteTable notes={visibleNotes} deleting={deleting} flagging={flagging} onOpen={open} onEdit={edit} onDelete={remove} onFlag={flag} />
+                  <NoteTable notes={visibleNotes} deleting={deleting} flagging={flagging} onOpen={open} onEdit={edit} onDelete={remove} onFlag={flag} onExport={export_note} />
                 </>
               )}
               {user && view === "timeline" && visibleNotes && visibleNotes.length > 0 && timeline.map((g, i) => (
@@ -482,6 +522,7 @@ function Dashboard({onLogout}: Props) {
         )}
       </main>
       </div>
+      {exporting && <ExportDialog {...exporting} onClose={() => setExporting(null)} />}
       <ConfirmDialog open={!!confirming} title="Remove this note?"
         message={`"${confirming?.title || "Untitled"}" will be removed. This cannot be undone.`}
         confirmLabel="Remove" onCancel={() => setConfirming(null)} onConfirm={() => { if (confirming) void remove_now(confirming); }} />

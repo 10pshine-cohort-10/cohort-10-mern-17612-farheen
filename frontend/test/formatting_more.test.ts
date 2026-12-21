@@ -55,8 +55,8 @@ describe("more formatting: toolbar", () => {
 
     it("quote and code show a pressed state; divider, undo and redo do not", () => {
         const html = toolbar(["quote", "code"]);
-        expect(html).to.include('aria-label="Quote" title="Quote" aria-pressed="true"');
-        expect(html).to.include('aria-label="Code block" title="Code block" aria-pressed="true"');
+        expect(html).to.include('aria-label="Quote" aria-pressed="true"');
+        expect(html).to.include('aria-label="Code block" aria-pressed="true"');
         for (const label of ["Divider line", "Undo", "Redo"]) expect(html).not.to.match(new RegExp(`aria-label="${label}"[^>]*aria-pressed`));
     });
 

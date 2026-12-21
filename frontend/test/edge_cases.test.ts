@@ -14,11 +14,11 @@ const note = (id: string, over: Partial<Note> = {}): Note =>
     ({id, title: id, content: "", createdAt: "2026-12-01T10:00:00.000Z", updatedAt: "2026-12-01T10:00:00.000Z", ...over});
 
 describe("edge cases: sign up fields", () => {
-    it("name: 1 fails, 2 is the minimum, 50 the maximum, 51 fails", () => {
-        expect(check_name("A")).to.equal("Name needs 2 to 50 characters");
+    it("name: 1 fails, 2 is the minimum, 20 the maximum, 21 fails", () => {
+        expect(check_name("A")).to.equal("Name needs 2 to 20 characters");
         expect(check_name("Al")).to.equal("");
-        expect(check_name("a".repeat(50))).to.equal("");
-        expect(check_name("a".repeat(51))).to.equal("Name needs 2 to 50 characters");
+        expect(check_name("a".repeat(20))).to.equal("");
+        expect(check_name("a".repeat(21))).to.equal("Name needs 2 to 20 characters");
     });
 
     it("name: letters from any language, spaces and ' . - are fine; digits and symbols are not", () => {

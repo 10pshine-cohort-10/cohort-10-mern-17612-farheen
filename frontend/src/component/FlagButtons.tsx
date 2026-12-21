@@ -1,9 +1,10 @@
-import {useEffect, useRef, useState, type FormEvent} from "react";
+import {useRef, useState, type FormEvent} from "react";
 import type {Note} from "../api";
 import type {FlagKey} from "../note_flags.ts";
 import {card_colors, type CardColor} from "../note_colors.ts";
 import {label_problem, toggle_label} from "../note_labels.ts";
 import {note_details} from "../note_stats.ts";
+import {use_dismiss} from "../use_dismiss.ts";
 
 type Props = {
     note: Note;
@@ -12,6 +13,7 @@ type Props = {
     onColor?: (note: Note, color: CardColor) => void;
     onArchive?: (note: Note) => void;
     onLabels?: (note: Note, labels: string[]) => void;
+    onExport?: (note: Note) => void;
     allLabels?: string[];
     showDetails?: boolean;
 };
@@ -20,7 +22,7 @@ type Popup = "" | "color" | "labels";
 
 // star (important) toggle, plus the color picker, archive and label picker when their handlers are given;
 // the labels stay the same and aria-pressed / aria-expanded say what is on
-function FlagButtons({note, busy = false, onFlag, onColor, onArchive, onLabels, allLabels = [], showDetails = false}: Props) {
+function FlagButtons({note, busy = false, onFlag, onColor, onArchive, onLabels, onExport, allLabels = [], showDetails = false}: Props) {
     const name = note.title || "Untitled";
     const [open, setOpen] = useState<Popup>("");
     const [draft, setDraft] = useState("");
@@ -33,23 +35,7 @@ function FlagButtons({note, busy = false, onFlag, onColor, onArchive, onLabels, 
     // the note's own labels first, then the others in use, each once
     const choices = [...labels, ...allLabels.filter((l) => !labels.some((m) => m.toLowerCase() === l.toLowerCase()))];
 
-    // a click outside the picker or Escape closes it
-    useEffect(() => {
-        if (!open) return;
-        const back = open === "color" ? color_btn : labels_btn;
-        const outside = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(""); };
-        const escape = (e: KeyboardEvent) => {
-            if (e.key !== "Escape") return;
-            setOpen("");
-            back.current?.focus();
-        };
-        document.addEventListener("mousedown", outside);
-        document.addEventListener("keydown", escape);
-        return () => {
-            document.removeEventListener("mousedown", outside);
-            document.removeEventListener("keydown", escape);
-        };
-    }, [open]);
+    use_dismiss(!!open, box, open === "color" ? color_btn : labels_btn, () => setOpen(""));
 
     const flip = (popup: Popup) => {
         setProblem("");
@@ -100,6 +86,9 @@ function FlagButtons({note, busy = false, onFlag, onColor, onArchive, onLabels, 
             {onArchive && <button className={note.archived ? "flag on" : "flag"} type="button" aria-pressed={!!note.archived}
                 aria-label={`Archive: ${name}`} title={note.archived ? "Unarchive" : "Archive"} disabled={busy} onClick={() => onArchive(note)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4" /></svg>
+            </button>}
+            {onExport && <button className="flag" type="button" aria-label={`Export: ${name}`} title="Export" onClick={() => onExport(note)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4" /></svg>
             </button>}
             {onColor && open === "color" && <div className="color-pop" role="group" aria-label={`Card color: ${name}`}>
                 {card_colors.map((c) => (

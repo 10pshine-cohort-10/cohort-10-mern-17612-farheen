@@ -12,10 +12,11 @@ type Props = {
     onEdit: (note: Note) => void;
     onDelete: (note: Note) => void;
     onFlag: (note: Note, key: FlagKey) => void;
+    onExport?: (note: Note) => void;
 };
 
 // the same notes as the grid, one row each; same buttons and labels as the cards
-function NoteTable({notes, deleting, flagging, onOpen, onEdit, onDelete, onFlag}: Props) {
+function NoteTable({notes, deleting, flagging, onOpen, onEdit, onDelete, onFlag, onExport}: Props) {
     return (
         <div className="table-wrap">
             <table className="note-table" aria-label="your notes">
@@ -40,6 +41,7 @@ function NoteTable({notes, deleting, flagging, onOpen, onEdit, onDelete, onFlag}
                                 <td>
                                     <div className="card-links">
                                         <button className="link small" type="button" onClick={() => onEdit(n)} aria-label={`Edit ${name}`}>Edit</button>
+                                        {onExport && <button className="link small" type="button" onClick={() => onExport(n)} aria-label={`Export ${name}`}>Export</button>}
                                         <button className="link small" type="button" onClick={() => onDelete(n)} disabled={!!deleting}
                                             aria-label={`Remove ${name}`}>{deleting === n.id ? "Removing..." : "Remove"}</button>
                                     </div>

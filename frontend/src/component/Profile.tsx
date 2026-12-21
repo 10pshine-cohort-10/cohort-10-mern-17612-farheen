@@ -7,10 +7,11 @@ type Props = {
     notes: Note[];
     onBack: () => void;
     onLogout: () => void;
+    onExport?: () => void;
 };
 
-// account details and note numbers; read only, the backend has no profile edit route
-function Profile({user, notes, onBack, onLogout}: Props) {
+// account details, note numbers, and a backup file of all notes; the backend has no profile edit route
+function Profile({user, notes, onBack, onLogout, onExport}: Props) {
     const stats = note_stats(notes);
     return (
         <section className="profile" aria-labelledby="profile-title">
@@ -31,6 +32,13 @@ function Profile({user, notes, onBack, onLogout}: Props) {
                     <dd>{stats.lastUpdated ? <time dateTime={stats.lastUpdated}>{time_label(stats.lastUpdated)}</time> : "No notes yet"}</dd>
                 </div>
             </dl>
+            {onExport && <section className="backup" aria-labelledby="backup-title">
+                <h2 id="backup-title">Export all notes</h2>
+                <p className="lead">Saves all your notes in one Word, text or JSON file. JSON keeps everything, also labels and dates. To add a file back, use Import notes, beside Add Note.</p>
+                <div className="actions">
+                    <button className="btn" type="button" disabled={!notes.length} onClick={onExport}>Export notes</button>
+                </div>
+            </section>}
             <div className="actions">
                 <button className="btn" type="button" onClick={onLogout}>Log out</button>
             </div>

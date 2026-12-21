@@ -5,8 +5,9 @@ import {title_class, type TitleStyleView} from "../note_title_style.ts";
 import {submit_note} from "../note_submit.ts";
 import EditorActions, {EditorNotice} from "./EditorActions.tsx";
 import FormatToolbar from "./FormatToolbar.tsx";
-import {active_formats, drop_spare_line, is_rich, plain_to_html, run_action, sanitize, to_plain,
-    type FormatAction, type FormatContext, type HighlightColor, type FontSize, type TextColor} from "../rich_text.ts";
+import {set_style, style_value, styled_by, type StylePrefix} from "../text_style.ts";
+import {active_formats, drop_spare_line, note_body, run_action, sanitize, to_html, to_plain,
+    type FormatAction, type FormatContext, type HighlightColor, type FontSize, type TextColor, type TextFont} from "../rich_text.ts";
 
 type Props = {
     note?: Note;
@@ -14,8 +15,6 @@ type Props = {
     onCancel: () => void;
   onExpired: (old: string | null) => void;
 };
-
-const start_html = (content = "") => (is_rich(content) ? sanitize(content) : plain_to_html(content));
 
 const empty_line = () => {
     const line = document.createElement("div");
@@ -33,19 +32,20 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
   // title style: italic (the default) or normal, and underline on or off
   const [title_italic, setTitleItalic] = useState(note?.title_italic ?? true);
   const [title_underline, setTitleUnderline] = useState(note?.title_underline ?? false);
-  const [body, setBody] = useState(() => start_html(note?.content));
+  const [body, setBody] = useState(() => to_html(note?.content));
     const [tried, setTried] = useState(false);
   const [msg, setMsg] = useState("");
     const [busy, setBusy] = useState(false);
   const [active, setActive] = useState<Set<FormatAction>>(new Set());
   const [color, setColor] = useState<HighlightColor>("yellow");
   const [size, setSize] = useState<FontSize>("");
+  const [font, setFont] = useState<TextFont>("");
   const [text_color, setTextColor] = useState<TextColor | "">("");
   const box = useRef<HTMLDivElement>(null);
 
   // the editable box is filled once; after that the browser owns its content and onInput copies it out
   useEffect(() => {
-      if (box.current) box.current.innerHTML = start_html(note?.content);
+      box.current?.replaceChildren(...note_body(note?.content).childNodes); // cleaned nodes, never raw HTML
       keep_line_after_code(box.current);
   }, [note]);
 
@@ -60,21 +60,12 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       return n ? tags : [];
   };
 
-  // nearest span around the cursor whose class starts with "fs-" (size) or "tc-" (text color)
-  const span_with = (prefix: "fs-" | "tc-") => {
-      let n: Node | null = window.getSelection()?.anchorNode ?? null;
-      while (n && n !== box.current) {
-          if (n instanceof HTMLSpanElement && [...n.classList].some((c) => c.startsWith(prefix))) return n;
-          n = n.parentNode;
-      }
-      return null;
-  };
-  const class_value = (el: HTMLElement | null, prefix: string) => [...(el?.classList ?? [])].find((c) => c.startsWith(prefix))?.slice(prefix.length) ?? "";
-
   const refresh = () => {
       setActive(active_formats(tags_around(), (c) => document.queryCommandState(c)));
-      setSize(class_value(span_with("fs-"), "fs-") as FontSize);
-      setTextColor(class_value(span_with("tc-"), "tc-") as TextColor | "");
+      const at = window.getSelection()?.anchorNode ?? null;
+      setSize(style_value(styled_by(box.current, at, "fs-"), "fs-") as FontSize);
+      setFont(style_value(styled_by(box.current, at, "ff-"), "ff-") as TextFont);
+      setTextColor(style_value(styled_by(box.current, at, "tc-"), "tc-") as TextColor | "");
   };
 
   useEffect(() => {
@@ -101,37 +92,18 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
   const ctx: FormatContext = {
       exec: (command, value) => { document.execCommand(command, false, value); },
       in_tag: (tag) => !!closest(tag),
-      wrap_mark: (c) => {
-          const sel = window.getSelection();
-          if (!sel || !box.current?.contains(sel.anchorNode)) return;
-          const range = sel.getRangeAt(0);
-          const mark = document.createElement("mark");
-          mark.className = `hl-${c}`;
-          if (sel.isCollapsed) {
-              // nothing selected: start a highlight at the cursor, typing goes inside it
-              // (a zero-width space holds the cursor there; sanitize drops it on save)
-              const holder = document.createTextNode("​");
-              mark.appendChild(holder);
-              range.insertNode(mark);
-              sel.collapse(holder, 1);
-              return;
-          }
-          mark.appendChild(range.extractContents());
-          range.insertNode(mark);
-          sel.selectAllChildren(mark);
-      },
+      wrap_mark: (c) => set_style(box.current, "hl-", c),
       unwrap_mark: () => {
           const mark = closest("mark");
-          if (!mark) return;
           const sel = window.getSelection();
-          if (sel?.isCollapsed) {
+          if (mark && sel?.isCollapsed) {
               // cursor in a highlight: keep it, and type on after it without highlight
               const holder = document.createTextNode("​");
               mark.after(holder);
               sel.collapse(holder, 1);
               return;
           }
-          mark.replaceWith(...mark.childNodes);
+          set_style(box.current, "hl-", "");
       },
       clear: () => {
           const sel = window.getSelection();
@@ -179,32 +151,10 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       read_box();
   };
 
-  // text size or color: wraps the selection in a span with that class, or starts one at the cursor;
-  // "" (Normal / Default) removes the size or color around the cursor
-  const style_span = (prefix: "fs-" | "tc-", value: string) => {
+  // "" (Normal, Default, No highlight) takes the style off
+  const apply_style = (prefix: StylePrefix, value: string) => {
       box.current?.focus();
-      const sel = window.getSelection();
-      if (!sel || !box.current?.contains(sel.anchorNode)) return;
-      if (!value) {
-          const around = span_with(prefix);
-          if (around) around.replaceWith(...around.childNodes);
-          read_box();
-          return;
-      }
-      const range = sel.getRangeAt(0);
-      const span = document.createElement("span");
-      span.className = prefix + value;
-      if (sel.isCollapsed) {
-          const holder = document.createTextNode("\u200B");
-          span.appendChild(holder);
-          range.insertNode(span);
-          sel.collapse(holder, 1);
-      }
-      else {
-          span.appendChild(range.extractContents());
-          range.insertNode(span);
-          sel.selectAllChildren(span);
-      }
+      set_style(box.current, prefix, value);
       read_box();
   };
 
@@ -214,14 +164,10 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       read_box();
   };
 
-  // picking a color inside a highlight recolors it, otherwise it is used for the next highlight
-  const pick_color = (c: HighlightColor) => {
-      setColor(c);
-      const mark = closest("mark");
-      if (mark) {
-          mark.className = `hl-${c}`;
-          read_box();
-      }
+  // the highlight button then repeats the picked color
+  const pick_color = (c: HighlightColor | "") => {
+      if (c) setColor(c);
+      apply_style("hl-", c);
   };
 
   const error = check_note(title, to_plain(body)) || ([...body].length > 20000 ? "Note is too long (20000 characters max)" : "")
@@ -283,8 +229,8 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error title-count" : "title-count"} />
       <span id="title-count" className={title_count(title).full ? "title-count full" : "title-count"}>{title_count(title).text}</span>
       <FormatToolbar active={active} color={color} disabled={busy} onAction={act} onColor={pick_color}
-        size={size} onSize={(s) => style_span("fs-", s)} textColor={text_color} onTextColor={(c) => style_span("tc-", c)} />
-      <div ref={box} className="body-input rich" role="textbox" aria-multiline="true" aria-label="Note text"
+        size={size} onSize={(s) => apply_style("fs-", s)} font={font} onFont={(f) => apply_style("ff-", f)} textColor={text_color} onTextColor={(c) => apply_style("tc-", c)} />
+      <div ref={box} className="body-input rich" role="textbox" tabIndex={0} aria-multiline="true" aria-label="Note text"
         contentEditable={!busy} suppressContentEditableWarning data-placeholder="Start writing..."
         onInput={read_box} onKeyDown={leave_block} onKeyUp={refresh} onMouseUp={refresh}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />

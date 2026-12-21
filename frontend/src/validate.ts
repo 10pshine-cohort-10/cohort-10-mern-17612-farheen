@@ -1,6 +1,6 @@
 // each check returns an error message, or "" when the value is fine. Same limits as the backend.
 
-export const name_max = 50;
+export const name_max = 20;
 export const email_max = 150;
 // too long is shown while typing, before the field is left
 export const too_long = (v: string, max: number) => v.trim().length > max;
@@ -8,7 +8,7 @@ export const too_long = (v: string, max: number) => v.trim().length > max;
 export const check_name = (v: string) => {
     const t = v.trim();
     if (!t) return "Name is required";
-    if (t.length < 2 || too_long(t, name_max)) return "Name needs 2 to 50 characters";
+    if (t.length < 2 || too_long(t, name_max)) return `Name needs 2 to ${name_max} characters`;
     // letters from any language (Urdu, Arabic, ...), spaces, ' . -
     if (!/^[\p{L}\p{M}' .-]+$/u.test(t)) return "Name can only have letters, spaces and ' . -";
     if (!/\p{L}/u.test(t)) return "Name needs letters";
@@ -76,7 +76,9 @@ export const check_body = (text: string) => {
 };
 
 // code that could run in a page; same rule as the backend (services/notes.js)
-const script_re = /<\s*\/?\s*(script|iframe|object|embed|svg|img|link|style|meta)\b|<[^<>]*(\son\w+\s*=|javascript:)/i;
+const code_tags = /^<[\s/]*(script|iframe|object|embed|svg|img|link|style|meta)\b/i;
+const code_attrs = /\son\w+\s*=|javascript:/i;
+const has_script = (s: string) => (s.match(/<[^<>]*/g) ?? []).some((tag) => code_tags.test(tag) || code_attrs.test(tag));
 
 export const check_note = (title: string, content: string) => {
     if (!title.trim() && !content.trim()) return "Write a title or some text first";
@@ -84,6 +86,6 @@ export const check_note = (title: string, content: string) => {
     // numbers, symbols or emojis alone are not a title; it needs a letter (any language)
     if (title.trim() && !/\p{L}/u.test(title)) return "Title needs some text, not only numbers, symbols or emojis";
     if ([...content].length > 20000) return "Note is too long (20000 characters max)";
-    if (script_re.test(title) || script_re.test(content)) return "Scripts are not allowed in a note";
+    if (has_script(title) || has_script(content)) return "Scripts are not allowed in a note";
     return "";
 };

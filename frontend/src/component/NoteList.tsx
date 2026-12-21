@@ -18,6 +18,7 @@ type Props = {
     onColor?: (note: Note, color: CardColor) => void;
     onArchive?: (note: Note) => void;
     onLabels?: (note: Note, labels: string[]) => void;
+    onExport?: (note: Note) => void;
     allLabels?: string[];
     flagging?: string;
     emptyText?: string;
@@ -29,7 +30,7 @@ const short = (s: string) => {
   return c.length > 160 ? `${c.slice(0, 160).join("").trimEnd()}...` : s;
 };
 
-function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFlag, onColor, onArchive, onLabels, allLabels, flagging, emptyText = "Nothing here yet. Add your first note."}: Props) {
+function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFlag, onColor, onArchive, onLabels, onExport, allLabels, flagging, emptyText = "Nothing here yet. Add your first note."}: Props) {
   if (notes === null) {
     const error = msg || listMsg;
     return error ? <p className="error" role="alert">{error}</p> : <p className="empty">Loading your notes...</p>;
@@ -52,7 +53,7 @@ function NoteList({notes, msg, listMsg, deleting, onOpen, onEdit, onDelete, onFl
                 </span>
             </h2>
               {onFlag && <FlagButtons note={n} busy={flagging === n.id} onFlag={onFlag} onColor={onColor} onArchive={onArchive}
-                onLabels={onLabels} allLabels={allLabels} showDetails />}
+                onLabels={onLabels} onExport={onExport} allLabels={allLabels} showDetails />}
               {(n.labels ?? []).length > 0 && <ul className="label-chips" aria-label={`Labels of ${name}`}>
                 {(n.labels ?? []).map((l) => <li key={l}>{l}</li>)}
               </ul>}

@@ -3,7 +3,7 @@ import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import FormatToolbar from "../src/component/FormatToolbar.tsx";
 import NoteList from "../src/component/NoteList.tsx";
-import {active_formats, is_rich, plain_to_html, run_action, sanitize, to_plain,
+import {highlight_colors, active_formats, is_rich, plain_to_html, run_action, sanitize, to_plain,
     type FormatAction, type FormatContext} from "../src/rich_text.ts";
 
 // a fake editor that records what each action asked for
@@ -73,18 +73,18 @@ describe("formatting: active state", () => {
 
     it("marks active buttons with aria-pressed", () => {
         const html = toolbar(["bold", "highlight"]);
-        expect(html).to.include('aria-label="Bold" title="Bold" aria-pressed="true"');
-        expect(html).to.include('aria-label="Italic" title="Italic" aria-pressed="false"');
-        expect(html).to.include('aria-label="Highlight" title="Highlight" aria-pressed="true"');
+        expect(html).to.include('aria-label="Bold" aria-pressed="true"');
+        expect(html).to.include('aria-label="Italic" aria-pressed="false"');
+        expect(html).to.include('aria-label="Highlight" aria-pressed="true"');
     });
 
-    it("has every action and the 3 highlight colors", () => {
+    it("has every action and all highlight colors", () => {
         const html = toolbar();
         for (const label of ["Bold", "Italic", "Underline", "Strikethrough", "Heading", "Bullet list", "Numbered list", "Highlight", "Clear formatting"]) {
             expect(html).to.include(`aria-label="${label}"`);
         }
         expect(html).to.include('aria-label="Green highlight" aria-pressed="true"');
-        expect(html.match(/class="fmt-color hl-/g)).to.have.length(3);
+        expect(html.match(/class="fmt-color hl-/g)).to.have.length(highlight_colors.length);
         expect(html).not.to.match(/aria-label="Clear formatting"[^>]*aria-pressed/);
     });
 });
