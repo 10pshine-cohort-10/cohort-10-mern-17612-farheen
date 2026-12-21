@@ -25,7 +25,7 @@ describe("create note: check_note", () => {
     });
 
     it("counts an emoji as one character, like the backend", () => {
-        expect(check_note("\u{1F600}".repeat(200), "")).to.equal("");
+        expect(check_note("a" + "\u{1F600}".repeat(199), "")).to.equal("");
         expect(check_note("\u{1F600}".repeat(201), "")).to.equal("Title is too long (200 characters max)");
     });
 });
