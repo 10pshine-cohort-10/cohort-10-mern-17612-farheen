@@ -5,13 +5,16 @@ import {title_class, type TitleStyleView} from "../note_title_style.ts";
 import {submit_note} from "../note_submit.ts";
 import EditorActions, {EditorNotice} from "./EditorActions.tsx";
 import FormatToolbar from "./FormatToolbar.tsx";
+import LabelField from "./LabelField.tsx";
+import type {LabelsView} from "../note_labels.ts";
 import {set_style, style_value, styled_by, type StylePrefix} from "../text_style.ts";
 import {active_formats, drop_spare_line, note_body, run_action, sanitize, to_html, to_plain,
     type FormatAction, type FormatContext, type HighlightColor, type FontSize, type TextColor, type TextFont} from "../rich_text.ts";
 
 type Props = {
     note?: Note;
-  onSave: (note: Note) => void;
+  onSave: (note: Note, problem?: string) => void; // problem: saved, but not completely
+    allLabels?: string[];
     onCancel: () => void;
   onExpired: (old: string | null) => void;
 };
@@ -27,11 +30,12 @@ const keep_line_after_code = (box: HTMLElement | null) => {
     if (box?.lastElementChild?.tagName === "PRE" && box.lastElementChild === box.lastChild) box.append(empty_line());
 };
 
-function Editor({note, onSave, onCancel, onExpired}: Props) {
+function Editor({note, allLabels = [], onSave, onCancel, onExpired}: Props) {
     const [title, setTitle] = useState(note?.title ?? "");
   // title style: italic (the default) or normal, and underline on or off
   const [title_italic, setTitleItalic] = useState(note?.title_italic ?? true);
   const [title_underline, setTitleUnderline] = useState(note?.title_underline ?? false);
+  const [labels, setLabels] = useState(note?.labels ?? []);
   const [body, setBody] = useState(() => to_html(note?.content));
     const [tried, setTried] = useState(false);
   const [msg, setMsg] = useState("");
@@ -180,6 +184,7 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
       if (error || busy) return;
       setBusy(true);
     const mine = localStorage.getItem("token");
+    let labels_error = "";
       try {
         const result = await submit_note({
             note,
@@ -191,19 +196,28 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
                 const res = target
                     ? await api.put<Note>(`/api/notes/${target.id}`, data)
                     : await api.post<Note>("/api/notes", data);
-                const saved: Note = {...res.data, title_italic: note?.title_italic ?? true, title_underline: note?.title_underline ?? false};
-                if (saved.title_italic === title_italic && saved.title_underline === title_underline) return saved;
-                try {
-                    const style = (await api.patch<TitleStyleView>(`/api/notes/${saved.id}/title-style`,
-                        {italic: title_italic, underline: title_underline})).data;
-                    return {...saved, title_italic: style.italic, title_underline: style.underline};
+                let saved: Note = {...res.data, title_italic: note?.title_italic ?? true, title_underline: note?.title_underline ?? false};
+                if (saved.title_italic !== title_italic || saved.title_underline !== title_underline) {
+                    try {
+                        const style = (await api.patch<TitleStyleView>(`/api/notes/${saved.id}/title-style`,
+                            {italic: title_italic, underline: title_underline})).data;
+                        saved = {...saved, title_italic: style.italic, title_underline: style.underline};
+                    }
+                    catch {
+                        // the text is saved; only the title style failed, so the title keeps its old look
+                    }
                 }
-                catch {
-                    // the text is saved; only the title style failed, so the title keeps its old look
-                    return saved;
+                if (labels.join("\n") !== (note?.labels ?? []).join("\n")) {
+                    try {
+                        saved = {...saved, labels: (await api.patch<LabelsView>(`/api/notes/${saved.id}/labels`, {labels})).data.labels};
+                    }
+                    catch (err) {
+                        labels_error = `The note is saved, but its labels are not: ${error_message(err)}`;
+                    }
                 }
+                return saved;
             },
-            onSave,
+            onSave: (saved) => onSave(saved, labels_error),
             onExpired,
             status: error_status,
             message: error_message,
@@ -228,6 +242,7 @@ function Editor({note, onSave, onCancel, onExpired}: Props) {
         value={title} onChange={(e) => { setMsg(""); setTitle(clip_title(e.target.value)); }} readOnly={busy}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error title-count" : "title-count"} />
       <span id="title-count" className={title_count(title).full ? "title-count full" : "title-count"}>{title_count(title).text}</span>
+      <LabelField labels={labels} allLabels={allLabels} busy={busy} onChange={setLabels} />
       <FormatToolbar active={active} color={color} disabled={busy} onAction={act} onColor={pick_color}
         size={size} onSize={(s) => apply_style("fs-", s)} font={font} onFont={(f) => apply_style("ff-", f)} textColor={text_color} onTextColor={(c) => apply_style("tc-", c)} />
       <div ref={box} className="body-input rich" role="textbox" tabIndex={0} aria-multiline="true" aria-label="Note text"

@@ -1,8 +1,8 @@
-import {useRef, useState, type FormEvent} from "react";
+import {useRef, useState} from "react";
 import type {Note} from "../api";
 import type {FlagKey} from "../note_flags.ts";
 import {card_colors, type CardColor} from "../note_colors.ts";
-import {label_problem, toggle_label} from "../note_labels.ts";
+import LabelPicker from "./LabelPicker.tsx";
 import {note_details} from "../note_stats.ts";
 import {use_dismiss} from "../use_dismiss.ts";
 
@@ -25,32 +25,15 @@ type Popup = "" | "color" | "labels";
 function FlagButtons({note, busy = false, onFlag, onColor, onArchive, onLabels, onExport, allLabels = [], showDetails = false}: Props) {
     const name = note.title || "Untitled";
     const [open, setOpen] = useState<Popup>("");
-    const [draft, setDraft] = useState("");
-    const [problem, setProblem] = useState("");
     const box = useRef<HTMLDivElement>(null);
     const color_btn = useRef<HTMLButtonElement>(null);
     const labels_btn = useRef<HTMLButtonElement>(null);
     const current = note.color ?? "default";
     const labels = note.labels ?? [];
-    // the note's own labels first, then the others in use, each once
-    const choices = [...labels, ...allLabels.filter((l) => !labels.some((m) => m.toLowerCase() === l.toLowerCase()))];
 
     use_dismiss(!!open, box, open === "color" ? color_btn : labels_btn, () => setOpen(""));
 
-    const flip = (popup: Popup) => {
-        setProblem("");
-        setOpen(open === popup ? "" : popup);
-    };
-
-    const add = (e: FormEvent) => {
-        e.preventDefault();
-        if (!onLabels) return;
-        const bad = label_problem(draft, labels);
-        setProblem(bad);
-        if (bad) return;
-        onLabels(note, [...labels, draft.trim()]);
-        setDraft("");
-    };
+    const flip = (popup: Popup) => setOpen(open === popup ? "" : popup);
 
     return (
         <div className="flags" ref={box}>
@@ -96,27 +79,8 @@ function FlagButtons({note, busy = false, onFlag, onColor, onArchive, onLabels, 
                         aria-pressed={current === c.name} onClick={() => { setOpen(""); onColor(note, c.name); }} />
                 ))}
             </div>}
-            {onLabels && open === "labels" && <div className="label-pop" role="group" aria-label={`Labels for ${name}`}>
-                <p className="label-pop-title">Label note</p>
-                {choices.length > 0 && <ul className="label-choices">
-                    {choices.map((l) => (
-                        <li key={l}>
-                            <label>
-                                <input type="checkbox" checked={labels.includes(l)} disabled={busy}
-                                    onChange={() => onLabels(note, toggle_label(labels, l))} />
-                                <span>{l}</span>
-                            </label>
-                        </li>
-                    ))}
-                </ul>}
-                <form className="label-new" onSubmit={add}>
-                    <input aria-label="New label" placeholder="Create label" value={draft} maxLength={60}
-                        onChange={(e) => { setDraft(e.target.value); setProblem(""); }}
-                        aria-invalid={problem ? true : undefined} aria-describedby={problem ? `label-error-${note.id}` : undefined} />
-                    <button className="link small" type="submit" disabled={busy}>Add</button>
-                </form>
-                {problem && <p className="field-error" id={`label-error-${note.id}`}>{problem}</p>}
-            </div>}
+            {onLabels && open === "labels" && <LabelPicker id={note.id} name={name} labels={labels} allLabels={allLabels} busy={busy}
+                onChange={(next) => onLabels(note, next)} />}
         </div>
     );
 }

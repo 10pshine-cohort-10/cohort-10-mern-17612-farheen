@@ -277,7 +277,7 @@ function Dashboard({onLogout}: Props) {
     if (result === "not-found") setNotice("This note was already deleted.");
   }
 
-  const saved = (note: Note) => {
+  const saved = (note: Note, problem = "") => {
     setNotes((list) => {
       const old = list?.find((n) => n.id === note.id);
       return [{...old, ...note}, ...(list ?? []).filter((n) => n.id !== note.id)];
@@ -285,7 +285,8 @@ function Dashboard({onLogout}: Props) {
     setWriting(false);
     setPicked(null);
     setViewing(null);
-    setNotice(`Note "${note.title || "Untitled"}" saved`);
+    setNotice(problem ? "" : `Note "${note.title || "Untitled"}" saved`);
+    setListMsg(problem);
     if (msg) {
       setNotes(null);
       setMsg("");
@@ -448,7 +449,7 @@ function Dashboard({onLogout}: Props) {
         onToggle={() => { save_collapsed(!collapsed); setCollapsed(!collapsed); }} />
       <main className="dash-main">
         {writing || picked ? (
-          <Editor key={picked?.id ?? "new"} note={picked ?? undefined} onSave={saved} onCancel={close} onExpired={onLogout} />
+          <Editor key={picked?.id ?? "new"} note={picked ?? undefined} allLabels={labels_in_use} onSave={saved} onCancel={close} onExpired={onLogout} />
         ) : viewing ? (
           <section aria-label="note view" className={`note-view ${color_class(viewing.color)}`.trim()}>
             <div className="card-links">
