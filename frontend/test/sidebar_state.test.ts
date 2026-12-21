@@ -27,6 +27,15 @@ describe("sidebar minimize", () => {
         expect(read_collapsed(broken)).to.equal(false);
         expect(() => save_collapsed(true, broken)).not.to.throw();
         expect(read_collapsed(undefined)).to.equal(false);
+        // a browser that blocks site data throws on just reading localStorage
+        Object.defineProperty(globalThis, "localStorage", {configurable: true, get: () => { throw new Error("blocked"); }});
+        try {
+            expect(read_collapsed()).to.equal(false);
+            expect(() => save_collapsed(true)).not.to.throw();
+        }
+        finally {
+            Reflect.deleteProperty(globalThis, "localStorage");
+        }
     });
 
     it("shows icons only when minimized, with the toggle and names still readable", () => {

@@ -28,7 +28,9 @@ function LabelsPage({labels, count, busy = false, error = "", onCreate, onRename
         setProblem(bad);
         if (bad) return;
         // keep the typed name when saving failed, so it can be tried again
-        if (await onCreate(draft.trim()) !== false) setDraft("");
+        const sent = draft;
+        // a name typed while saving stays
+        if (await onCreate(sent.trim()) !== false) setDraft((now) => (now === sent ? "" : now));
     };
 
     const save_rename = (e: FormEvent) => {

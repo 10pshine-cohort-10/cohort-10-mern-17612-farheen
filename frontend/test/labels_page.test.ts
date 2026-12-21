@@ -1,6 +1,8 @@
+/** @jest-environment jsdom */
 import {expect} from "chai";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
+import {act, fireEvent, render, screen} from "@testing-library/react";
 import type {Note} from "../src/api";
 import LabelsPage from "../src/component/LabelsPage.tsx";
 import Sidebar from "../src/component/Sidebar.tsx";
@@ -74,5 +76,19 @@ describe("labels page: on screen", () => {
     it("the logo goes to all notes", () => {
         const html = renderToStaticMarkup(createElement(DashboardNavbar, {searchQuery: "", onSearchChange: () => {}, onHome: () => {}}));
         expect(html).to.include('href="#notes" aria-label="Quick Notes, go to all notes"');
+    });
+});
+
+describe("labels page: typing while a label is saved", () => {
+    it("keeps a name typed after the one being saved", async () => {
+        let done = (_ok: boolean) => {};
+        const saving = new Promise<boolean>((ok) => { done = ok; });
+        render(createElement(LabelsPage, {labels: [], count: () => 0, onCreate: () => saving, onRename: () => {}, onDelete: () => {}, onBack: () => {}}));
+        const input = screen.getByLabelText("New label name") as HTMLInputElement;
+        fireEvent.change(input, {target: {value: "Work"}});
+        fireEvent.submit(input.form as HTMLFormElement);
+        fireEvent.change(input, {target: {value: "Home"}});
+        await act(async () => { done(true); await saving; });
+        expect(input.value).to.equal("Home");
     });
 });

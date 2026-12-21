@@ -87,5 +87,7 @@ describe("table view", () => {
         const html = render([note("a"), note("b")], "a");
         expect(html).to.include("Removing...");
         expect(html.match(/>Remove</g)).to.have.length(1);
+        expect(html.match(/disabled="" aria-label="Remove/g)).to.have.length(2);
+        expect(render([note("a"), note("b")])).not.to.include("disabled");
     });
 });
