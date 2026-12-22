@@ -83,4 +83,12 @@ describe("labels in the editor", () => {
         click("Save changes");
         await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.anything(), "The note is saved, but its labels are not: No connection"));
     });
+
+    it("says so when the note is saved but its title style is not", async () => {
+        http.patch.mockRejectedValue(new Error("No connection"));
+        const onSave = open(note);
+        click("Normal");
+        click("Save changes");
+        await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.anything(), "The note is saved, but its title style is not: No connection"));
+    });
 });

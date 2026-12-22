@@ -86,6 +86,7 @@ function Dashboard({onLogout}: Props) {
         setWriting(false);
         setViewing(null);
         setPicked(null);
+        setLabelsPage(false);
         setProfile(true);
       } else if (window.location.hash === "#new-note") {
         open_id.current++;
@@ -100,6 +101,7 @@ function Dashboard({onLogout}: Props) {
         setWriting(false);
         setViewing(null);
         setPicked(null);
+        setLabelsPage(false);
       }
     };
     window.addEventListener("hashchange", navigateFromHash);
@@ -133,6 +135,7 @@ function Dashboard({onLogout}: Props) {
       load_notes()
           .then((list) => {
               setNotes(list);
+              setMsg("");
               setViewing((v) => v && (list.find((n) => n.id === v.id) ?? null));
           })
           // the notes on screen are still good; only an ended session matters here
@@ -465,6 +468,7 @@ function Dashboard({onLogout}: Props) {
                 onLabels={tag} onExport={export_note} allLabels={labels_in_use} />
             </div>
             <NoteTimes note={viewing} />
+            {msg && <p className="error" role="alert">{msg}</p>}
             {list_msg && <p className="error" role="alert">{list_msg}</p>}
             {is_rich(viewing.content)
               // sanitize keeps only our own formatting tags, so this cannot add scripts or links

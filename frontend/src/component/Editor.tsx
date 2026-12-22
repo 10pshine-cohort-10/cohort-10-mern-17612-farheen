@@ -185,6 +185,7 @@ function Editor({note, allLabels = [], onSave, onCancel, onExpired}: Props) {
       setBusy(true);
     const mine = localStorage.getItem("token");
     let labels_error = "";
+    let style_error = "";
       try {
         const result = await submit_note({
             note,
@@ -203,8 +204,8 @@ function Editor({note, allLabels = [], onSave, onCancel, onExpired}: Props) {
                             {italic: title_italic, underline: title_underline})).data;
                         saved = {...saved, title_italic: style.italic, title_underline: style.underline};
                     }
-                    catch {
-                        // the text is saved; only the title style failed, so the title keeps its old look
+                    catch (err) {
+                        style_error = `The note is saved, but its title style is not: ${error_message(err)}`;
                     }
                 }
                 if (labels.join("\n") !== (note?.labels ?? []).join("\n")) {
@@ -217,7 +218,7 @@ function Editor({note, allLabels = [], onSave, onCancel, onExpired}: Props) {
                 }
                 return saved;
             },
-            onSave: (saved) => onSave(saved, labels_error),
+            onSave: (saved) => onSave(saved, [style_error, labels_error].filter(Boolean).join(" ")),
             onExpired,
             status: error_status,
             message: error_message,
