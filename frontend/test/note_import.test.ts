@@ -4,7 +4,7 @@ import {strToU8, zipSync} from "fflate";
 import type {Note} from "../src/api";
 import {read_docx} from "../src/docx_read.ts";
 import {notes_document} from "../src/note_docx.ts";
-import {notes_text, read_notes_file, read_text} from "../src/note_file.ts";
+import {export_parts, notes_text, read_export, read_notes_file, read_text} from "../src/note_file.ts";
 import {to_plain} from "../src/rich_text.ts";
 
 const note = (title: string, content: string): Note => ({id: "n", title, content, createdAt: "", updatedAt: ""});
@@ -21,6 +21,21 @@ const word = (body: string) => zipSync({
 });
 const p = (text: string, props = "", run = "") => `<w:p>${props && `<w:pPr>${props}</w:pPr>`}<w:r>${run && `<w:rPr>${run}</w:rPr>`}<w:t>${text}</w:t></w:r></w:p>`;
 const item = (level: number) => `<w:numPr><w:ilvl w:val="${level}"/><w:numId w:val="5"/></w:numPr>`;
+
+describe("big JSON backups", () => {
+    it("are split into files that can each be imported again", async () => {
+        const many = Array.from({length: 2500}, (_, i) => note(`Note ${i}`, "x"));
+        const parts = export_parts(many);
+        expect(parts.map((t) => (read_export(t) as {notes: unknown[]}).notes.length)).toEqual([1000, 1000, 500]);
+        const big = Array.from({length: 30}, (_, i) => note(`Big ${i}`, "é".repeat(20000)));
+        const by_size = export_parts(big, 200_000); // a smaller limit, to keep the test fast
+        expect(by_size.length).toBeGreaterThan(1);
+        for (const t of by_size) expect(new TextEncoder().encode(t).length).toBeLessThan(200_000 + 1000);
+        expect(by_size.flatMap((t) => (read_export(t) as {notes: {title: string}[]}).notes.map((n) => n.title))).toEqual(big.map((n) => n.title));
+        expect((await read_notes_file(file("backup.json", by_size[0])))).toHaveProperty("notes");
+        expect(export_parts([note("One", "x")])).toHaveLength(1);
+    });
+});
 
 describe("text files", () => {
     it("takes the heading as the title, otherwise the file's name", () => {

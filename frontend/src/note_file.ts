@@ -11,10 +11,30 @@ export type ExportFormat = typeof export_formats[number]["value"];
 export type ImportResult = {imported: number; skipped: {note: number; reason: string}[]};
 
 const file_max = 10 * 1024 * 1024; // same limit as the backend (server.js)
+const notes_max = 1000; // notes in one file, same as the backend (import_notes.js)
 
 // the export file: everything a note has except its id, which belongs to this account
 export const export_text = (notes: Note[]) =>
     JSON.stringify({app: "quick-notes", version: 1, notes: notes.map(({id: _id, ...n}) => n)}, null, 2);
+
+// a big backup is split into files that can each be imported again: at most 1000 notes and 9 MB, leaving room under 10 MB
+export function export_parts(notes: Note[], part_max = 9 * 1024 * 1024): string[] {
+    const parts: Note[][] = [[]];
+    let size = 0;
+    for (const n of notes) {
+        const part = parts[parts.length - 1];
+        const bytes = new TextEncoder().encode(JSON.stringify(n, null, 4)).length; // 4: a little more than its place in the file takes
+        if (part.length && (part.length >= notes_max || size + bytes > part_max)) {
+            parts.push([n]);
+            size = bytes;
+        }
+        else {
+            part.push(n);
+            size += bytes;
+        }
+    }
+    return parts.map(export_text);
+}
 
 // a file name from the note's title, without characters Windows refuses, e.g. "Trip: day 1" -> "Trip-day-1"
 export const note_file_name = (title: string) =>
@@ -40,13 +60,22 @@ async function notes_file(notes: Note[], format: ExportFormat) {
     return format === "txt" ? new Blob([notes_text(notes)], {type: "text/plain"}) : new Blob([export_text(notes)], {type: "application/json"});
 }
 
-export async function download_notes(notes: Note[], format: ExportFormat, name: string) {
-    const url = URL.createObjectURL(await notes_file(notes, format));
+function save_file(file: Blob, file_name: string) {
+    const url = URL.createObjectURL(file);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${name}.${format}`;
+    link.download = file_name;
     link.click();
     URL.revokeObjectURL(url);
+}
+
+export async function download_notes(notes: Note[], format: ExportFormat, name: string) {
+    const parts = format === "json" ? export_parts(notes) : [];
+    if (parts.length > 1) {
+        parts.forEach((text, i) => save_file(new Blob([text], {type: "application/json"}), `${name}-part-${i + 1}.json`));
+        return;
+    }
+    save_file(await notes_file(notes, format), `${name}.${format}`);
 }
 
 // reads a chosen file; the backend checks each note
