@@ -15,11 +15,12 @@ export const check_name = (v: string) => {
     return "";
 };
 
-export const check_email = (v: string) => {
+// strict = false for log in: accounts made under the older, looser rule must still be able to sign in
+export const check_email = (v: string, strict = true) => {
     const t = v.trim();
     if (!t) return "Email is required";
     if (too_long(t, email_max)) return `Email is too long (${email_max} characters max)`;
-    if (!/^(?=.{6,150}$)[a-z0-9][a-z0-9._%+'-]*@[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i.test(t)) return "Enter a valid email, like name@example.com";
+    if (strict && !/^(?=.{6,150}$)[a-z0-9][a-z0-9._%+'-]*@[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i.test(t)) return "Enter a valid email, like name@example.com";
     return "";
 };
 

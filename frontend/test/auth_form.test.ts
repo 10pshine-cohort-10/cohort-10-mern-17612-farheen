@@ -53,6 +53,15 @@ describe("auth forms: field messages", () => {
     });
 });
 
+describe("log in email", () => {
+    it("lets older accounts sign in, but still needs an email that is not too long", () => {
+        expect(check_email("_ali@example.com")).to.equal("Enter a valid email, like name@example.com");
+        expect(check_email("_ali@example.com", false)).to.equal("");
+        expect(check_email(" ", false)).to.equal("Email is required");
+        expect(check_email(`${"a".repeat(150)}@b.co`, false)).to.equal("Email is too long (150 characters max)");
+    });
+});
+
 describe("name length", () => {
     it("counts a rare letter as one character, like the backend", () => {
         expect(check_name("\u{10400}".repeat(20))).to.equal("");

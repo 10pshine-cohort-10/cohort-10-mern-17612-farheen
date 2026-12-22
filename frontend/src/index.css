@@ -2100,7 +2100,8 @@ section[aria-label="note view"] .times {
     grid-template-areas:
       "brand"
       "nav"
-      "tools";
+      "tools"
+      "account";
     gap: var(--sp-2);
     padding: var(--sp-2);
     border-radius: 18px;
