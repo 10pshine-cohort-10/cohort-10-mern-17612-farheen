@@ -174,4 +174,23 @@ $env:SONAR_TOKEN = "<your token>"
 pnpm sonar
 ```
 
+### SonarQube report
+
+The last analysis (22 December 2026) passed the quality gate with an **A** in every rating.
+
+| Measure | Result |
+|---|---|
+| Quality gate | Passed |
+| Security, Reliability, Maintainability | A, with 0 open issues |
+| Bugs, vulnerabilities, code smells | 0 |
+| Security hotspots | 0 |
+| Coverage | 82.9% (backend 95.4%, frontend 75.5%) |
+| Duplications | 0.3% |
+| Size | 5.8k lines of code, 84 files |
+| Tests | 118 backend, 299 frontend, all passing |
+
+![SonarQube summary: quality gate passed, A in every rating](docs/screenshots/sonarqube-summary.png)
+
+![SonarQube coverage: backend 95.4%, frontend 75.5%](docs/screenshots/sonarqube-coverage.png)
+
 **[See the SonarQube report](https://sonarcloud.io/project/overview?id=quick-note_quick-note)**. It is public, so no account is needed.
