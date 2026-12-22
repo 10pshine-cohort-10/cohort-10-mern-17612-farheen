@@ -2,7 +2,7 @@ import {useState, type FormEvent} from "react";
 import {api, error_message} from "../api";
 import AuthLayout from "./AuthLayout.tsx";
 import Field from "./Field.tsx";
-import {check_name, check_email, check_pass, check_confirm, pass_strength} from "../validate.ts";
+import {check_name, check_email, check_pass, check_confirm, pass_strength, email_max, name_max, too_long} from "../validate.ts";
 
 type Props = {
     goLogin: (notice?: string) => void;
@@ -26,7 +26,7 @@ function Signup({goLogin}: Props) {
   // the two password fields check live from the first letter typed, no need to leave the field.
   const live = (k: "pass" | "confirm") => touched[k] || form[k] !== "";
   const shown = (k: keyof typeof errors) =>
-      (k === "pass" || k === "confirm" ? live(k) : touched[k]) ? errors[k] : "";
+      (k === "pass" || k === "confirm" ? live(k) : touched[k] || (k !== "agree" && too_long(form[k], k === "name" ? name_max : email_max))) ? errors[k] : "";
   const strength = pass_strength(form.pass);
     const set = (k: keyof typeof form) => (v: string) => setForm({...form, [k]: v});
   const leave = (k: keyof typeof touched) => () => setTouched({...touched, [k]: true});

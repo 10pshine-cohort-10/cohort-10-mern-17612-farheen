@@ -12,6 +12,47 @@
   --danger: #b42318;
   --ok: #2f6b3a;
   --serif: "Playfair Display", Georgia, serif;
+  --card-line: #e4dacd;
+  --cream: #f5f1e6; /* the sign in picture's own paper color */
+  --glass: rgba(245, 241, 230, 0.85); /* the sidebar's cream, slightly see-through: navbar, its controls, sidebar profile */
+  --paper: #fffaf2;
+
+  /* type scale: every font size in the app comes from here */
+  --fs-display: 1.875rem; /* page headings */
+  --fs-title: 1.75rem; /* note title input */
+  --fs-heading: 1.125rem; /* card titles */
+  --fs-body: 0.875rem; /* body, inputs, card text */
+  --fs-small: 0.8125rem; /* lead text, buttons, links, messages */
+  --fs-label: 0.75rem; /* labels, field messages */
+  --fs-caption: 0.6875rem; /* created and updated dates */
+
+  /* card colors (light pastels, dark text stays above 4.5:1 on each) */
+  --card-coral: #f8d3cb;
+  --card-peach: #fbe2cc;
+  --card-sand: #f3e8c8;
+  --card-mint: #d4f0e2;
+  --card-sage: #e0e9d4;
+  --card-sky: #d5e6f4;
+  --card-lavender: #e6def5;
+
+  /* spacing scale for the notes pages */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 40px;
+  --sp-7: 48px;
+  --radius: 16px;
+  --control-h: 2.25rem; /* navbar search, links and buttons share this height */
+
+  /* names used by the navbar styles, pointing at the same scale */
+  --font-size-small: var(--fs-label);
+  --font-size-body-small: var(--fs-small);
+  --font-size-body: var(--fs-body);
+  --font-size-card-title: var(--fs-heading);
+  --font-size-input-title: var(--fs-title);
+  --font-size-heading: var(--fs-display);
   color-scheme: light;
 }
 
@@ -22,13 +63,13 @@
 html,
 body {
   margin: 0;
-  background: var(--bg);
+  background: #fff; /* white page; sign in, sign up and the sidebar use the picture's cream */
   color: var(--fg);
 }
 
 body {
   font-family: "Libre Franklin", system-ui, sans-serif;
-  font-size: 0.875rem;
+  font-size: var(--fs-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -39,17 +80,22 @@ input {
 }
 
 /* full screen split: form on the left half, picture covering the right half, no card around it */
+/* exactly one screen tall: the sign in and sign up pages never scroll */
 .auth {
+  background: var(--cream);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .panel {
   display: flex;
   justify-content: center;
   padding: 2.5rem 3rem;
+  min-height: 0;
+  overflow-y: auto; /* only on a very short window, and only the form side */
 }
 
 /* narrow column, everything lines up on its left edge like the reference */
@@ -87,21 +133,21 @@ input {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 700;
-  font-size: 1.875rem;
+  font-size: var(--fs-display);
   line-height: 1.15;
   color: var(--timber);
   margin: 0 0 0.5rem;
 }
 
 .lead {
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   line-height: 1.6;
   color: var(--mute);
   margin: 0 0 1.375rem;
 }
 
 .label {
-  font-size: 0.75rem;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--mute);
   transition: color 0.15s;
@@ -119,10 +165,45 @@ input {
   color: var(--timber);
 }
 
+.field-control {
+  position: relative;
+}
+
+.field-control.has-toggle input {
+  padding-right: 34px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--timber);
+}
+
+.password-toggle svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
 /* underline-only inputs, like the reference */
 .field input {
   width: 100%;
-  font-size: 0.875rem;
+  font-size: var(--fs-body);
   color: var(--fg);
   background: transparent;
   border: none;
@@ -156,7 +237,7 @@ input {
 
 /* one line is always reserved under each input, so showing an error does not move anything */
 .field-error {
-  font-size: 0.75rem;
+  font-size: var(--fs-label);
   line-height: 18px;
   min-height: 18px;
   color: var(--danger);
@@ -178,7 +259,7 @@ input {
   flex: 1;
   height: 3px;
   border-radius: 2px;
-  background: #e4dacd;
+  background: var(--card-line);
   transition: background 0.2s;
 }
 
@@ -191,7 +272,7 @@ input {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   color: var(--mute);
   cursor: pointer;
 }
@@ -229,7 +310,7 @@ input {
   background: none;
   border: none;
   padding: 4px 2px;
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--timber);
   cursor: pointer;
@@ -242,7 +323,6 @@ input {
 }
 
 .link.small {
-  font-size: 0.75rem;
   text-decoration: none;
 }
 
@@ -260,15 +340,16 @@ input {
 
 .switch {
   margin: 20px 0 0;
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   color: var(--mute);
 }
 
 .btn {
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   padding: 11px 34px;
   border-radius: 999px;
+  white-space: nowrap;
   border: 1px solid var(--timber);
   background: transparent;
   color: var(--timber);
@@ -293,10 +374,20 @@ input {
 }
 
 /* while a request is running */
-.btn:disabled {
-  opacity: 0.65;
+.btn:disabled,
+.link:disabled {
+  opacity: 0.6;
   cursor: progress;
   box-shadow: none;
+}
+
+.btn:disabled:hover {
+  background: transparent;
+}
+
+.btn.solid:disabled:hover {
+  background: var(--timber);
+  border-color: var(--timber);
 }
 
 button:focus-visible {
@@ -306,7 +397,7 @@ button:focus-visible {
 
 .error,
 .notice {
-  font-size: 0.8125rem;
+  font-size: var(--fs-small);
   color: var(--danger);
   margin: 0 0 14px;
 }
@@ -318,17 +409,19 @@ button:focus-visible {
 .auth-art {
   position: relative;
   margin: 0;
-  background: var(--bg); /* same #f8f3eb while the picture is still loading */
+  height: 100%; /* fills the screen height instead of a square that can be taller than the window */
+  overflow: hidden;
+  background: var(--cream); /* same cream as the picture, also while it is still loading */
 }
 
-/* absolute so the tall picture covers its half without changing the page height */
+/* keep the full illustration visible at its natural aspect ratio */
 .auth-art img {
   position: absolute;
-  inset: 0;
+  inset: 0 3% auto;
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 94%;
+  height: 94%;
+  object-fit: contain;
   object-position: center top;
 }
 
@@ -339,7 +432,1614 @@ button:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(to right, var(--bg) 0, transparent 12%);
+  background: linear-gradient(to right, var(--cream) 0, transparent 12%);
+}
+
+/* frosted glass bar; controls inside it share one 36px height.
+   Its height never changes when it collapses (only its width animates), so the page below never jumps. */
+.topbar {
+  --control-h: 2.25rem;
+  position: sticky;
+  top: var(--sp-2);
+  z-index: 10;
+  width: calc(100% - 32px);
+  max-width: 76rem;
+  overflow: hidden;
+  margin: var(--sp-2) auto 0;
+  display: grid;
+  /* logo and tools take what they need; the search gets the space between, so they never overlap */
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+  border: none;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 4px 18px rgba(28, 28, 28, 0.08);
+  min-height: calc(var(--control-h) + 2 * var(--sp-2)); /* same height collapsed or not */
+  transition: max-width 260ms ease, gap 260ms ease;
+}
+
+.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  width: min(100%, 7.5rem);
+}
+
+.topbar-brand .logo {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: clamp(0.75rem, 2vw, 2rem);
+}
+
+.topbar-search {
+  position: relative;
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.topbar-search input {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffaf2;
+  color: var(--fg);
+  font: inherit;
+}
+
+.topbar-search input:focus {
+  border-color: var(--timber);
+  outline: 2px solid var(--timber-soft);
+}
+
+.search-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  border: 0;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--mute);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.search-clear:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-h);
+  white-space: nowrap;
+  color: var(--timber);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.nav-link:hover {
+  text-decoration: underline;
+}
+
+.nav-link:focus-visible {
+  outline: 2px solid var(--timber);
+  outline-offset: 4px;
+}
+
+.note-count {
+  color: var(--mute);
+  white-space: nowrap;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.dashboard-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.dashboard-heading .display {
+  margin-bottom: 0;
+}
+
+/* right column of the navbar: sort and Important only */
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  justify-self: end;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.topbar-search {
+  width: min(100%, 26rem);
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 0.625rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.who {
+  max-width: clamp(4rem, 18vw, 11rem);
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: var(--font-size-body);
+  text-align: right;
+  font-weight: 600;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-user .btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-h);
+  padding: 0 20px;
+  line-height: 1;
+  font-size: var(--font-size-body);
+  white-space: nowrap;
+}
+
+.topbar.compact {
+  max-width: calc(1.375rem + 2 * var(--sp-4)); /* just the logo mark and the bar's own padding */
+  gap: 0;
+}
+
+.topbar.compact .topbar-brand {
+  grid-area: auto;
+  width: 1.375rem;
+}
+
+.topbar.compact .topbar-brand .logo {
+  width: 1.375rem;
+  max-width: none;
+}
+
+/* sort and the Important only chip match the search height */
+.topbar .chip,
+.topbar .sort-select select {
+  height: var(--control-h);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* controls inside the navbar share its frosted color; the border keeps their edges visible */
+.topbar .topbar-search input,
+.topbar .sort-select select {
+  background: var(--glass);
+  border-color: var(--card-line);
+}
+
+.topbar .sort-select option {
+  background: #fff; /* the open list is drawn by the browser and needs a solid color */
+}
+
+.topbar .chip {
+  display: inline-flex;
+  align-items: center;
+}
+
+.topbar.compact .topbar-nav,
+.topbar.compact .topbar-tools,
+.topbar.compact .topbar-user {
+  position: absolute;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* sidebar beside the notes */
+.dash-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-5);
+  margin: var(--sp-4) 0 0;
+  padding: 0 var(--sp-4); /* same 16px gutter as the navbar */
+}
+
+.sidebar {
+  position: sticky;
+  top: 72px; /* just under the navbar */
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  width: 13rem;
+  height: calc(100dvh - 88px);
+  overflow-y: auto;
+  padding: var(--sp-3);
+  border-radius: var(--radius);
+  background: var(--cream);
+}
+
+/* profile at the bottom of the sidebar, same glass look as the top navbar */
+.side-profile {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: none;
+  border-radius: 999px;
+  background: var(--glass); /* same frosted look as the navbar */
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 4px 18px rgba(28, 28, 28, 0.08);
+}
+
+.side-profile .avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  border-radius: 999px;
+  background: var(--timber);
+  color: var(--bg);
+  font-family: var(--serif);
+  font-weight: 700;
+}
+
+/* avatar and name open the profile page */
+.side-me {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.side-me:hover .who {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sidebar.collapsed .side-me {
+  flex-direction: column;
+}
+
+.side-profile .who {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+/* Log out is an icon here (its name stays in aria-label), so the user name gets the room */
+.side-profile .side-logout {
+  flex: 0 0 auto;
+  width: var(--control-h);
+  justify-content: center;
+  padding: 0;
+}
+
+.side-profile .side-logout .side-label {
+  display: none;
+}
+
+.sidebar.collapsed .side-profile {
+  flex-direction: column;
+  border-radius: var(--radius);
+}
+
+/* minimized: icons only */
+.sidebar.collapsed {
+  width: auto;
+}
+
+.sidebar.collapsed .side-label {
+  display: none;
+}
+
+.sidebar.collapsed .side-item {
+  justify-content: center;
+  padding: 0;
+  width: var(--control-h);
+}
+
+.side-toggle {
+  width: var(--control-h);
+  justify-content: center;
+  padding: 0;
+}
+
+.side-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.side-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.side-item:hover {
+  background: var(--timber-soft);
+}
+
+.side-item[aria-current="page"],
+.side-item[aria-pressed="true"] {
+  background: var(--timber);
+  color: var(--bg);
+}
+
+.side-item:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+.side-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.side-option {
+  padding-left: calc(var(--sp-3) + 18px + var(--sp-3));
+}
+
+.side-icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* no side padding: the grid gap is the only space between the sidebar and the notes */
+.dash-main {
+  max-width: 64rem;
+  margin: 0;
+  padding: 0 0 var(--sp-6);
+}
+
+.toolbar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+/* on its own line under the two buttons */
+.import-types {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-label);
+  text-align: right;
+  color: var(--mute);
+}
+
+@media (max-width: 860px) {
+  .toolbar-actions {
+    justify-content: flex-start;
+  }
+
+  .import-types {
+    text-align: left;
+  }
+}
+
+.toolbar-row .lead {
+  margin-bottom: 0;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.editor > .link {
+  align-self: flex-start;
+  padding-left: 0;
+}
+
+.title-input,
+.body-input {
+  width: 100%;
+  font: inherit;
+  color: var(--fg);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  outline: none;
+}
+
+.title-input {
+  font-family: var(--serif);
+  font-size: var(--fs-title);
+  font-weight: 700;
+}
+
+.body-input {
+  min-height: 15rem;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* formatting toolbar above the note text */
+.format-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.fmt,
+.fmt-color {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--card-line);
+  border-radius: var(--sp-2);
+  background: var(--paper);
+  color: var(--fg);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fmt:hover,
+.fmt-color:hover {
+  border-color: var(--timber);
+}
+
+.fmt[aria-pressed="true"] {
+  background: var(--timber);
+  border-color: var(--timber);
+  color: var(--bg);
+}
+
+.fmt:disabled,
+.fmt-color:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.fmt-italic span { font-style: italic; }
+.fmt-underline span { text-decoration: underline; }
+.fmt-strike span { text-decoration: line-through; }
+
+/* a button with an arrow beside it that opens its colors */
+.format-bar {
+  position: relative;
+}
+
+.fmt-split {
+  position: relative;
+  display: inline-flex;
+}
+
+.fmt-split > .fmt:first-child {
+  border-radius: var(--sp-2) 0 0 var(--sp-2);
+}
+
+.fmt-arrow {
+  min-width: 22px;
+  padding: 0;
+  border-left: 0;
+  border-radius: 0 var(--sp-2) var(--sp-2) 0;
+}
+
+.fmt-arrow[aria-expanded="true"] {
+  background: var(--timber-soft);
+}
+
+.fmt-colors {
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  left: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(5, 28px);
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--card-line);
+  border-radius: var(--sp-3);
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(28, 28, 28, 0.12);
+}
+
+.fmt-colors[hidden] {
+  display: none;
+}
+
+/* text color circles are filled with their own color */
+.fmt-color:not([class*="hl-"], .fmt-none) {
+  background: currentColor;
+}
+
+.fmt-more {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fmt-more input {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.fmt-none {
+  background: linear-gradient(135deg, #fff 46%, var(--danger) 46% 54%, #fff 54%);
+}
+
+.text-mark {
+  display: inline-block;
+  line-height: 1;
+}
+
+.text-bar {
+  display: block;
+  width: 16px;
+  height: 4px;
+  margin-top: 2px;
+  background: currentColor;
+}
+
+/* what a button does, in a word or two, as soon as the mouse is on it */
+.format-bar button,
+.fmt-pick {
+  position: relative;
+}
+
+.fmt-font {
+  width: 9rem;
+}
+
+.format-bar button:focus-visible::after {
+  content: attr(aria-label);
+}
+
+@media (hover: hover) {
+  .format-bar button:hover::after {
+    content: attr(aria-label);
+  }
+
+  .fmt-pick:hover::after {
+    content: attr(data-tip);
+  }
+}
+
+.format-bar button::after,
+.fmt-pick::after {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 7;
+  transform: translateX(-50%);
+  padding: 3px var(--sp-2);
+  border-radius: 6px;
+  background: var(--fg);
+  color: #fff;
+  font-family: inherit;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* on a phone the colors open under the whole toolbar, so they never leave the screen */
+@media (max-width: 860px) {
+  .fmt-split,
+  .fmt-pick,
+  .format-bar button {
+    position: static;
+  }
+
+  /* and the tip shows above the toolbar's left end */
+  .format-bar button::after,
+  .fmt-pick::after {
+    left: 0;
+    transform: none;
+  }
+}
+
+.fmt-color {
+  min-width: 28px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.fmt-color[aria-pressed="true"] {
+  outline: 2px solid var(--timber);
+  outline-offset: 2px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--sp-1);
+  border: 1px solid var(--line);
+}
+
+/* highlight colors, dark text on each stays above 4.5:1 */
+.hl-yellow { background: #fde68a; }
+.hl-orange { background: #fed7aa; }
+.hl-pink { background: #fbcfe8; }
+.hl-purple { background: #e9d5ff; }
+.hl-blue { background: #cbdffe; }
+.hl-teal { background: #99f6e4; }
+.hl-green { background: #bbf7d0; }
+.hl-gray { background: #e5e7eb; }
+
+/* any color, from the color picker; the text on it turns black or white, whichever is easier to read */
+[class*="hl-x"] {
+  background: var(--hl);
+}
+
+mark[class*="hl-x"] {
+  color: oklch(from var(--hl) calc((0.65 - l) * 1000) 0 0);
+}
+
+mark {
+  color: var(--fg);
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+.rich {
+  min-height: 15rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.rich:empty::before {
+  content: attr(data-placeholder);
+  color: var(--mute);
+}
+
+.rich h3,
+.rich-view h3 {
+  font-family: var(--serif);
+  font-size: var(--fs-heading);
+  margin: var(--sp-2) 0;
+}
+
+.rich ul,
+.rich ol,
+.rich-view ul,
+.rich-view ol {
+  margin: var(--sp-2) 0;
+  padding-left: var(--sp-5);
+}
+
+.rich p,
+.rich-view p {
+  margin: 0 0 var(--sp-2);
+}
+
+.rich-view {
+  white-space: normal;
+}
+
+/* text sizes and colors from the toolbar (stored as span classes) */
+.fs-10 { font-size: 0.625rem; }
+.fs-11 { font-size: 0.6875rem; }
+.fs-12 { font-size: 0.75rem; }
+.fs-small { font-size: 0.8125rem; }
+.fs-16 { font-size: 1rem; }
+.fs-large { font-size: 1.125rem; }
+.fs-20 { font-size: 1.25rem; line-height: 1.25; }
+.fs-24 { font-size: 1.5rem; line-height: 1.25; }
+.fs-huge { font-size: 1.75rem; line-height: 1.25; }
+.fs-32 { font-size: 2rem; line-height: 1.25; }
+.fs-36 { font-size: 2.25rem; line-height: 1.25; }
+.fs-48 { font-size: 3rem; line-height: 1.25; }
+
+/* fonts that come with Windows and Mac; a device without one uses the closest kind it has */
+.ff-arial { font-family: Arial, Helvetica, sans-serif; }
+.ff-calibri { font-family: Calibri, Carlito, sans-serif; }
+.ff-cambria { font-family: Cambria, Caladea, serif; }
+.ff-comic { font-family: "Comic Sans MS", "Comic Neue", cursive; }
+.ff-courier { font-family: "Courier New", Courier, monospace; }
+.ff-georgia { font-family: Georgia, serif; }
+.ff-tahoma { font-family: Tahoma, Geneva, sans-serif; }
+.ff-times { font-family: "Times New Roman", Times, serif; }
+.ff-trebuchet { font-family: "Trebuchet MS", sans-serif; }
+.ff-verdana { font-family: Verdana, Geneva, sans-serif; }
+
+/* text colors: dark on light notes and on highlights, light on the dark brown cards */
+:root,
+.card.dark mark {
+  --tc-red: #b42318;
+  --tc-orange: #9a3412;
+  --tc-brown: #7a4e2d;
+  --tc-green: #2f6b3a;
+  --tc-teal: #115e59;
+  --tc-blue: #1d4ed8;
+  --tc-navy: #1e3a8a;
+  --tc-purple: #6b21a8;
+  --tc-pink: #9d174d;
+  --tc-gray: #4b5563;
+}
+
+.card.dark {
+  --tc-red: #fecaca;
+  --tc-orange: #fed7aa;
+  --tc-brown: #f5d9b8;
+  --tc-green: #bbf7d0;
+  --tc-teal: #99f6e4;
+  --tc-blue: #bfdbfe;
+  --tc-navy: #c7d2fe;
+  --tc-purple: #e9d5ff;
+  --tc-pink: #fbcfe8;
+  --tc-gray: #e5e7eb;
+}
+
+.tc-red { color: var(--tc-red); }
+.tc-orange { color: var(--tc-orange); }
+.tc-brown { color: var(--tc-brown); }
+.tc-green { color: var(--tc-green); }
+.tc-teal { color: var(--tc-teal); }
+.tc-blue { color: var(--tc-blue); }
+.tc-navy { color: var(--tc-navy); }
+.tc-purple { color: var(--tc-purple); }
+.tc-pink { color: var(--tc-pink); }
+.tc-gray { color: var(--tc-gray); }
+
+[class*="tc-x"],
+.card.dark mark [class*="tc-x"] {
+  color: var(--tc);
+}
+
+/* a dark picked color is lightened on the dark brown cards, or it could not be read there */
+.card.dark [class*="tc-x"] {
+  color: oklch(from var(--tc) max(l, 0.9) min(c, 0.08) h);
+}
+
+/* quote, code block and divider in the editor and the note view */
+.rich blockquote,
+.rich-view blockquote {
+  margin: var(--sp-2) 0;
+  padding: var(--sp-1) var(--sp-3);
+  border-left: 3px solid var(--timber);
+  color: var(--mute);
+}
+
+.rich pre,
+.rich-view pre {
+  margin: var(--sp-2) 0;
+  padding: var(--sp-3);
+  border-radius: var(--sp-2);
+  background: var(--timber-soft);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--fs-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rich hr,
+.rich-view hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: var(--sp-3) 0;
+}
+
+/* title counter, e.g. "45/200", red at the limit */
+.title-count {
+  align-self: flex-end;
+  margin-top: calc(-1 * var(--sp-2));
+  font-size: var(--fs-label);
+  color: var(--mute);
+}
+
+.title-count.full {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.title-input:focus,
+.body-input:focus {
+  border-color: var(--timber);
+  box-shadow: 0 0 0 1px var(--timber);
+}
+
+.title-input[aria-invalid="true"],
+.body-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+/* empty and loading states share one look */
+.empty {
+  color: var(--mute);
+  text-align: center;
+  padding: var(--sp-6) var(--sp-4);
+  border: 1px dashed var(--card-line);
+  border-radius: var(--radius);
+  margin: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--sp-4);
+}
+
+/* every card: same padding, radius and hover lift */
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius);
+  padding: var(--sp-5);
+  min-width: 0;
+  transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--timber);
+  box-shadow: 0 8px 20px rgba(122, 78, 45, 0.18);
+  transform: translateY(-2px);
+}
+
+.card.dark {
+  background: var(--timber);
+  border-color: var(--timber);
+  color: #f8f3eb;
+}
+
+.card.light {
+  background: var(--paper);
+}
+
+.card-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.card.dark .card-title,
+.card.dark .card-title:hover {
+  color: var(--bg);
+}
+
+.title-btn {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* long titles wrap left aligned like the rest of the card */
+.card-title.link {
+  text-align: left;
+  padding: 0;
+}
+
+/* titles have no underline unless the note asks for it */
+.title-btn:hover {
+  opacity: 0.85;
+}
+
+.card-title.link {
+  text-decoration: none;
+  font-style: inherit;
+}
+
+.card.dark .link {
+  color: var(--bg);
+}
+
+.card.dark button:focus-visible {
+  outline-color: var(--bg);
+}
+
+.card-links {
+  display: flex;
+  gap: var(--sp-3);
+}
+
+/* star toggle: top-right corner of a card, beside the title in the note view */
+.flags {
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.card {
+  position: relative;
+}
+
+.flags {
+  position: relative;
+}
+
+/* label picker (like the color picker) and the label chips on a card */
+.label-pop {
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  right: 0;
+  z-index: 5;
+  width: 14rem;
+  padding: var(--sp-3);
+  border: 1px solid var(--card-line);
+  border-radius: var(--sp-3);
+  background: #fff;
+  color: var(--fg);
+  box-shadow: 0 8px 20px rgba(28, 28, 28, 0.15);
+  font-size: var(--fs-small);
+  text-align: left;
+}
+
+.label-pop-title {
+  margin: 0 0 var(--sp-2);
+  font-weight: 600;
+}
+
+.label-choices {
+  list-style: none;
+  margin: 0 0 var(--sp-2);
+  padding: 0;
+  max-height: 10rem;
+  overflow-y: auto;
+}
+
+.label-choices label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.label-choices input {
+  accent-color: var(--timber);
+}
+
+.label-new {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.label-new input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--sp-2);
+  font: inherit;
+  color: var(--fg);
+  background: #fff;
+}
+
+.label-pop .link {
+  color: var(--timber);
+}
+
+.label-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  list-style: none;
+  margin: 0 0 var(--sp-3);
+  padding: 0;
+}
+
+.label-chips li {
+  padding: 2px var(--sp-2);
+  border-radius: 999px;
+  background: rgba(28, 28, 28, 0.08);
+  font-size: var(--fs-label);
+  overflow-wrap: anywhere;
+}
+
+/* the labels in the note editor */
+.label-field {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.label-field .label-chips {
+  margin: 0;
+}
+
+.label-field .label-pop {
+  left: 0;
+  right: auto;
+}
+
+.label-field .label-chips button {
+  min-width: 24px;
+  min-height: 24px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--fs-body);
+  cursor: pointer;
+}
+
+.card.dark .label-chips li {
+  background: rgba(248, 243, 235, 0.18);
+}
+
+/* the app's confirm dialog, in the sidebar's cream */
+.confirm-dialog {
+  width: min(24rem, calc(100% - 32px));
+  padding: var(--sp-5);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--cream);
+  color: var(--fg);
+  box-shadow: 0 16px 40px rgba(28, 28, 28, 0.25);
+}
+
+.confirm-dialog::backdrop {
+  background: rgba(28, 28, 28, 0.35);
+}
+
+.confirm-title {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--serif);
+  font-size: var(--fs-heading);
+  color: var(--timber);
+}
+
+.confirm-message {
+  margin: 0 0 var(--sp-5);
+  font-size: var(--fs-body);
+  overflow-wrap: anywhere;
+}
+
+.export-choices {
+  display: grid;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+}
+
+.export-choice small {
+  display: block;
+  font-weight: 400;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.btn.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.btn.danger:hover {
+  background: #912018;
+  border-color: #912018;
+}
+
+/* Details: an info button whose popup shows on hover or keyboard focus (and stays while the popup is hovered) */
+.details {
+  position: relative;
+  display: inline-flex;
+}
+
+.details-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  right: 0;
+  z-index: 6;
+  width: 15rem;
+  padding: var(--sp-3);
+  border-radius: var(--sp-3);
+  background: #fff;
+  color: var(--fg);
+  box-shadow: 0 8px 20px rgba(28, 28, 28, 0.15);
+  font-size: var(--fs-label);
+  text-align: left;
+}
+
+.details:hover .details-tip,
+.details:focus-within .details-tip {
+  display: block;
+}
+
+.details-tip dl {
+  margin: 0;
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.details-tip dl > div {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: var(--sp-2);
+}
+
+.details-tip dt {
+  color: var(--mute);
+  font-weight: 600;
+}
+
+.details-tip dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* card color picker: a small row of swatches under the palette button */
+.color-pop {
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  right: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(4, 28px);
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid var(--card-line);
+  border-radius: var(--sp-3);
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(28, 28, 28, 0.15);
+}
+
+.swatch-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.swatch-btn[aria-pressed="true"] {
+  outline: 2px solid var(--timber);
+  outline-offset: 2px;
+}
+
+/* Default: the normal card colors, split, with a slash */
+.sw-default {
+  background: linear-gradient(135deg, var(--paper) 45%, var(--line) 45% 55%, var(--timber) 55%);
+}
+
+.sw-coral, .c-coral { background: var(--card-coral); }
+.sw-peach, .c-peach { background: var(--card-peach); }
+.sw-sand, .c-sand { background: var(--card-sand); }
+.sw-mint, .c-mint { background: var(--card-mint); }
+.sw-sage, .c-sage { background: var(--card-sage); }
+.sw-sky, .c-sky { background: var(--card-sky); }
+.sw-lavender, .c-lavender { background: var(--card-lavender); }
+
+/* colored card and note view: dark text everywhere on the pastel */
+.colored {
+  color: var(--fg);
+  border-color: transparent;
+}
+
+.colored .meta,
+.colored .card-text,
+.colored .link,
+.colored .card-title {
+  color: var(--fg);
+}
+
+/* the open picker sits above the cards next to it */
+.card:focus-within {
+  z-index: 2;
+}
+
+/* a colored note view gets a card-like panel */
+.note-view.colored {
+  padding: var(--sp-5);
+  border-radius: var(--radius);
+}
+
+/* the card's icons get their own row above the title, so a long title can never run under them */
+.card > .flags {
+  order: -1;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) var(--sp-2) 0;
+}
+
+.card .card-title {
+  overflow-wrap: anywhere;
+}
+
+.view-head {
+  display: flex;
+  flex-wrap: wrap; /* a long title pushes the icons to their own line instead of squeezing */
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.view-head .display {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.flag svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.flag.on svg {
+  fill: currentColor;
+}
+
+.flag:hover {
+  background: var(--timber-soft);
+}
+
+.card.dark .flag:hover {
+  background: rgba(248, 243, 235, 0.15);
+}
+
+.flag:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* filter chips above the list */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.chip {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  padding: var(--sp-1) var(--sp-4);
+  border: 1px solid var(--timber);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--timber);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  background: var(--timber-soft);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--timber);
+  color: var(--bg);
+}
+
+/* created and updated times */
+.times {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* caption size; each date keeps to one line while there is room */
+.times .meta {
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+}
+
+section[aria-label="note view"] .times {
+  margin: var(--sp-2) 0 var(--sp-4);
+}
+
+.list-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.view-switch {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.sort-select {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.sort-select select {
+  font: inherit;
+  font-size: var(--fs-small);
+  color: var(--fg);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: var(--sp-1) var(--sp-3);
+}
+
+.sort-select select:focus-visible {
+  outline: 2px solid var(--timber);
+  outline-offset: 2px;
+}
+
+.day-group + .day-group {
+  margin-top: var(--sp-5);
+}
+
+.day-label {
+  font-family: var(--serif);
+  font-size: var(--fs-heading);
+  color: var(--timber);
+  margin: 0 0 var(--sp-3);
+}
+
+/* hidden on screen, still read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* table view: scrolls inside its box on phones, the page itself never scrolls sideways */
+.table-wrap {
+  position: relative; /* keeps the hidden header labels inside the scroll box */
+  overflow-x: auto;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.note-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-body);
+}
+
+.note-table th,
+.note-table td {
+  padding: var(--sp-3) var(--sp-4);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--card-line);
+  white-space: nowrap;
+}
+
+.note-table thead th {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.note-table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.note-table tbody tr:hover {
+  background: var(--timber-soft);
+}
+
+.note-table tbody th {
+  white-space: normal;
+  min-width: 12rem;
+}
+
+.note-table .title-btn {
+  font-family: var(--serif);
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  color: var(--timber);
+  overflow-wrap: anywhere;
+}
+
+/* profile page */
+.profile {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin: var(--sp-4) 0 var(--sp-5);
+}
+
+.profile-head .lead {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 999px;
+  background: var(--timber);
+  color: var(--bg);
+  font-family: var(--serif);
+  font-size: var(--fs-heading);
+  font-weight: 700;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-5);
+}
+
+.stat {
+  padding: var(--sp-4);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.stat dt {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.stat dd {
+  margin: var(--sp-1) 0 0;
+  font-family: var(--serif);
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  color: var(--timber);
+}
+
+.card-text {
+  font-size: var(--fs-body);
+  margin: var(--sp-2) 0 var(--sp-4);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* same layout on every card: the dates as one block at the bottom, Edit and Remove under them on the right */
+.card .row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2);
+  margin-top: auto;
+  padding-top: var(--sp-3);
+  border-top: 1px solid rgba(28, 28, 28, 0.08);
+}
+
+.card.dark .row {
+  border-top-color: rgba(248, 243, 235, 0.2);
+}
+
+.card .row .card-links {
+  justify-content: flex-end;
+}
+
+.meta {
+  font-size: var(--fs-label);
+  color: var(--mute);
+}
+
+.card.dark .meta {
+  color: #eadbc8;
 }
 
 @media (max-width: 860px) {
@@ -355,8 +2055,82 @@ button:focus-visible {
     padding: 2rem 1.5rem;
   }
 
-  .display {
-    font-size: 1.75rem;
+  .dash-main {
+    padding: 0 0 var(--sp-5);
+  }
+}
+
+@media (max-width: 860px) {
+  .dash-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: static;
+    width: auto;
+    max-height: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .side-group {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .side-item {
+    width: auto;
+  }
+
+  .side-sort {
+    display: none; /* the navbar has the same sort list */
+  }
+
+  .sidebar {
+    height: auto;
+  }
+
+  .side-profile {
+    margin-top: 0;
+  }
+
+  /* phones: logo, then search, then the filters on their own row so nothing overlaps */
+  .topbar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "brand"
+      "nav"
+      "tools"
+      "account";
+    gap: var(--sp-2);
+    padding: var(--sp-2);
+    border-radius: 18px;
+  }
+
+  .topbar-brand {
+    grid-area: brand;
+  }
+
+  .topbar-tools {
+    grid-area: tools;
+    justify-self: stretch;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .topbar-nav {
+    grid-area: nav;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+
+  .topbar-search {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .topbar-user {
+    grid-area: account;
   }
 }
 
@@ -369,10 +2143,6 @@ button:focus-visible {
 
   .brand-block {
     margin-bottom: 0.75rem;
-  }
-
-  .display {
-    font-size: 1.625rem;
   }
 
   .lead {
@@ -393,4 +2163,162 @@ button:focus-visible {
   * {
     transition: none !important;
   }
+
+  .card:hover,
+  .card:focus-within {
+    transform: none;
+  }
+}
+
+/* a note's title style: italic by default, or normal, and an optional underline */
+.title-italic,
+.title-italic .title-btn,
+.title-italic .card-title.link {
+  font-style: italic;
+}
+
+.title-normal,
+.title-normal .title-btn,
+.title-normal .card-title.link {
+  font-style: normal;
+}
+
+.title-underline,
+.title-underline .title-btn,
+.title-underline .card-title.link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.title-style {
+  display: flex;
+  gap: var(--sp-1);
+}
+
+/* formatted text on a card: same look as inside the note, cut to 8 lines */
+.card-rich {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  line-clamp: 8;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.card-rich > :first-child {
+  margin-top: 0;
+}
+
+/* on the dark brown cards, text colors and quotes switch to light tints so they stay readable */
+
+.card.dark .rich-view blockquote {
+  color: inherit;
+  border-left-color: var(--bg);
+}
+
+.card.dark .rich-view pre {
+  background: rgba(248, 243, 235, 0.15);
+}
+
+.card.dark .rich-view hr {
+  border-top-color: rgba(248, 243, 235, 0.35);
+}
+
+/* Labels page */
+.labels-page {
+  max-width: 40rem;
+}
+
+.label-create,
+.label-rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0 var(--sp-1);
+}
+
+.label-create input,
+.label-rename input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  color: var(--fg);
+}
+
+.label-rows {
+  list-style: none;
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  border-radius: var(--radius);
+  background: var(--cream);
+}
+
+.label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--card-line);
+}
+
+.label-row:last-child {
+  border-bottom: none;
+}
+
+.label-name {
+  flex: 1 1 auto;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.label-row-actions {
+  display: flex;
+  gap: var(--sp-3);
+}
+
+.label-rename {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.label-rename .field-error {
+  flex-basis: 100%;
+}
+
+/* shown instead of a blank page after a crash */
+.crash {
+  max-width: 32rem;
+  margin: 20vh auto 0;
+  padding: var(--sp-5);
+  text-align: center;
+}
+
+/* export of all notes on the profile page */
+.backup {
+  margin-bottom: var(--sp-5);
+}
+
+/* the real file input covers the button, so mouse, keyboard and screen readers all use it */
+.import-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.import-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.import-btn:focus-within {
+  outline: 2px solid var(--timber);
+  outline-offset: 2px;
 }
