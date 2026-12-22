@@ -176,6 +176,8 @@ pnpm sonar
 
 ### SonarQube report
 
+Report: **https://sonarcloud.io/project/overview?id=quick-note_quick-note** (public, no account needed)
+
 The last analysis (22 December 2026) passed the quality gate with an **A** in every rating.
 
 | Measure | Result |
