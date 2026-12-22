@@ -290,6 +290,7 @@ function Dashboard({onLogout}: Props) {
     if (msg) {
       setNotes(null);
       setMsg("");
+      setNotesLoaded(false); // no Add Note until this list is back, or it could hide a note saved meanwhile
       const mine = localStorage.getItem("token");
       void load_notes()
           .then((list) => {
@@ -299,7 +300,8 @@ function Dashboard({onLogout}: Props) {
           .catch((err) => {
               const error = read_error(error_status(err), error_message(err), mine, onLogout);
               setMsg(error || error_message(err));
-          });
+          })
+          .finally(() => setNotesLoaded(true));
     }
   };
 

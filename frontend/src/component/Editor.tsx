@@ -249,7 +249,7 @@ function Editor({note, allLabels = [], onSave, onCancel, onExpired}: Props) {
         contentEditable={!busy} suppressContentEditableWarning data-placeholder="Start writing..."
         onInput={read_box} onKeyDown={leave_block} onKeyUp={refresh} onMouseUp={refresh}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
-        <p className="field-error" id="note-error">{shown}</p>
+        <p className="field-error" id="note-error" role="alert">{shown}</p>
 
         <EditorNotice message={msg} />
     </form>
