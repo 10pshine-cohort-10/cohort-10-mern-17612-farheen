@@ -1,9 +1,11 @@
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {api, error_message, error_status, type Note} from "../api";
 import Logo from "./Logo.tsx";
 import Editor from "./Editor.tsx";
 import NoteList from "./NoteList.tsx";
 import {read_error} from "../read_error";
+import {open_note} from "../note_open";
+import {delete_note} from "../note_delete";
 
 type User = {id: string; name: string; email: string};
 
@@ -19,6 +21,11 @@ function Dashboard({onLogout}: Props) {
     const [notes, setNotes] = useState<Note[] | null>(null);
   const [notesLoaded, setNotesLoaded] = useState(false);
   const [viewing, setViewing] = useState<Note | null>(null);
+  const [picked, setPicked] = useState<Note | null>(null);
+    const [list_msg, setListMsg] = useState("");
+  const [deleting, setDeleting] = useState("");
+    const deletingRef = useRef(false);
+  const open_id = useRef(0);
 
   useEffect(() => {
       document.title = "Dashboard · Quick Notes";
@@ -54,9 +61,34 @@ function Dashboard({onLogout}: Props) {
       onLogout(mine);
   }
 
+  const drop = (id: string) => setNotes((list) => (list ?? []).filter((n) => n.id !== id));
+
+  async function remove(note: Note) {
+      if (deleting || !window.confirm(`Remove "${note.title || "Untitled"}"? This cannot be undone.`)) return;
+      setMsg("");
+      setListMsg("");
+      const mine = localStorage.getItem("token");
+      const result = await delete_note({
+          id: note.id,
+          token: mine,
+          successMessage: `Note "${note.title || "Untitled"}" removed`,
+          inFlight: deletingRef,
+          request: async() => { await api.delete(`/api/notes/${note.id}`); },
+          onRemove: () => drop(note.id),
+          onExpired: onLogout,
+          status: error_status,
+          message: error_message,
+          setError: setListMsg,
+          setNotice,
+          setDeleting,
+      });
+      if (result === "not-found") setNotice("This note was already deleted.");
+  }
+
   const saved = (note: Note) => {
     setWriting(false);
-      setNotice(`Note "${note.title || "Untitled"}" saved`);
+      setPicked(null);
+    setNotice(`Note "${note.title || "Untitled"}" saved`);
     if (msg) {
       setNotes(null);
       setMsg("");
@@ -72,12 +104,46 @@ function Dashboard({onLogout}: Props) {
           });
       return;
     }
-    setNotes((list) => [note, ...(list ?? [])]);
+      setNotes((list) => [note, ...(list ?? []).filter((n) => n.id !== note.id)]);
   };
 
   const add = () => {
+      open_id.current++;
       setNotice("");
     setWriting(true);
+  };
+
+  const view = (note: Note) => {
+      open_id.current++; // an editor still loading must not open over this note
+      setNotice("");
+    setViewing(note);
+  };
+
+  const edit = async(note: Note) => {
+      const id = ++open_id.current;
+      setNotice("");
+      setMsg("");
+    const mine = localStorage.getItem("token");
+    await open_note({
+        token: mine,
+        request: async() => (await api.get<Note>(`/api/notes/${note.id}`)).data,
+        onOpen: (fullNote) => {
+            if (id !== open_id.current) return;
+            setNotice("");
+            setPicked(fullNote);
+            window.scrollTo({top: 0});
+        },
+        onExpired: onLogout,
+        status: error_status,
+        message: error_message,
+        setError: (message) => { if (id === open_id.current) setMsg(message); },
+    });
+      if (id !== open_id.current) return;
+  };
+
+  const close = () => {
+      setWriting(false);
+    setPicked(null);
   };
 
   return (
@@ -91,8 +157,8 @@ function Dashboard({onLogout}: Props) {
       </header>
 
       <main className="dash-main">
-        {writing ? (
-          <Editor onSave={saved} onCancel={() => setWriting(false)} onExpired={onLogout} />
+        {writing || picked ? (
+          <Editor key={picked?.id ?? "new"} note={picked ?? undefined} onSave={saved} onCancel={close} onExpired={onLogout} />
         ) : viewing ? (
           <section aria-label="note view">
             <button className="link small" type="button" onClick={() => setViewing(null)}>Back</button>
@@ -111,7 +177,7 @@ function Dashboard({onLogout}: Props) {
             </div>
               {msg && !user && <p className="error" role="alert">{msg}</p>}
             {notice && <p className="notice" role="status">{notice}</p>}
-              {user && <NoteList notes={notes} msg={msg} onOpen={setViewing} />}
+              {user && <NoteList notes={notes} msg={msg || list_msg} deleting={deleting} onOpen={view} onEdit={edit} onDelete={remove} />}
           </>
         )}
       </main>

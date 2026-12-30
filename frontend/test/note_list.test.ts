@@ -1,15 +1,16 @@
 import {expect} from "chai";
-import {createElement, type ComponentProps} from "react";
+import {createElement, isValidElement, type ComponentProps, type ReactNode} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import type {Note} from "../src/api";
 import NoteList from "../src/component/NoteList.tsx";
 import {read_error} from "../src/read_error.ts";
 
-const render = (props: Partial<ComponentProps<typeof NoteList>>) => renderToStaticMarkup(createElement(NoteList, {
-    ...props,
-    notes: props.notes ?? null,
-    onOpen: props.onOpen ?? (() => {}),
-}));
+type Props = ComponentProps<typeof NoteList>;
+
+const defaults: Props = {notes: [], msg: "", deleting: "", onOpen: () => {}, onEdit: () => {}, onDelete: () => {}};
+
+const render = (props: Partial<Props> = {}) =>
+    renderToStaticMarkup(createElement(NoteList, {...defaults, ...props}));
 
 const note = (over: Partial<Note> = {}) => ({
     id: "n1", title: "Groceries", content: "milk\neggs",
@@ -47,8 +48,7 @@ describe("read notes: NoteList", () => {
     });
 
     it("renders each note title as a button", () => {
-        const html = render({notes: [note()]});
-        expect(html).to.include('<button class="card-title link" type="button">Groceries</button>');
+        expect(render({notes: [note()]})).to.include('<button class="title-btn" type="button">Groceries</button>');
     });
 
     it("switches between dark and light cards", () => {
@@ -89,7 +89,7 @@ describe("read notes: request errors", () => {
         let expiredToken: string | null = null;
         const message = read_error(401, "Please log in first", "old-token", (token) => { expiredToken = token; });
         expect(expiredToken).to.equal("old-token");
-        expect(message).to.equal("");
+        expect(message).to.equal("Your session expired. Please log in again.");
     });
 
     it("renders a 404 response as an error instead of a blank list", () => {
@@ -98,5 +98,58 @@ describe("read notes: request errors", () => {
         expect(html).to.include('role="alert"');
         expect(html).to.include("Note not found");
         expect(html).to.not.equal("");
+    });
+});
+
+describe("update note: open a card", () => {
+    it("makes the title a button and adds an Edit link named after the note", () => {
+        const html = render({notes: [note(), note({id: "n2", title: ""})], onOpen: () => {}});
+        expect(html.match(/class="title-btn"/g)).to.have.length(2);
+        expect(html.match(/>Edit</g)).to.have.length(2);
+        expect(html).to.include('aria-label="Edit Groceries"');
+        expect(html).to.include('aria-label="Edit Untitled"');
+    });
+});
+
+type ButtonProps = {children?: ReactNode; onClick?: () => void};
+
+// every button in the list with its click handler, in page order
+const buttons = (node: ReactNode): ButtonProps[] => {
+    if (Array.isArray(node)) return node.flatMap(buttons);
+    if (!isValidElement<ButtonProps>(node)) return [];
+    return node.type === "button" ? [node.props] : buttons(node.props.children);
+};
+
+describe("read, edit and delete together", () => {
+    it("the title opens the note, Edit edits it and Remove removes it", () => {
+        const calls: string[] = [];
+        const list = NoteList({...defaults, notes: [note()],
+            onOpen: (n) => calls.push(`open ${n.id}`), onEdit: (n) => calls.push(`edit ${n.id}`), onDelete: (n) => calls.push(`remove ${n.id}`)});
+        for (const b of buttons(list)) b.onClick?.();
+        expect(calls).to.deep.equal(["open n1", "edit n1", "remove n1"]);
+    });
+});
+
+describe("delete note: Remove link", () => {
+    const props = {onOpen: () => {}, onDelete: () => {}, msg: "", deleting: ""};
+
+    it("gives every card a Remove link named after the note", () => {
+        const html = render({...props, notes: [note(), note({id: "n2", title: "Work"})]});
+        expect(html.match(/>Remove</g)).to.have.length(2);
+        expect(html).to.include('aria-label="Remove Groceries"');
+        expect(html).to.include('aria-label="Remove Work"');
+    });
+
+    it("shows Removing... on the note being removed and blocks other removes", () => {
+        const html = render({...props, deleting: "n1", notes: [note(), note({id: "n2", title: "Work"})]});
+        expect(html).to.include("Removing...");
+        expect(html.match(/>Remove</g)).to.have.length(1);
+        expect(html.match(/disabled=""/g)).to.have.length(2);
+    });
+
+    it("shows a failed remove as an alert above the cards", () => {
+        const html = render({...props, msg: "Could not reach the server", notes: [note()]});
+        expect(html).to.include('role="alert"');
+        expect(html).to.include("Could not reach the server");
     });
 });
