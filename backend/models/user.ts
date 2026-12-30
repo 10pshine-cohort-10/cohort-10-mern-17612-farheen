@@ -7,6 +7,8 @@ export const userSchema = new Schema({
     password: {type: String, required: true, select: false},
     // token version: every token carries it, logout bumps it so older tokens stop working
     ver: {type: Number, default: 0},
+    // labels made on the Labels page; they stay even when no note uses them yet
+    labels: {type: [String], default: []},
 }, {timestamps: true});
 
 type user_schema_type = InferSchemaType<typeof userSchema>;

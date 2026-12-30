@@ -9,8 +9,14 @@ import {HttpError} from "../utils/http_error.ts";
  * @returns {string}
  */
 const normal_email = (e) => (typeof e === "string" ? e.trim().toLowerCase() : "");
-const name_re = /^.{2,50}$/;
-const email_re = /^(?=.{6,150}$)[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const name_re = /^.{2,20}$/u;
+const name_chars = /^[\p{L}\p{M}' .-]+$/u; // same as check_name in the frontend
+const email_max = 150;
+/** @param {unknown} email */
+const check_email_length = (email) => {
+    if (normal_email(email).length > email_max) throw new HttpError(400, `Email is too long (${email_max} characters max)`);
+};
+const email_re = /^(?=.{6,150}$)[a-z0-9][a-z0-9._%+'-]*@[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i;
 // strong password: every rule must pass. \p{..} classes so letters and digits from any language count.
 /** @type {[(p: string) => boolean, string][]} */
 const pass_rules = [
@@ -55,9 +61,9 @@ export const make_token = (user) => jwt.sign({id: user.id, ver: user.ver}, /** @
 
 /**
  * @param {string} token
- * @returns {{id: string, ver: number}}
+ * @returns {{id: string, ver: number, exp: number}}
  */
-export const read_token = (token) => /** @type {{id: string, ver: number}} */ (jwt.verify(token, /** @type {string} */ (process.env.JWT_SECRET), {algorithms: ["HS256"]}));
+export const read_token = (token) => /** @type {{id: string, ver: number, exp: number}} */ (jwt.verify(token, /** @type {string} */ (process.env.JWT_SECRET), {algorithms: ["HS256"]}));
 
 // token must be valid and still current: the user exists and has not logged out since it was made
 /**
@@ -96,8 +102,15 @@ export const sign_out = async(id) => users.bump_ver(id);
  */
 export const register = async(name, email, password, confirm) => {
     if (typeof name !== "string" || !name_re.test(name.trim())) {
-        throw new HttpError(400, "Name needs 2 to 50 characters");
+        throw new HttpError(400, "Name needs 2 to 20 characters");
     }
+    if (!name_chars.test(name.trim())) {
+        throw new HttpError(400, "Name can only have letters, spaces and ' . -");
+    }
+    if (!/\p{L}/u.test(name)) {
+        throw new HttpError(400, "Name needs letters");
+    }
+    check_email_length(email);
     if (!email_re.test(normal_email(email))) {
         throw new HttpError(400, "Email is not valid");
     }
@@ -128,6 +141,7 @@ export const sign_in = async(email, password) => {
     if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
         throw new HttpError(400, "Email and password are needed");
     }
+    check_email_length(email);
 
     const user = await users.find_by_email(normal_email(email));
     const good = user && await bcrypt.compare(password, user.password);

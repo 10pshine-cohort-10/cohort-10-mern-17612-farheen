@@ -15,6 +15,9 @@ const handle_err = (err, req, res, next) => {
         code = 400;
         msg = "Invalid JSON";
     }
+    if (handled_error.type === "entity.too.large") {
+        msg = "This is too large to send";
+    }
     if (handled_error.name === "CastError") {
         code = 400;
         msg = "Bad id";
