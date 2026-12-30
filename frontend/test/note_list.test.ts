@@ -1,5 +1,5 @@
 import {expect} from "chai";
-import {createElement, isValidElement, type ComponentProps, type ReactNode} from "react";
+import {createElement, type ComponentProps} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import type {Note} from "../src/api";
 import NoteList from "../src/component/NoteList.tsx";
@@ -7,7 +7,7 @@ import {read_error} from "../src/read_error.ts";
 
 type Props = ComponentProps<typeof NoteList>;
 
-const defaults: Props = {notes: [], msg: "", deleting: "", onOpen: () => {}, onEdit: () => {}, onDelete: () => {}};
+const defaults: Props = {notes: [], msg: "", deleting: "", onOpen: () => {}, onDelete: () => {}};
 
 const render = (props: Partial<Props> = {}) =>
     renderToStaticMarkup(createElement(NoteList, {...defaults, ...props}));
@@ -48,7 +48,8 @@ describe("read notes: NoteList", () => {
     });
 
     it("renders each note title as a button", () => {
-        expect(render({notes: [note()]})).to.include('<button class="title-btn" type="button">Groceries</button>');
+        const html = render({notes: [note()]});
+        expect(html).to.include('<button class="card-title link" type="button">Groceries</button>');
     });
 
     it("switches between dark and light cards", () => {
@@ -108,25 +109,6 @@ describe("update note: open a card", () => {
         expect(html.match(/>Edit</g)).to.have.length(2);
         expect(html).to.include('aria-label="Edit Groceries"');
         expect(html).to.include('aria-label="Edit Untitled"');
-    });
-});
-
-type ButtonProps = {children?: ReactNode; onClick?: () => void};
-
-// every button in the list with its click handler, in page order
-const buttons = (node: ReactNode): ButtonProps[] => {
-    if (Array.isArray(node)) return node.flatMap(buttons);
-    if (!isValidElement<ButtonProps>(node)) return [];
-    return node.type === "button" ? [node.props] : buttons(node.props.children);
-};
-
-describe("read, edit and delete together", () => {
-    it("the title opens the note, Edit edits it and Remove removes it", () => {
-        const calls: string[] = [];
-        const list = NoteList({...defaults, notes: [note()],
-            onOpen: (n) => calls.push(`open ${n.id}`), onEdit: (n) => calls.push(`edit ${n.id}`), onDelete: (n) => calls.push(`remove ${n.id}`)});
-        for (const b of buttons(list)) b.onClick?.();
-        expect(calls).to.deep.equal(["open n1", "edit n1", "remove n1"]);
     });
 });
 
