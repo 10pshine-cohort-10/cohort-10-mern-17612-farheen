@@ -22,7 +22,6 @@ function Editor({onSave, onCancel, onExpired}: Props) {
       e.preventDefault();
     setTried(true);
       if (error || busy) return;
-    setMsg("");
       setBusy(true);
     const mine = localStorage.getItem("token");
       try {
@@ -40,13 +39,13 @@ function Editor({onSave, onCancel, onExpired}: Props) {
 
   return (
     <form className="editor" aria-label="note editor" noValidate onSubmit={save}>
-        <button className="link small" type="button" onClick={onCancel}>Back</button>
+        <button className="link small" type="button" disabled={busy} onClick={onCancel}>Back</button>
 
-      <input className="title-input" aria-label="Note title" placeholder="Untitled" maxLength={200}
-        value={title} onChange={(e) => setTitle(e.target.value)}
+      <input className="title-input" aria-label="Note title" placeholder="Untitled" readOnly={busy}
+        value={title} onChange={(e) => { setMsg(""); setTitle(e.target.value); }}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
-      <textarea className="body-input" aria-label="Note text" placeholder="Start writing..." rows={12}
-        value={body} onChange={(e) => setBody(e.target.value)}
+      <textarea className="body-input" aria-label="Note text" placeholder="Start writing..." rows={12} readOnly={busy}
+        value={body} onChange={(e) => { setMsg(""); setBody(e.target.value); }}
         aria-invalid={shown ? true : undefined} aria-describedby={shown ? "note-error" : undefined} />
         <p className="field-error" id="note-error">{shown}</p>
 
@@ -54,7 +53,7 @@ function Editor({onSave, onCancel, onExpired}: Props) {
 
       <div className="actions">
           <button className="btn solid" type="submit" disabled={busy}>{busy ? "Saving..." : "Save"}</button>
-        <button className="btn" type="button" onClick={onCancel}>Cancel</button>
+        <button className="btn" type="button" disabled={busy} onClick={onCancel}>Cancel</button>
       </div>
     </form>
   );
