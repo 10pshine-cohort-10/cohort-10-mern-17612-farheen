@@ -3,9 +3,17 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "dev": "pnpm --filter notes-backend dev"
+    "dev": "pnpm --filter notes-backend dev",
+    "lint": "eslint .",
+    "sonar": "pnpm --filter notes-backend test:coverage && pnpm --dir frontend --ignore-workspace test:coverage && sonar-scanner-npm"
   },
   "devDependencies": {
-    "@types/express": "^5.0.6"
-  }
+    "@sonar/scan": "^5.1.0",
+    "@types/express": "^5.0.6",
+    "eslint": "^10.17.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  },
+  "type": "module"
 }
