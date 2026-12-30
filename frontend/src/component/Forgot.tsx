@@ -2,7 +2,7 @@ import {useState, type FormEvent} from "react";
 import {api, error_message, error_status} from "../api";
 import AuthLayout from "./AuthLayout.tsx";
 import Field from "./Field.tsx";
-import {check_email} from "../validate.ts";
+import {check_email, email_max, too_long} from "../validate.ts";
 
 type Props = {
     goLogin: () => void;
@@ -27,6 +27,7 @@ function Forgot({goLogin}: Props) {
       setMsg({text: res.data?.message ?? "If this email has an account, a reset link has been sent.", ok: true});
     }
     catch (err) {
+        // the backend has no reset route yet, it answers 404 "Route not found"
       const text = error_status(err) === 404 ? "Password reset is not available yet. Please try again later." : error_message(err);
         setMsg({text, ok: false});
     }
@@ -42,7 +43,7 @@ function Forgot({goLogin}: Props) {
         <p className="lead">Enter your email and we will send you a link to reset your password.</p>
 
       <Field id="email" name="email" label="Email" type="email" autoComplete="email"
-        value={email} error={touched ? error : ""} onChange={setEmail} onBlur={() => setTouched(true)} />
+        value={email} error={touched || too_long(email, email_max) ? error : ""} onChange={setEmail} onBlur={() => setTouched(true)} />
 
         {msg.text && <p className={msg.ok ? "notice" : "error"} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
 

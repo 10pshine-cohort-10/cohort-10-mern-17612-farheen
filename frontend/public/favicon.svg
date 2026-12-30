@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <!-- Quick Notes mark: same notebook as the logo in src/component/Logo.tsx, centered for the tab icon -->
+  <!-- Quick Notes mark: same as the logo in src/component/Logo.tsx, centered for the tab icon -->
   <g transform="translate(6 0)">
-    <rect x="3" y="4" width="30" height="40" rx="4" fill="#7a4e2d"/>
-    <path d="M7 4h4v40H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#5c3a20"/>
-    <path d="M16 18h11M16 25h11M16 32h7" stroke="#f8f3eb" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M24 4v9.5l2.75-2.2 2.75 2.2V4z" fill="#c49a6c"/>
+    <rect x="1" y="7" width="34" height="34" rx="9" fill="#7a4e2d"/>
+    <path d="M10 14h12l5 5v15a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V15a1 1 0 0 1 1-1z" fill="#f8f3eb"/>
+    <path d="M22 14v4a1 1 0 0 0 1 1h4z" fill="#c49a6c"/>
+    <path d="M13 23h8M13 27.5h5" stroke="#7a4e2d" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M17 33.5l9.5-9.5" stroke="#c49a6c" stroke-width="2.4" stroke-linecap="round"/>
   </g>
 </svg>
