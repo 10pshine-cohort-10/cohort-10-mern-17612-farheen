@@ -1,9 +1,10 @@
 import axios from "axios";
 
+export type Note = {id: string; title: string; content: string; createdAt: string; updatedAt: string};
+
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:3600",
     headers: {"Content-type": "application/json"},
-  // axios waits forever by default; a stuck request would leave the buttons disabled
   timeout: 10000,
 });
 
@@ -15,7 +16,6 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
-// one place that turns any request error into a message the user can read
 type ErrBody = {message?: unknown};
 
 export function error_message(err: unknown): string {

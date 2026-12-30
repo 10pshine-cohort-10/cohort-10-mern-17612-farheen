@@ -22,8 +22,6 @@ function Signup({goLogin}: Props) {
       confirm: check_confirm(form.pass, form.confirm),
       agree: agree ? "" : "Please accept the Terms & Conditions",
   };
-  // a field shows its error once the user has left it, then updates live while they type.
-  // the two password fields check live from the first letter typed, no need to leave the field.
   const live = (k: "pass" | "confirm") => touched[k] || form[k] !== "";
   const shown = (k: keyof typeof errors) =>
       (k === "pass" || k === "confirm" ? live(k) : touched[k]) ? errors[k] : "";
@@ -64,7 +62,6 @@ function Signup({goLogin}: Props) {
       <Field id="pass" name="password" label="Password" type="password" autoComplete="new-password"
         value={form.pass} error={shown("pass")} ok={form.pass && !errors.pass ? "Strong password" : ""}
         onChange={set("pass")} onBlur={leave("pass")}>
-        {/* strength bar, 4 parts filled from "Too weak" to "Strong"; the text line below says the same for screen readers */}
         <div className="meter" aria-hidden="true" data-level={form.pass ? strength.level : -1}>
           <span /><span /><span /><span />
         </div>

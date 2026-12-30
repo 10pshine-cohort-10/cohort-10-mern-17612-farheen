@@ -20,7 +20,6 @@ function Login({notice, onLogin, goSignup, goForgot}: Props) {
     const [busy, setBusy] = useState(false);
 
   const errors = {email: check_email(form.email), pass: check_login_pass(form.pass)};
-  // a field shows its error once the user has left it, then updates live while they type
   const shown = (k: keyof typeof errors) => (touched[k] ? errors[k] : "");
     const set = (k: keyof typeof form) => (v: string) => setForm({...form, [k]: v});
   const leave = (k: keyof typeof touched) => () => setTouched({...touched, [k]: true});
